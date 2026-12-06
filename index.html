@@ -3,10 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="mobile-web-app-capable" content="yes">
-<title>UMOU Racing β3.8 // Pacejka Tire Physics</title>
+  <title>UMOU Racing β5.2 // Pacejka Tire Physics</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -36,7 +33,14 @@
       -webkit-user-select: auto;
       user-select: auto;
     }
-    button, button *, .touch-btn, .touch-btn *, #touch-controls-layer, #touch-controls-layer * {
+    button, button * {
+      -webkit-touch-callout: none !important;
+      -webkit-user-select: none !important;
+      user-select: none !important;
+      -webkit-user-drag: none;
+      touch-action: manipulation;
+    }
+    .touch-btn, .touch-btn *, #touch-controls-layer, #touch-controls-layer * {
       -webkit-touch-callout: none !important;
       -webkit-user-select: none !important;
       user-select: none !important;
@@ -54,7 +58,8 @@
       overscroll-behavior: contain;
       touch-action: pan-y !important;
     }
-    .mono { font-family: 'JetBrains Mono', monospace; }
+    .mono {
+      font-variant-numeric: tabular-nums; font-family: 'JetBrains Mono', monospace; }
     #game-canvas {
       display: block;
       width: 100%;
@@ -223,6 +228,7 @@
     body.mobile-ui #ctrl-pedal-main {
       width: 100% !important;
       gap: 0.35rem !important;
+      justify-content: flex-end !important;
     }
     body.mobile-ui #t-brake,
     body.mobile-ui #t-gas {
@@ -230,6 +236,90 @@
       width: auto !important;
       height: clamp(10.5rem, 30vh, 18rem) !important;
       font-size: 1.18rem !important;
+    }
+    /* Balanced Smartphone Landscape Layout (~1.3x Ergonomic Size, Compact HUD) */
+    body.mobile-ui:not(.mobile-portrait) #hud-top-right {
+      transform: scale(0.66) !important;
+      transform-origin: top right !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-steer-group {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      align-items: flex-start !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #mobile-steer-buttons {
+      width: auto !important;
+      gap: 0.55rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-steer-left,
+    body.mobile-ui:not(.mobile-portrait) #t-steer-right {
+      flex: 0 0 auto !important;
+      width: clamp(6.2rem, 15.6vw, 8.0rem) !important;
+      height: clamp(6.2rem, 24.5vh, 8.3rem) !important;
+      font-size: 2.2rem !important;
+      border-radius: 1.0rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #mobile-steer-joystick {
+      width: clamp(13rem, 32vw, 17rem) !important;
+      height: clamp(6.2rem, 24.5vh, 8.3rem) !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-group {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      flex-direction: row !important;
+      align-items: flex-end !important;
+      gap: 0.45rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-aux {
+      width: auto !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-clutch {
+      flex: 0 0 auto !important;
+      width: clamp(3.75rem, 9vw, 4.7rem) !important;
+      height: clamp(4.4rem, 18vh, 5.8rem) !important;
+      font-size: 0.78rem !important;
+      border-radius: 0.75rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-right-col {
+      align-items: flex-end !important;
+      gap: 0.35rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-top-ebrake {
+      width: 100% !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-ebrake {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(2.25rem, 8.5vh, 2.85rem) !important;
+      font-size: 0.85rem !important;
+      border-radius: 0.7rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-shifts {
+      width: 100% !important;
+      gap: 0.45rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-shift-down,
+    body.mobile-ui:not(.mobile-portrait) #t-shift-up {
+      height: clamp(2.65rem, 10.4vh, 3.4rem) !important;
+      font-size: 0.96rem !important;
+      border-radius: 0.75rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-main {
+      width: auto !important;
+      gap: 0.45rem !important;
+      justify-content: flex-end !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-brake,
+    body.mobile-ui:not(.mobile-portrait) #t-gas {
+      flex: 0 0 auto !important;
+      width: clamp(5.8rem, 14.3vw, 7.0rem) !important;
+      height: clamp(6.2rem, 25vh, 8.3rem) !important;
+      padding: 0.3rem 0.25rem !important;
+      font-size: 0.98rem !important;
+      white-space: nowrap !important;
+      border-radius: 1.0rem !important;
     }
     body.mobile-ui #t-gas {
       border-color: rgba(249, 115, 22, 0.45) !important;
@@ -562,6 +652,78 @@
     #race-start-overlay:not(.hidden) { animation: bannerDrop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
     #hud-wrong-way:not(.hidden) { animation: bannerDrop 0.16s ease-out both, wrongWayAlert 0.7s ease-in-out infinite; }
     #gt7-rev-svg.shift-flash { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85)); }
+    /* GT7 (Surface Elevation) x Forza (Kinetic Motion) x F1 (Precision) - Zero Left-Stripe Slop */
+    @keyframes umouCardReveal {
+      from { opacity: 0; transform: translate3d(14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes umouPanelSlide {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.988); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .umou-card {
+      position: relative;
+      overflow: hidden;
+      background: #151a23;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      border-radius: 2px;
+      transition: background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, transform 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .umou-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(108deg, transparent 35%, rgba(255, 255, 255, 0.055) 50%, transparent 65%);
+      transform: translate3d(-115%, 0, 0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .umou-card:hover {
+      background: #1e2634;
+      border-color: rgba(249, 115, 22, 0.55);
+      border-top-color: rgba(251, 146, 60, 0.75);
+      transform: translate3d(3px, 0, 0);
+    }
+    .umou-card:hover::after {
+      transform: translate3d(115%, 0, 0);
+    }
+    .umou-card:active {
+      transform: scale(0.985);
+    }
+    .umou-card .umou-arrow {
+      display: inline-block;
+      transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+    .umou-card:hover .umou-arrow {
+      transform: translate3d(4px, 0, 0);
+    }
+    #menu-primary-view .umou-card,
+    #pre-drive-stage .umou-card {
+      animation: umouCardReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #menu-primary-view .umou-card:nth-child(1), #pre-drive-stage .umou-card:nth-child(1) { animation-delay: 0ms; }
+    #menu-primary-view .umou-card:nth-child(2), #pre-drive-stage .umou-card:nth-child(2) { animation-delay: 32ms; }
+    #menu-primary-view .umou-card:nth-child(3), #pre-drive-stage .umou-card:nth-child(3) { animation-delay: 64ms; }
+    #menu-primary-view .umou-card:nth-child(4), #pre-drive-stage .umou-card:nth-child(4) { animation-delay: 96ms; }
+    #menu-primary-view .umou-card:nth-child(5), #pre-drive-stage .umou-card:nth-child(5) { animation-delay: 128ms; }
+    #menu-primary-view .umou-card:nth-child(6), #pre-drive-stage .umou-card:nth-child(6) { animation-delay: 160ms; }
+    #menu-primary-view .umou-card:nth-child(7), #pre-drive-stage .umou-card:nth-child(7) { animation-delay: 192ms; }
+    #main-menu-aside:not(.hidden) {
+      animation: umouPanelSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .umou-card, .umou-card::after, .umou-card .umou-arrow, #main-menu-aside {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    .glass {
+      background: rgba(11, 14, 20, 0.84) !important;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
   </style>
 </head>
 <body class="text-slate-100">
@@ -636,15 +798,15 @@
     </div>
     <span id="race-cinema-pos" class="mono text-[10px] sm:text-xs font-bold text-zinc-200 tracking-[0.15em]">--- KM/H</span>
   </div>
-  <!-- Pre-Start Grid Countdown Lights Overlay -->
-  <div id="race-start-overlay" class="hidden pointer-events-none fixed inset-x-0 top-14 z-40 flex flex-col items-center gap-2">
-    <div id="race-start-banner" class="glass rounded-[2px] px-4 py-1.5 text-[11px] mono font-bold tracking-[0.18em] text-white border border-white/25 uppercase">NYÜRÜNYÜRÜRING GRID START</div>
-    <div id="race-lights-box" class="hidden glass rounded-[2px] px-4 py-2.5 flex items-center gap-3 border border-white/20 bg-[#0b0d10]/95 shadow-2xl">
-      <div id="race-light-0" class="w-5 h-5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
-      <div id="race-light-1" class="w-5 h-5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
-      <div id="race-light-2" class="w-5 h-5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
-      <div id="race-light-3" class="w-5 h-5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
-      <div id="race-light-4" class="w-5 h-5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+  <!-- Pre-Start Grid Countdown Lights Overlay (Compact Top Strip, Unobstructed View) -->
+  <div id="race-start-overlay" class="hidden pointer-events-none fixed inset-x-0 top-2 sm:top-3 z-40 flex flex-row items-center justify-center gap-2">
+    <div id="race-start-banner" class="rounded-[2px] px-2.5 py-0.5 text-[10px] sm:text-xs mono font-bold tracking-[0.16em] text-white border border-white/20 bg-[#0b0d10]/65 uppercase">NYÜRÜNYÜRÜRING GRID START</div>
+    <div id="race-lights-box" class="hidden rounded-[2px] px-2.5 py-1 flex items-center gap-1.5 border border-white/20 bg-[#0b0d10]/70 shadow-lg">
+      <div id="race-light-0" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-1" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-2" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-3" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
+      <div id="race-light-4" class="w-3 h-3 sm:w-3.5 sm:h-3.5 rounded-full bg-slate-800 border border-white/20 transition-all duration-150"></div>
     </div>
   </div>
 
@@ -686,6 +848,7 @@
   <div id="nring-mode-hud" class="hidden fixed top-28 sm:top-32 inset-x-0 mx-auto w-fit z-30 glass rounded-md px-3 py-1 flex items-center gap-2.5 text-[11px] mono border border-white/15">
     <span id="nring-mode-badge" class="font-bold tracking-wider text-orange-400">RACE</span>
     <span id="nring-mode-info" class="text-white font-bold">POS 4 / 4</span>
+    <button id="btn-hud-ai-pace" class="hud-btn px-1.5 py-0.5 text-[9px] font-bold text-amber-300 border-amber-400/40" title="AIの強さをリアルタイム変更">AI 100%</button>
     <button id="btn-watch-next" class="hidden hud-btn px-1.5 py-0.5 text-[9px] font-bold text-sky-300 border-sky-400/40">NEXT (N)</button>
     <button id="btn-mode-exit" class="hud-btn px-1.5 py-0.5 text-[9px] font-bold text-rose-300 border-rose-400/40">EXIT</button>
   </div>
@@ -698,17 +861,12 @@
     <!-- Top-Left: Minimal Pause Button + Persistent Drone PiP -->
     <div id="hud-top-left" class="hud-tl absolute top-3 left-3 z-20 flex flex-col items-start gap-1.5">
       <div class="flex items-center gap-1.5 flex-wrap">
-        <button id="btn-pause-toggle" class="glass hud-btn px-3 py-1.5 text-xs font-black mono tracking-wider text-white border-white/25 flex items-center gap-1.5 shadow-lg">
-          <span>⏸</span><span>PAUSE</span><span class="hidden sm:inline text-[9px] text-slate-400">(ESC)</span>
+        <button id="btn-pause-toggle" class="glass hud-btn px-4 py-2.5 text-sm font-black mono tracking-wider text-white border-white/30 flex items-center gap-2 shadow-lg">
+          <span class="text-base leading-none">⏸</span><span>PAUSE</span><span class="hidden sm:inline text-[10px] text-slate-400">(ESC)</span>
         </button>
-        <button id="btn-top-cam" class="glass hud-btn px-2.5 py-1.5 text-[11px] font-bold mono text-sky-300 border-sky-400/40 flex items-center gap-1 shadow-lg" title="視点切替 (C)">
+        <button id="btn-top-cam" class="glass hud-btn px-3 py-2 text-xs font-bold mono text-sky-300 border-sky-400/40 flex items-center gap-1 shadow-lg" title="視点切替 (C)">
           <span>📷</span><span id="btn-top-cam-label">CHASE</span>
         </button>
-        <button id="btn-log-rec" class="glass hud-btn px-2.5 py-1.5 text-[11px] font-bold mono text-zinc-200 border-white/25 flex items-center gap-1.5" title="超詳細テレメトリーログ記録 開始/停止">
-          <span id="log-rec-dot" class="w-2 h-2 rounded-full bg-rose-500"></span>
-          <span id="log-rec-label">REC</span>
-        </button>
-        <button id="btn-log-copy" class="hidden glass hud-btn px-2.5 py-1.5 text-[11px] font-bold mono text-orange-300 border-orange-500/45" title="記録したログをコピー">COPY</button>
       </div>
       <!-- Persistent Obstacle-Avoiding Drone Cam PiP Window (below Settings) -->
       <div id="drone-pip-panel" class="rounded-sm overflow-hidden border border-white/15 w-[176px] sm:w-[192px] mt-0.5 bg-transparent">
@@ -729,34 +887,34 @@
 
     <!-- Motorsport Pause Menu -->
     <div id="pause-menu-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-3 sm:p-6">
-      <div class="w-full max-w-lg rounded-[2px] border border-white/20 bg-[#0b0d10] shadow-2xl p-5 flex flex-col gap-4 max-h-[92vh] overflow-y-auto">
+      <div class="w-full max-w-lg rounded-[2px] border border-white/18 border-t-white/25 bg-[#090b10]/95 shadow-2xl p-5 flex flex-col gap-4 max-h-[92vh] overflow-y-auto" style="animation: umouPanelSlide 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;">
         <div class="flex items-center justify-between border-b border-white/15 pb-3">
-          <h2 class="text-2xl font-bold text-white tracking-[0.12em] uppercase">PAUSED</h2>
-          <button id="btn-pause-resume" class="px-5 py-2 rounded-[2px] bg-orange-500 hover:bg-orange-400 text-black text-xs font-bold tracking-wider uppercase transition">再開 (ESC)</button>
+          <h2 class="text-2xl font-black italic text-white tracking-wide uppercase">PAUSED</h2>
+          <button id="btn-pause-resume" class="px-5 py-2 rounded-[2px] bg-orange-500 hover:bg-orange-400 text-black text-xs font-black tracking-wider uppercase transition active:scale-[0.98]">再開 (ESC)</button>
         </div>
 
         <!-- Primary Actions -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <button id="btn-settings-toggle" class="p-3 rounded-[2px] bg-[#14171d] hover:bg-[#1c2028] border border-white/15 border-l-2 border-l-orange-500 text-left transition flex flex-col gap-0.5">
-            <span class="text-sm font-bold text-white">セッティング</span>
-            <span class="text-[11px] text-zinc-400">ギア比・足回り・操作</span>
+          <button id="btn-settings-toggle" class="umou-card p-3 text-left flex flex-col gap-0.5 group">
+            <span class="text-sm font-black text-slate-100 group-hover:text-orange-400">セッティング</span>
+            <span class="text-[11px] text-slate-400">ギア比・足回り・操作</span>
           </button>
-          <button id="btn-reset" class="p-3 rounded-[2px] bg-[#14171d] hover:bg-[#1c2028] border border-white/15 text-left transition flex flex-col gap-0.5">
-            <span class="text-sm font-bold text-white">リスタート</span>
-            <span class="text-[11px] text-zinc-400">開始位置に戻す (R)</span>
+          <button id="btn-reset" class="umou-card p-3 text-left flex flex-col gap-0.5 group">
+            <span class="text-sm font-black text-slate-100 group-hover:text-orange-400">リスタート</span>
+            <span class="text-[11px] text-slate-400">開始位置に戻す (R)</span>
           </button>
-          <button id="btn-open-menu" class="p-3 rounded-[2px] bg-[#14171d] hover:bg-[#1c2028] border border-white/15 text-left transition flex flex-col gap-0.5">
-            <span class="text-sm font-bold text-white">メインメニュー</span>
-            <span class="text-[11px] text-zinc-400">モード・ガレージへ</span>
+          <button id="btn-open-menu" class="umou-card p-3 text-left flex flex-col gap-0.5 group">
+            <span class="text-sm font-black text-slate-100 group-hover:text-orange-400">メインメニュー</span>
+            <span class="text-[11px] text-slate-400">モード・ガレージへ</span>
           </button>
         </div>
 
         <!-- Quick Environment & Control Row -->
         <div class="border-t border-white/10 pt-3 flex flex-col gap-2">
-          <div class="mono text-[10px] tracking-wider text-zinc-400 font-bold">SYSTEM &amp; VIEW</div>
+          <div class="text-[11px] text-slate-300 font-bold">表示・操作切替</div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
             <button id="btn-cam" class="hud-btn py-2 px-2 text-xs font-bold">CAM: CHASE</button>
-            <button id="btn-pause-fullscreen" class="hud-btn py-2 px-2 text-xs font-bold text-emerald-300 border-emerald-400/35">⛶ 全画面</button>
+            <button id="btn-pause-fullscreen" class="hud-btn py-2 px-2 text-xs font-bold">全画面</button>
             <button id="btn-time-of-day" class="hud-btn py-2 px-2 text-xs font-bold mono">DAY</button>
             <button id="btn-cam-filter" class="hud-btn py-2 px-2 text-xs font-bold mono">REAL</button>
             <button id="btn-mute" class="hud-btn py-2 px-2 text-xs font-bold mono">SND</button>
@@ -769,14 +927,14 @@
 
         <!-- Course Quick Warp -->
         <div class="border-t border-white/10 pt-3 flex flex-col gap-2">
-          <div class="mono text-[10px] tracking-wider text-zinc-400 font-bold">COURSE</div>
+          <div class="text-[11px] text-slate-300 font-bold">コース移動</div>
           <div class="grid grid-cols-3 sm:grid-cols-6 gap-1.5">
             <button id="btn-warp-docks" class="hud-btn py-1.5 text-[11px] mono font-bold">DOCKS</button>
             <button id="btn-warp-drag" class="hud-btn py-1.5 text-[11px] mono font-bold">DRAG</button>
             <button id="btn-warp-circuit" class="hud-btn py-1.5 text-[11px] mono font-bold">CIRCUIT</button>
             <button id="btn-warp-touge" class="hud-btn py-1.5 text-[11px] mono font-bold">TOUGE</button>
             <button id="btn-warp-nring" class="hud-btn py-1.5 text-[11px] mono font-bold text-orange-400">ニュルニュル</button>
-        <button id="btn-warp-shuto" class="hud-btn py-1.5 text-[11px] mono font-bold col-span-2 text-emerald-300 border-emerald-400/40">羽毛高速 (湾岸JCT・ウモウPA / 20.2km)</button>
+            <button id="btn-warp-shuto" class="hud-btn py-1.5 text-[11px] mono font-bold col-span-2 text-slate-100">羽毛高速 (20.2km)</button>
             <button id="btn-open-builder" class="hud-btn py-1.5 text-[11px] mono font-bold">CUSTOM</button>
           </div>
         </div>
@@ -793,31 +951,31 @@
       <div class="flex-1 flex flex-col md:flex-row overflow-hidden">
         <!-- Category Sidebar -->
         <nav id="settings-cat-nav" class="flex md:flex-col gap-1 p-2.5 border-b md:border-b-0 md:border-r border-white/10 bg-[#0e1014] overflow-x-auto md:w-52 shrink-0">
-          <button data-scat="gear" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-orange-500 bg-white/[0.07] text-white whitespace-nowrap">ギア比・駆動系</button>
-          <button data-scat="stance" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">足回り・スタンス</button>
-          <button data-scat="assist" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">タイヤ・アシスト</button>
-          <button data-scat="controls" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">操作・レイアウト</button>
-          <button data-scat="system" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">表示・検証</button>
+          <button data-scat="gear" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-orange-500/50 bg-[#1e2634] text-white whitespace-nowrap">ギア比・駆動系</button>
+          <button data-scat="stance" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">足回り・スタンス</button>
+          <button data-scat="assist" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">タイヤ・アシスト</button>
+          <button data-scat="controls" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">操作・レイアウト</button>
+          <button data-scat="system" class="scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap">表示・検証</button>
         </nav>
 
         <!-- Category Content Area -->
         <div class="flex-1 overflow-y-auto p-4 sm:p-6">
           <!-- CAT 1: GEARBOX & DRIVETRAIN + LIVE GEAR RATIO GRAPH -->
           <div id="scat-gear" class="scat-pane flex flex-col gap-4 max-w-4xl">
-            <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <div class="mono text-[10px] text-orange-400 font-bold">TRANSMISSION GRAPH</div>
                   <div class="text-sm font-black text-white">ギア比・各ギア最高速度グラフ</div>
                 </div>
-                <div id="gear-top-speed-badge" class="px-3 py-1 rounded-lg bg-orange-500/20 border border-orange-400/40 mono text-xs font-black text-orange-300">最高速: --- km/h</div>
+                <div id="gear-top-speed-badge" class="px-3 py-1 rounded-[2px] bg-orange-500/20 border border-orange-400/40 mono text-xs font-black text-orange-300">最高速: --- km/h</div>
               </div>
-              <canvas id="gear-graph-canvas" width="640" height="220" class="w-full h-44 sm:h-52 rounded-lg bg-slate-950 border border-white/10"></canvas>
+              <canvas id="gear-graph-canvas" width="640" height="220" class="w-full h-44 sm:h-52 rounded-[2px] bg-slate-950 border border-white/10"></canvas>
               <div id="gear-speed-list" class="grid grid-cols-5 gap-2 text-center mono text-[11px]"></div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
                 <label class="flex flex-col gap-1.5">
                   <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">ギア比プリセット (1〜10)</span><span id="val-gear-preset" class="mono text-amber-300 font-bold">5 (標準 4.10)</span></div>
                   <input id="range-gear-preset" type="range" min="1" max="10" step="1" value="5" class="w-full accent-amber-400 cursor-pointer" />
@@ -827,11 +985,11 @@
                   <input id="range-lsd" type="range" min="0" max="100" step="5" value="80" class="w-full accent-sky-400 cursor-pointer" />
                 </label>
               </div>
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
                 <div class="grid grid-cols-2 gap-2">
                   <label class="flex flex-col gap-1 text-xs">
                     <span class="text-slate-400 mono text-[10px]">車種</span>
-                    <select id="select-car" class="bg-slate-950 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
+                    <select id="select-car" class="bg-slate-950 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
                       <option value="cc0">Sports</option>
                       <option value="jdm">JDM</option>
                       <option value="r33" selected>R33 GT-R</option>
@@ -846,14 +1004,14 @@
                   </label>
                   <label class="flex flex-col gap-1 text-xs">
                     <span class="text-slate-400 mono text-[10px]">駆動方式</span>
-                    <select id="select-drive" class="bg-slate-950 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
+                    <select id="select-drive" class="bg-slate-950 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
                       <option value="rwd">FR</option>
                       <option value="awd" selected>4WD</option>
                       <option value="fwd">FF</option>
                     </select>
                   </label>
                 </div>
-                <button id="btn-mt" class="w-full py-2.5 rounded-lg bg-orange-500/25 border border-orange-400/50 text-orange-300 text-xs font-black">ミッション: MT</button>
+                <button id="btn-mt" class="w-full py-2.5 rounded-[2px] bg-orange-500/25 border border-orange-400/50 text-orange-300 text-xs font-black">ミッション: MT</button>
               </div>
             </div>
           </div>
@@ -861,7 +1019,7 @@
           <!-- CAT 2: STANCE & SUSPENSION -->
           <div id="scat-stance" class="scat-pane hidden flex-col gap-4 max-w-4xl">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
                 <div class="mono text-[10px] text-orange-400 font-bold">STANCE &amp; ALIGNMENT</div>
                 <label class="flex flex-col gap-1">
                   <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">車高 (Ride Height)</span><span id="fs-val-rh" class="mono text-orange-300 font-bold">0 mm</span></div>
@@ -880,7 +1038,7 @@
                   <input id="fs-rng-rc" type="range" min="-8.0" max="0.0" step="0.2" value="-1.6" class="w-full accent-amber-400 cursor-pointer" />
                 </label>
               </div>
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3 justify-between">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3 justify-between">
                 <div class="flex flex-col gap-3">
                   <div class="mono text-[10px] text-sky-400 font-bold">SPRING &amp; BRAKE</div>
                   <label class="flex flex-col gap-1">
@@ -896,10 +1054,10 @@
           <!-- CAT 3: TIRES & DRIVING ASSISTS -->
           <div id="scat-assist" class="scat-pane hidden flex-col gap-4 max-w-4xl">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
                 <label class="flex flex-col gap-1 text-xs">
                   <span class="text-slate-400 mono text-[10px]">タイヤコンパウンド</span>
-                  <select id="select-tire" class="bg-slate-950 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-bold">
+                  <select id="select-tire" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
                     <option value="drift" selected>Drift</option>
                     <option value="street">Street</option>
                     <option value="semislick">Semi-Slick</option>
@@ -910,11 +1068,11 @@
                   <input id="range-assist" type="range" min="0" max="100" step="5" value="50" class="w-full accent-orange-500 cursor-pointer" />
                 </label>
               </div>
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 grid grid-cols-2 gap-2 content-start">
-                <button id="btn-abs" class="py-2.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">ABS: ON</button>
-                <button id="btn-tcs" class="py-2.5 px-2 rounded-lg bg-slate-800 border border-white/15 text-slate-400 text-xs font-bold">TCS: OFF</button>
-                <button id="btn-spdsteer" class="py-2.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">感応: ON</button>
-                <button id="btn-ebrake-clutch" class="py-2.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">サイド時クラッチ自動断: ON</button>
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 grid grid-cols-2 gap-2 content-start">
+                <button id="btn-abs" class="py-2.5 px-2 rounded-[2px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">ABS: ON</button>
+                <button id="btn-tcs" class="py-2.5 px-2 rounded-[2px] bg-[#161a22] border border-white/15 text-slate-400 text-xs font-bold">TCS: OFF</button>
+                <button id="btn-spdsteer" class="py-2.5 px-2 rounded-[2px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">感応: ON</button>
+                <button id="btn-ebrake-clutch" class="py-2.5 px-2 rounded-[2px] bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-bold">サイド時クラッチ自動断: ON</button>
               </div>
             </div>
           </div>
@@ -922,11 +1080,11 @@
           <!-- CAT 4: CONTROLS & UI LAYOUT -->
           <div id="scat-controls" class="scat-pane hidden flex-col gap-4 max-w-4xl">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
-                <div class="mono text-[10px] text-orange-400 font-bold">TOUCH &amp; SCREEN LAYOUT</div>
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+                <div class="text-xs text-slate-100 font-bold border-b border-white/10 pb-1.5">タッチ操作・画面レイアウト</div>
                 <label class="flex flex-col gap-1 text-xs">
                   <span class="text-slate-300 font-bold">操作UI配置</span>
-                  <select id="select-ctrl-layout" class="bg-slate-950 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-bold">
+                  <select id="select-ctrl-layout" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
                     <option value="left-steer" selected>左ステア</option>
                     <option value="right-steer">右ステア</option>
                     <option value="center-steer">中央ステア</option>
@@ -934,7 +1092,7 @@
                 </label>
                 <label class="flex flex-col gap-1 text-xs">
                   <span class="text-slate-300 font-bold">タッチUI表示</span>
-                  <select id="select-touch-ui" class="bg-slate-950 border border-white/15 rounded-lg px-3 py-2 text-xs text-white font-bold">
+                  <select id="select-touch-ui" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
                     <option value="on" selected>UI: 常時ON</option>
                     <option value="mobile">UI: スマホ専用</option>
                     <option value="touch">UI: タッチ</option>
@@ -952,9 +1110,9 @@
                 <button id="btn-mobile-ui" class="hud-btn py-2 px-3 text-xs font-bold mono">MOBILE UI切替</button>
               </div>
 
-              <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
                 <div class="flex items-center justify-between gap-2 flex-wrap">
-                  <span class="text-xs font-bold text-sky-300 mono">GAMEPAD / BLUETOOTH SETTINGS</span>
+                  <span class="text-xs font-bold text-slate-200">ゲームパッド / Bluetooth</span>
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <button id="btn-pad-rstick" class="px-2 py-1 rounded bg-slate-800 border border-white/15 text-slate-300 text-[11px] font-bold">右スティック: OFF</button>
                     <button id="btn-pad-digsmooth" class="px-2 py-1 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-bold">デジタル補正: ON</button>
@@ -982,7 +1140,7 @@
 
           <!-- CAT 5: DISPLAY & VERIFY -->
           <div id="scat-system" class="scat-pane hidden flex-col gap-4 max-w-4xl">
-            <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <div class="mono text-[10px] text-emerald-400 font-bold">POWER &amp; RENDERING</div>
@@ -997,12 +1155,32 @@
               </select>
               <div id="power-mode-desc" class="text-[11px] text-zinc-400">標準の描画品質とフレームレートで動作します。</div>
             </div>
-            <div class="bg-[#12151a] border border-white/12 rounded-[2px] p-4 flex flex-col gap-3">
-              <div class="mono text-[10px] text-slate-400 font-bold">DISPLAY &amp; DIAGNOSTICS</div>
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="text-xs text-slate-100 font-bold border-b border-white/10 pb-1.5">カメラ・レースAI</div>
+              <label class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">カメラ視野角 (FOV)</span><span id="val-cam-fov" class="mono text-sky-300 font-bold">68°</span></div>
+                <input id="range-cam-fov" type="range" min="50" max="95" step="1" value="68" class="w-full accent-sky-400 cursor-pointer" />
+              </label>
+              <label class="flex flex-col gap-1.5 pt-1 border-t border-white/10">
+                <div class="flex justify-between text-xs"><span class="text-slate-200 font-bold">レース AIの強さ (リアルタイム反映)</span><span id="val-ai-pace" class="mono text-amber-300 font-bold">100%</span></div>
+                <input id="range-ai-pace" type="range" min="70" max="140" step="5" value="100" class="w-full accent-amber-400 cursor-pointer" />
+              </label>
+              <button id="btn-toggle-racing-line" class="hud-btn py-2 text-xs font-bold mono border-emerald-400/50 text-emerald-300 mt-1">ニュル レコードライン: ON</button>
+            </div>
+            <div class="bg-white/[0.025] border-t border-white/10 rounded-[2px] p-4 flex flex-col gap-3">
+              <div class="text-xs text-slate-100 font-bold border-b border-white/10 pb-1.5">表示・診断</div>
               <div class="grid grid-cols-2 gap-2.5">
                 <button id="btn-telemetry" class="hud-btn py-2.5 text-xs font-bold mono">タイヤ物理HUD切替</button>
                 <button id="btn-verify" class="hud-btn py-2.5 text-xs font-bold mono">物理検証・計測モード</button>
               </div>
+              <label class="flex flex-col gap-1 text-xs pt-1 border-t border-white/10">
+                <span class="text-slate-200 font-bold">言語 / Language</span>
+                <select id="select-ui-lang" class="bg-slate-950 border border-white/15 rounded-[2px] px-3 py-2 text-xs text-white font-bold">
+                  <option value="auto" selected>自動 (デバイス設定 / Auto)</option>
+                  <option value="ja">日本語</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
               <div id="model-status" class="text-[11px] text-emerald-400 mono">100% 内蔵プロシージャル3Dモデル稼働中</div>
             </div>
           </div>
@@ -1013,6 +1191,8 @@
     <!-- Top-Right: Drift Score & Best -->
     <div id="hud-top-right" class="hud-tr absolute top-3 right-3 z-10 flex flex-col items-end gap-1.5">
       <div class="flex items-center gap-1.5">
+        <button id="btn-log-rec" class="hud-btn pointer-events-auto px-2 py-0.5 rounded-sm bg-slate-950/90 border border-white/20 text-[10px] mono font-bold text-slate-200 flex items-center gap-1.5" data-no-i18n="1"><span id="log-rec-dot" class="w-2 h-2 rounded-full bg-rose-500"></span><span id="log-rec-label">REC</span></button>
+        <button id="btn-log-copy" class="hidden hud-btn pointer-events-auto px-2 py-0.5 rounded-sm bg-emerald-950/90 border border-emerald-400/50 text-[10px] mono font-bold text-emerald-300" data-no-i18n="1">COPY</button>
         <div id="hud-pad-badge" class="hidden px-2 py-0.5 bg-slate-950/90 border border-sky-400/50 text-[10px] mono font-bold text-sky-300">PAD</div>
         <div id="hud-mode-pill" class="hidden px-2 py-0.5 bg-slate-950/90 border border-orange-500/50 text-[10px] mono font-bold tracking-widest text-orange-400">TIME ATTACK</div>
       </div>
@@ -1111,7 +1291,7 @@
         </div>
       </div>
 
-      <div id="drift-badge" class="glass rounded-sm px-3.5 py-2 text-right border-l-2 border-l-orange-500 hidden">
+      <div id="drift-badge" class="glass rounded-sm px-3.5 py-2 text-right hidden">
         <div class="mono text-[9px] uppercase tracking-[0.18em] text-orange-400 font-bold">DRIFTING</div>
         <div class="flex items-baseline justify-end gap-2">
           <span id="drift-points" class="mono text-lg font-black text-white">+0</span>
@@ -1574,7 +1754,7 @@
           <div class="px-1 py-1 sm:p-2">
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black italic tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] leading-none flex items-center gap-2 flex-wrap">
               <span>UMOU <span class="text-orange-400">Racing</span></span>
-              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">β3.0</span>
+              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">β5.2</span>
             </h1>
           </div>
           <div class="hidden landscape:block md:block space-y-0.5 px-2 pb-1">
@@ -1584,66 +1764,64 @@
         </div>
 
         <!-- Right / Center-Bottom: GAME MODE Card (translucent in portrait so rotating car shows subtly behind!) -->
-        <aside id="main-menu-aside" class="w-full landscape:w-[420px] sm:landscape:w-[460px] md:w-[480px] lg:w-[520px] min-h-[66vh] landscape:min-h-[86vh] md:min-h-[76vh] max-h-[86vh] landscape:max-h-[94vh] md:max-h-[92vh] my-auto rounded-[2px] border border-white/15 bg-[#0a0c10]/85 p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-4 shadow-2xl overflow-y-auto">
+        <aside id="main-menu-aside" class="w-full landscape:w-[420px] sm:landscape:w-[460px] md:w-[480px] lg:w-[520px] min-h-[66vh] landscape:min-h-[86vh] md:min-h-[76vh] max-h-[86vh] landscape:max-h-[94vh] md:max-h-[92vh] my-auto rounded-[2px] border border-white/15 border-t-white/25 bg-[#090b10]/90 p-5 sm:p-6 md:p-7 flex flex-col justify-between gap-4 shadow-2xl overflow-y-auto">
           <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
             <div id="menu-card-title" class="text-xl sm:text-2xl font-black tracking-[0.16em] text-white uppercase">GAME MODE</div>
             <button id="btn-menu-back" class="hidden hud-btn px-2.5 py-1 text-[10px] mono font-bold text-slate-200">← BACK</button>
           </div>
 
-          <!-- Primary View: 4 Mode Buttons -->
+          <!-- Primary View: 5 Mode Buttons (Unified Sharp Motorsport Style) -->
           <div id="menu-primary-view" class="flex flex-col gap-2.5 flex-1 justify-center">
-            <button data-sketch-mode="drive" class="sketch-mode-btn w-full py-3.5 sm:py-4 px-5 rounded-xl bg-slate-900/80 hover:bg-sky-500/20 border border-sky-500/35 hover:border-sky-400/70 text-left transition flex items-center justify-between group">
+            <button data-sketch-mode="drive" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
               <div>
-                <div class="text-lg sm:text-xl font-black tracking-wider text-white group-hover:text-sky-300">DRIVE</div>
-                <div class="text-[10px] mono text-slate-400">羽毛高速（湾岸JCT・ウモウPA）・峠・自由走行</div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">DRIVE</div>
+                <div class="text-[11px] text-slate-400">羽毛高速（湾岸JCT・ウモウPA）・峠・自由走行</div>
               </div>
-              <span class="mono text-sm text-sky-400 font-bold">→</span>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
             </button>
 
-            <button data-sketch-mode="timeattack" class="sketch-mode-btn w-full py-3.5 sm:py-4 px-5 rounded-xl bg-slate-900/80 hover:bg-orange-500/20 border border-white/15 hover:border-orange-400/60 text-left transition flex items-center justify-between group">
+            <button data-sketch-mode="timeattack" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
               <div>
-                <div class="text-lg sm:text-xl font-black tracking-wider text-white group-hover:text-orange-300">TIME ATTACK</div>
-                <div class="text-[10px] mono text-slate-400">ニュルニュル・羽毛高速・峠・サーキット最速アタック</div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">TIME ATTACK</div>
+                <div class="text-[11px] text-slate-400">ニュルニュル・羽毛高速・峠・サーキット最速アタック</div>
               </div>
-              <span class="mono text-sm text-orange-400 font-bold">→</span>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
             </button>
 
-            <button data-sketch-mode="race" class="sketch-mode-btn w-full py-4 sm:py-5 px-5 rounded-xl bg-slate-900/80 hover:bg-white/[0.06] border border-white/15 hover:border-orange-500/80 text-left transition flex items-center justify-between group">
+            <button data-sketch-mode="race" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
               <div>
-                <div class="text-lg sm:text-xl font-black tracking-wider text-white group-hover:text-orange-400">RACE</div>
-                <div class="text-[10px] mono text-slate-400">ニュルニュル AIバトル / 観戦ウォッチ</div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">RACE</div>
+                <div class="text-[11px] text-slate-400">ニュルニュル AIバトル / 観戦ウォッチ</div>
               </div>
-              <span class="mono text-sm text-orange-400 font-bold">→</span>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
             </button>
 
-            <button data-sketch-mode="drift" class="sketch-mode-btn w-full py-4 sm:py-5 px-5 rounded-xl bg-slate-900/80 hover:bg-white/[0.06] border border-white/15 hover:border-orange-500/80 text-left transition flex items-center justify-between group">
+            <button data-sketch-mode="drift" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
               <div>
-                <div class="text-lg sm:text-xl font-black tracking-wider text-white group-hover:text-orange-400">DRIFT</div>
-                <div class="text-[10px] mono text-slate-400">港湾コンテナ・サーキット・峠・ドラッグ</div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">DRIFT</div>
+                <div class="text-[11px] text-slate-400">港湾コンテナ・サーキット・峠・ドラッグ</div>
               </div>
-              <span class="mono text-sm text-orange-400 font-bold">→</span>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
             </button>
 
-            <button data-sketch-mode="multiplayer" class="sketch-mode-btn w-full py-4 sm:py-5 px-5 rounded-xl bg-slate-900/80 hover:bg-emerald-500/10 border border-emerald-500/35 hover:border-emerald-400/80 text-left transition flex items-center justify-between group">
+            <button data-sketch-mode="multiplayer" class="sketch-mode-btn umou-card w-full py-3.5 sm:py-4 px-4 text-left flex items-center justify-between group">
               <div>
-                <div class="text-lg sm:text-xl font-black tracking-wider text-white group-hover:text-emerald-300 flex items-center gap-2">
-                  <span>ONLINE MULTIPLAYER</span>
-                </div>
-                <div class="text-[10px] mono text-slate-400">オンライン対戦・フリーラン / レース（P2P）</div>
+                <div class="text-base sm:text-lg font-black italic tracking-wide text-slate-100 group-hover:text-orange-400">ONLINE MULTIPLAYER</div>
+                <div class="text-[11px] text-slate-400">オンライン対戦・フリーラン / レース</div>
               </div>
-              <span class="mono text-sm text-emerald-400 font-bold">→</span>
+              <span class="umou-arrow mono text-sm text-slate-500 group-hover:text-orange-400 font-bold">→</span>
             </button>
           </div>
 
           <!-- Sub-View: Course Picker after clicking TIME ATTACK / RACE / DRIFT -->
           <div id="menu-course-view" class="hidden flex-col gap-2 flex-1 justify-center"></div>
 
-          <!-- Bottom Compact Utility Buttons: Device Setting / Car Setting / Credit / Fullscreen -->
+          <!-- Bottom Compact Utility Buttons: Unified Sharp Style & Japanese Labels -->
           <div class="grid grid-cols-4 gap-2 pt-2.5 border-t border-white/15">
-            <button id="btn-menu-device" class="py-3 sm:py-3.5 px-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200 leading-tight text-center transition">Device<br class="sm:hidden"> Setting</button>
-            <button id="btn-menu-car" class="py-3 sm:py-3.5 px-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200 leading-tight text-center transition">Car<br class="sm:hidden"> Setting</button>
-            <button id="btn-menu-credit" class="py-3 sm:py-3.5 px-1.5 rounded-xl bg-slate-900/85 hover:bg-slate-800 border border-white/15 text-[11px] sm:text-xs font-bold text-slate-200 leading-tight text-center transition">Credit</button>
-            <button id="btn-menu-fullscreen" class="py-3 sm:py-3.5 px-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] sm:text-xs font-bold text-emerald-300 leading-tight text-center transition">⛶ 全画面</button>
+            <button id="btn-menu-device" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">設定</button>
+            <button id="btn-menu-car" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">車両設定</button>
+            <button id="btn-menu-credit" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">クレジット</button>
+            <button id="btn-menu-fullscreen" class="py-2.5 sm:py-3 px-1.5 rounded-[2px] bg-[#12151a]/90 hover:bg-white/[0.07] border border-white/12 text-[11px] sm:text-xs font-bold text-slate-200 whitespace-nowrap text-center transition">全画面</button>
           </div>
         </aside>
 
@@ -1658,7 +1836,7 @@
           </div>
 
           <!-- Camera Angle Pills + Engine Rev Trigger -->
-          <div class="bg-slate-900/80 border border-white/10 rounded-xl p-2.5 flex flex-col gap-2">
+          <div class="bg-white/[0.03] border-t border-white/10 rounded-[2px] p-2.5 flex flex-col gap-2">
             <div class="flex items-center justify-between gap-1.5">
               <div class="flex items-center gap-1 flex-wrap">
                 <button data-cam-ang="orbit" class="studio-ang-btn hud-btn px-2 py-1 text-[10px] font-bold">自動回転</button>
@@ -1721,7 +1899,7 @@
         <button id="btn-pd-prev" aria-label="前の車" class="pointer-events-auto absolute left-1 sm:left-4 top-1/2 -translate-y-1/2 w-14 h-20 sm:w-16 sm:h-24 rounded-[2px] bg-[#0a0c10]/80 hover:bg-orange-500/25 active:scale-95 border border-white/25 hover:border-orange-400 text-white text-2xl sm:text-3xl font-black flex items-center justify-center shadow-2xl transition">◀</button>
         <button id="btn-pd-next" aria-label="次の車" class="pointer-events-auto absolute right-1 sm:right-4 top-1/2 -translate-y-1/2 w-14 h-20 sm:w-16 sm:h-24 rounded-[2px] bg-[#0a0c10]/80 hover:bg-orange-500/25 active:scale-95 border border-white/25 hover:border-orange-400 text-white text-2xl sm:text-3xl font-black flex items-center justify-center shadow-2xl transition">▶</button>
 
-        <div class="pointer-events-auto w-full max-w-xl rounded-[2px] bg-[#0a0c10]/90 border border-white/20 border-l-2 border-l-orange-500 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
+        <div class="pointer-events-auto w-full max-w-xl rounded-[2px] bg-[#0a0c10]/90 border border-white/20 px-4 py-3 sm:px-5 sm:py-3.5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-2xl">
           <div class="text-center sm:text-left min-w-0">
             <div class="flex items-center justify-center sm:justify-start gap-2">
               <span id="pd-car-index" class="mono text-[10px] px-1.5 py-0.5 bg-white/10 text-slate-200 font-bold">1 / 10</span>
@@ -1741,14 +1919,14 @@
             <span class="mono text-[10px] text-slate-400">TRANSMISSION</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <button id="btn-pd-trans-at" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-sky-500/20 active:scale-[0.98] border border-white/20 hover:border-sky-400 border-l-4 border-l-sky-400 text-left transition flex flex-col gap-1">
+            <button id="btn-pd-trans-at" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-sky-500/20 active:scale-[0.98] border border-white/20 hover:border-sky-400 text-left transition flex flex-col gap-1">
               <div class="flex items-baseline justify-between">
                 <span class="text-xl sm:text-2xl font-black text-white">AT</span>
                 <span class="mono text-[10px] font-bold text-sky-300">オートマ</span>
               </div>
               <span class="text-xs text-slate-300 font-medium">自動変速で手軽に走行</span>
             </button>
-            <button id="btn-pd-trans-mt" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-orange-500/20 active:scale-[0.98] border border-white/20 hover:border-orange-400 border-l-4 border-l-orange-500 text-left transition flex flex-col gap-1">
+            <button id="btn-pd-trans-mt" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-orange-500/20 active:scale-[0.98] border border-white/20 hover:border-orange-400 text-left transition flex flex-col gap-1">
               <div class="flex items-baseline justify-between">
                 <span class="text-xl sm:text-2xl font-black text-white">MT</span>
                 <span class="mono text-[10px] font-bold text-orange-300">マニュアル</span>
@@ -1773,14 +1951,14 @@
             <span class="mono text-[10px] text-slate-400">TIME OF DAY</span>
           </div>
           <div class="grid grid-cols-2 gap-3">
-            <button id="btn-pd-time-day" class="py-4 px-4 rounded-[2px] bg-gradient-to-br from-sky-900/50 to-slate-900 hover:from-sky-500/30 hover:to-slate-800 active:scale-[0.98] border border-white/20 hover:border-sky-400 border-l-4 border-l-amber-400 text-left transition flex flex-col gap-1">
+            <button id="btn-pd-time-day" class="py-4 px-4 rounded-[2px] bg-gradient-to-br from-sky-900/50 to-slate-900 hover:from-sky-500/30 hover:to-slate-800 active:scale-[0.98] border border-white/20 hover:border-sky-400 text-left transition flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <span class="text-lg sm:text-xl font-black text-white">昼（DAY）</span>
                 <span class="text-lg">☀</span>
               </div>
               <span class="text-xs text-slate-300 font-medium">明るい路面・コースが見やすい</span>
             </button>
-            <button id="btn-pd-time-night" class="py-4 px-4 rounded-[2px] bg-gradient-to-br from-indigo-950/80 to-slate-950 hover:from-indigo-500/30 hover:to-slate-900 active:scale-[0.98] border border-white/20 hover:border-indigo-400 border-l-4 border-l-indigo-400 text-left transition flex flex-col gap-1">
+            <button id="btn-pd-time-night" class="py-4 px-4 rounded-[2px] bg-gradient-to-br from-indigo-950/80 to-slate-950 hover:from-indigo-500/30 hover:to-slate-900 active:scale-[0.98] border border-white/20 hover:border-indigo-400 text-left transition flex flex-col gap-1">
               <div class="flex items-center justify-between">
                 <span class="text-lg sm:text-xl font-black text-white">夜（NIGHT）</span>
                 <span class="text-lg">🌙</span>
@@ -1899,7 +2077,7 @@
   <script>
     (() => {
       'use strict';
-      const GAME_VERSION = 'β3.8';
+      const GAME_VERSION = 'β5.6';
 
       // ============================================================
       // 1. TIRE & VEHICLE PHYSICS CONSTANTS (Pacejka Magic Formula)
@@ -2001,7 +2179,7 @@
         r33: {
           carId: 'r33', cylinders: 6, firingOrder: [1, 5, 3, 6, 2, 4],
           mass: 1540, Iz: 2780, lf: 1.28, lr: 1.44, wheelbase: 2.72, trackWidth: 1.704, cgHeight: 0.48,
-          gearRatios: [3.21, 1.93, 1.30, 1.00, 0.75], finalDrive: 4.10, brakeTorque: 3100,
+          gearRatios: [2.95, 1.82, 1.24, 0.94, 0.70], finalDrive: 3.70, brakeTorque: 3100, aeroDrag: 0.45,
           displacementL: 2.568, compressionRatio: 8.5,
           engineInertia: 0.22, drivetrainInertia: 0.10, clutchMaxTorque: 980,
           reverseRatio: 3.16, turboBlades: 10, maxTurboRpm: 135000, turboInertia: 0.00012,
@@ -2014,7 +2192,7 @@
         jdm: {
           carId: 'jdm', cylinders: 4, firingOrder: [1, 3, 4, 2],
           mass: 1280, Iz: 2320, lf: 1.24, lr: 1.34, wheelbase: 2.58, trackWidth: 1.56, cgHeight: 0.49,
-          gearRatios: [3.20, 2.05, 1.44, 1.08, 0.78], finalDrive: 4.10, brakeTorque: 3100,
+          gearRatios: [2.98, 1.88, 1.30, 0.96, 0.71], finalDrive: 3.75, brakeTorque: 3100, aeroDrag: 0.44,
           displacementL: 1.998, compressionRatio: 8.8,
           engineInertia: 0.19, drivetrainInertia: 0.08, clutchMaxTorque: 960,
           reverseRatio: 3.35, turboBlades: 9, maxTurboRpm: 145000, turboInertia: 0.00010,
@@ -2027,7 +2205,7 @@
         kei: {
           carId: 'kei', cylinders: 3, firingOrder: [1, 2, 3],
           mass: 760, Iz: 1280, lf: 1.05, lr: 1.15, wheelbase: 2.20, trackWidth: 1.40, cgHeight: 0.56,
-          gearRatios: [3.60, 2.25, 1.52, 1.12, 0.86], finalDrive: 4.10, brakeTorque: 2100,
+          gearRatios: [3.35, 2.08, 1.40, 1.02, 0.78], finalDrive: 3.85, brakeTorque: 2100, aeroDrag: 0.52,
           displacementL: 0.658, compressionRatio: 10.5,
           engineInertia: 0.12, drivetrainInertia: 0.05, clutchMaxTorque: 360,
           reverseRatio: 3.72, turboBlades: 0, maxTurboRpm: 0, turboInertia: 0.0001,
@@ -2040,7 +2218,7 @@
         cc0: {
           carId: 'cc0', cylinders: 4, firingOrder: [1, 3, 4, 2],
           mass: 1280, Iz: 2320, lf: 1.24, lr: 1.34, wheelbase: 2.58, trackWidth: 1.56, cgHeight: 0.49,
-          gearRatios: [3.20, 2.05, 1.44, 1.08, 0.78], finalDrive: 4.10, brakeTorque: 3100,
+          gearRatios: [2.96, 1.85, 1.28, 0.95, 0.70], finalDrive: 3.70, brakeTorque: 3100, aeroDrag: 0.43,
           displacementL: 2.400, compressionRatio: 10.2,
           engineInertia: 0.19, drivetrainInertia: 0.08, clutchMaxTorque: 950,
           reverseRatio: 3.25, turboBlades: 9, maxTurboRpm: 130000, turboInertia: 0.00011,
@@ -2053,7 +2231,7 @@
         hatch: {
           carId: 'hatch', cylinders: 4, firingOrder: [1, 3, 4, 2],
           mass: 1240, Iz: 2150, lf: 1.06, lr: 1.54, wheelbase: 2.60, trackWidth: 1.53, cgHeight: 0.50,
-          gearRatios: [3.26, 2.04, 1.43, 1.09, 0.86], finalDrive: 4.35, brakeTorque: 2750,
+          gearRatios: [3.05, 1.90, 1.32, 0.98, 0.75], finalDrive: 3.90, brakeTorque: 2750, aeroDrag: 0.46,
           displacementL: 1.998, compressionRatio: 11.2,
           engineInertia: 0.17, drivetrainInertia: 0.07, clutchMaxTorque: 640,
           reverseRatio: 3.45, turboBlades: 0, maxTurboRpm: 0, turboInertia: 0.0001,
@@ -2066,7 +2244,7 @@
         coupe: {
           carId: 'coupe', cylinders: 4, firingOrder: [1, 3, 4, 2],
           mass: 1220, Iz: 2100, lf: 1.22, lr: 1.35, wheelbase: 2.57, trackWidth: 1.52, cgHeight: 0.45,
-          gearRatios: [3.42, 2.12, 1.48, 1.12, 0.88], finalDrive: 4.30, brakeTorque: 2850,
+          gearRatios: [3.12, 1.94, 1.34, 0.99, 0.76], finalDrive: 3.88, brakeTorque: 2850, aeroDrag: 0.44,
           displacementL: 1.998, compressionRatio: 12.0,
           engineInertia: 0.16, drivetrainInertia: 0.07, clutchMaxTorque: 680,
           reverseRatio: 3.40, turboBlades: 0, maxTurboRpm: 0, turboInertia: 0.0001,
@@ -2079,7 +2257,7 @@
         crown: {
           carId: 'crown', cylinders: 6, firingOrder: [1, 5, 3, 6, 2, 4],
           mass: 1520, Iz: 2760, lf: 1.34, lr: 1.51, wheelbase: 2.85, trackWidth: 1.56, cgHeight: 0.49,
-          gearRatios: [3.52, 2.04, 1.40, 1.00, 0.80], finalDrive: 3.91, brakeTorque: 3000,
+          gearRatios: [3.18, 1.88, 1.28, 0.94, 0.72], finalDrive: 3.58, brakeTorque: 3000, aeroDrag: 0.43,
           displacementL: 2.499, compressionRatio: 11.5,
           engineInertia: 0.21, drivetrainInertia: 0.09, clutchMaxTorque: 760,
           reverseRatio: 3.28, turboBlades: 0, maxTurboRpm: 0, turboInertia: 0.0001,
@@ -2092,7 +2270,7 @@
         mitsu_i: {
           carId: 'mitsu_i', cylinders: 3, firingOrder: [1, 2, 3],
           mass: 900, Iz: 1520, lf: 1.275, lr: 1.275, wheelbase: 2.55, trackWidth: 1.31, cgHeight: 0.52,
-          gearRatios: [3.48, 2.08, 1.38, 1.00, 0.79], finalDrive: 4.42, brakeTorque: 2250,
+          gearRatios: [3.22, 1.92, 1.28, 0.94, 0.73], finalDrive: 4.05, brakeTorque: 2250, aeroDrag: 0.48,
           displacementL: 0.659, compressionRatio: 8.8,
           engineInertia: 0.12, drivetrainInertia: 0.05, clutchMaxTorque: 420,
           reverseRatio: 3.60, turboBlades: 7, maxTurboRpm: 145000, turboInertia: 0.00008,
@@ -2105,7 +2283,7 @@
         mitsu_i_cup: {
           carId: 'mitsu_i_cup', cylinders: 3, firingOrder: [1, 2, 3],
           mass: 880, Iz: 1490, lf: 1.275, lr: 1.275, wheelbase: 2.55, trackWidth: 1.34, cgHeight: 0.50,
-          gearRatios: [3.35, 2.02, 1.39, 1.04, 0.82], finalDrive: 4.30, brakeTorque: 2650,
+          gearRatios: [3.10, 1.88, 1.28, 0.95, 0.74], finalDrive: 3.90, brakeTorque: 2650, aeroDrag: 0.46,
           displacementL: 0.659, compressionRatio: 8.5,
           engineInertia: 0.11, drivetrainInertia: 0.05, clutchMaxTorque: 560,
           reverseRatio: 3.55, turboBlades: 9, maxTurboRpm: 165000, turboInertia: 0.00009,
@@ -2118,7 +2296,7 @@
         wagonr_custom: {
           carId: 'wagonr_custom', cylinders: 3, firingOrder: [1, 2, 3],
           mass: 820, Iz: 1420, lf: 1.12, lr: 1.24, wheelbase: 2.36, trackWidth: 1.36, cgHeight: 0.52,
-          gearRatios: [3.40, 2.08, 1.44, 1.08, 0.84], finalDrive: 4.30, brakeTorque: 2650,
+          gearRatios: [3.15, 1.90, 1.30, 0.96, 0.74], finalDrive: 3.90, brakeTorque: 2650, aeroDrag: 0.48,
           displacementL: 0.658, compressionRatio: 8.4,
           engineInertia: 0.11, drivetrainInertia: 0.05, clutchMaxTorque: 600,
           reverseRatio: 3.55, turboBlades: 9, maxTurboRpm: 170000, turboInertia: 0.00009,
@@ -2161,8 +2339,8 @@
         engineInertia: 0.22, // kg*m^2 lightweight flywheel + crank
         drivetrainInertia: 0.10, // trans + propshaft + diff + halfshafts equivalent
         clutchMaxTorque: 980,
-        finalDrive: 4.10,
-        gearRatios: [3.21, 1.93, 1.30, 1.00, 0.75],
+        finalDrive: 3.70,
+        gearRatios: [2.95, 1.82, 1.24, 0.94, 0.70],
         reverseRatio: 3.16,
         gearMaxSpeeds: [62, 108, 162, 224, 305], // overwritten below via formula
         idleRpm: 900,
@@ -2189,7 +2367,7 @@
         ebrakeTorque: 3700,
         aeroClFrontA: 0.14,
         aeroClRearA: 0.24,
-        aeroDrag: 0.28,
+        aeroDrag: 0.45,
         rollingRes: 0.015
       };
       CAR_PARAMS.gearMaxSpeeds = computeTheoreticalGearMaxSpeeds(CAR_PARAMS);
@@ -2554,19 +2732,19 @@
       const sunLight = new THREE.DirectionalLight(0xffcc94, 1.85);
       sunLight.position.copy(sunOffsetVec);
       sunLight.castShadow = true;
-      const SHADOW_RES = isMobileLike ? 512 : 1024;
+      const SHADOW_RES = isMobileLike ? 1024 : 2048;
       sunLight.shadow.mapSize.width = SHADOW_RES;
       sunLight.shadow.mapSize.height = SHADOW_RES;
       sunLight.shadow.camera.near = 10;
       sunLight.shadow.camera.far = 260;
-      const d = 24;
+      const d = 32;
       sunLight.shadow.camera.left = -d;
       sunLight.shadow.camera.right = d;
       sunLight.shadow.camera.top = d;
       sunLight.shadow.camera.bottom = -d;
-      sunLight.shadow.bias = -0.00045;
-      sunLight.shadow.normalBias = 0.045;
-      sunLight.shadow.radius = 1.2;
+      sunLight.shadow.bias = -0.00022;
+      sunLight.shadow.normalBias = 0.025;
+      sunLight.shadow.radius = 1.0;
       scene.add(sunLight);
       scene.add(sunLight.target);
       const _sunUp = new THREE.Vector3(0, 1, 0);
@@ -4585,6 +4763,171 @@
             if (nringAiMaxSpeed[nxt] > vAcc) nringAiMaxSpeed[nxt] = vAcc;
           }
         }
+        initNringRacingLine();
+      }
+
+      // Dynamic Speed-Aware Racing Line Ribbon (GT7 / Forza Horizon Style)
+      const NRING_RL_SEGS = 140; // 280m lookahead
+      let nringRacingLineMesh = null;
+      let nringRacingLinePos = null;
+      let nringRacingLineCol = null;
+      let nringRacingLineTex = null;
+      let nringRacingLineEnabled = localStorage.getItem('umou_racing_line') !== '0';
+      let nringRlLastIdx = -999;
+
+      function initNringRacingLine() {
+        if (nringRacingLineMesh) {
+          nringWorldGroup.remove(nringRacingLineMesh);
+          nringRacingLineMesh.geometry.dispose();
+          nringRacingLineMesh.material.dispose();
+          nringRacingLineMesh = null;
+        }
+        if (!nringNodes.length || !nringAiIdealOffset || !nringAiMaxSpeed) return;
+        const vCount = (NRING_RL_SEGS + 1) * 2;
+        nringRacingLinePos = new Float32Array(vCount * 3);
+        nringRacingLineCol = new Float32Array(vCount * 3);
+        const uvArr = new Float32Array(vCount * 2);
+        const idxArr = new Uint16Array(NRING_RL_SEGS * 6);
+        for (let k = 0; k <= NRING_RL_SEGS; k++) {
+          uvArr[k * 4 + 0] = 0; uvArr[k * 4 + 1] = k * 0.5;
+          uvArr[k * 4 + 2] = 1; uvArr[k * 4 + 3] = k * 0.5;
+          if (k < NRING_RL_SEGS) {
+            const b = k * 2, o = k * 6;
+            idxArr[o + 0] = b; idxArr[o + 1] = b + 2; idxArr[o + 2] = b + 1;
+            idxArr[o + 3] = b + 1; idxArr[o + 4] = b + 2; idxArr[o + 5] = b + 3;
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(nringRacingLinePos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(nringRacingLineCol, 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        geo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+
+        if (!nringRacingLineTex) {
+          const cv = document.createElement('canvas');
+          cv.width = 64; cv.height = 128;
+          const ctx = cv.getContext('2d');
+          ctx.clearRect(0, 0, 64, 128);
+          // Crisp side borders + directional forward chevron (GT7 / Forza style)
+          // Soft continuous ribbon base + gentle directional chevrons (no high-contrast shimmer)
+          ctx.fillStyle = 'rgba(255,255,255,0.42)';
+          ctx.fillRect(10, 0, 44, 128);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(6, 0, 4, 128);
+          ctx.fillRect(54, 0, 4, 128);
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath();
+          ctx.moveTo(32, 26);
+          ctx.lineTo(50, 68);
+          ctx.lineTo(50, 88);
+          ctx.lineTo(32, 48);
+          ctx.lineTo(14, 88);
+          ctx.lineTo(14, 68);
+          ctx.closePath();
+          ctx.fill();
+          nringRacingLineTex = new THREE.CanvasTexture(cv);
+          nringRacingLineTex.wrapS = THREE.ClampToEdgeWrapping;
+          nringRacingLineTex.wrapT = THREE.RepeatWrapping;
+          nringRacingLineTex.anisotropy = 4;
+        }
+        const mat = new THREE.MeshBasicMaterial({
+          map: nringRacingLineTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.74,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4,
+          side: THREE.DoubleSide
+        });
+        nringRacingLineMesh = new THREE.Mesh(geo, mat);
+        nringRacingLineMesh.frustumCulled = false;
+        nringRacingLineMesh.renderOrder = 3;
+        nringWorldGroup.add(nringRacingLineMesh);
+        nringRlLastIdx = -999;
+      }
+
+      let nringRlSmoothSpeed = 0;
+      function updateNringRacingLine(nowMs) {
+        if (!nringRacingLineMesh) return;
+        const show = activeWorld === 'nring' && nringBuilt && nringRacingLineEnabled && !spectateMode && nringNodes.length > 0 && nringAiIdealOffset && nringAiMaxSpeed;
+        nringRacingLineMesh.visible = show;
+        if (!show) return;
+
+        const N = nringNodes.length;
+        const baseIdx = ((nringClosestIdx - 2) % N + N) % N;
+        const vRaw = Math.hypot(state.vx, state.vz);
+        nringRlSmoothSpeed += (vRaw - nringRlSmoothSpeed) * 0.16;
+        const vPlayer = nringRlSmoothSpeed;
+        const halfW = 0.56;
+        const pos = nringRacingLinePos;
+        const col = nringRacingLineCol;
+        const geo = nringRacingLineMesh.geometry;
+        const needPos = baseIdx !== nringRlLastIdx;
+
+        // Gentle, non-strobing chevron drift
+        if (nringRacingLineTex) {
+          nringRacingLineTex.offset.y = -((nowMs * 0.00075) % 1);
+        }
+
+        for (let k = 0; k <= NRING_RL_SEGS; k++) {
+          const j = (baseIdx + k) % N;
+          const nd = nringNodes[j];
+          if (needPos) {
+            const lat = nringAiIdealOffset[j];
+            const latL = lat - halfW;
+            const latR = lat + halfW;
+            const yL = nd.y + nringCross(nd, latL) + 0.105;
+            const yR = nd.y + nringCross(nd, latR) + 0.105;
+            const pOff = k * 6;
+            pos[pOff + 0] = nd.x + nd.nx * latL;
+            pos[pOff + 1] = yL;
+            pos[pOff + 2] = nd.z + nd.nz * latL;
+            pos[pOff + 3] = nd.x + nd.nx * latR;
+            pos[pOff + 4] = yR;
+            pos[pOff + 5] = nd.z + nd.nz * latR;
+          }
+
+          // Smooth, flicker-free speed-aware braking color (Green -> Yellow -> Red)
+          const vMax = nringAiMaxSpeed[j];
+          const jFwd = (j + 4) % N;
+          const dv = nringAiMaxSpeed[jFwd] - vMax;
+          const exitBlend = dv > 0.2 ? Math.min(1, (dv - 0.2) / 1.2) : 0;
+          const excess = vPlayer - vMax;
+
+          let heat = 0;
+          if (excess > -4.0) {
+            const rawHeat = Math.min(1.0, (excess + 4.0) / 11.5);
+            heat = rawHeat * (1.0 - exitBlend * 0.68);
+          }
+
+          let r, g, b;
+          if (heat <= 0.5) {
+            const t = heat * 2.0;
+            r = 0.12 + (0.96 - 0.12) * t;
+            g = 0.88 + (0.80 - 0.88) * t;
+            b = 0.42 + (0.10 - 0.42) * t;
+          } else {
+            const t = (heat - 0.5) * 2.0;
+            r = 0.96 + (0.98 - 0.96) * t;
+            g = 0.80 + (0.14 - 0.80) * t;
+            b = 0.10 + (0.12 - 0.10) * t;
+          }
+          // Smooth tip fade at far horizon (k > NRING_RL_SEGS - 12)
+          if (k > NRING_RL_SEGS - 12) {
+            const fade = (NRING_RL_SEGS - k) / 12;
+            r *= fade; g *= fade; b *= fade;
+          }
+          const cOff = k * 6;
+          col[cOff + 0] = r; col[cOff + 1] = g; col[cOff + 2] = b;
+          col[cOff + 3] = r; col[cOff + 4] = g; col[cOff + 5] = b;
+        }
+        if (needPos) {
+          geo.attributes.position.needsUpdate = true;
+          nringRlLastIdx = baseIdx;
+        }
+        geo.attributes.color.needsUpdate = true;
       }
 
       // ============================================================
@@ -8968,6 +9311,7 @@
           this.cylCount = 6; this.turboBlades = 10; this.gearTeeth = 14;
           this.cylLengthsM = [0.54, 0.52, 0.50, 0.50, 0.52, 0.54];
           this.cylGains = [1.01, 0.99, 1.02, 0.98, 1.01, 0.99];
+          this.cylBrightness = [1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
           this.cylPulseWidths = [2.15, 2.18, 2.12, 2.20, 2.14, 2.17];
           this.frontPipeM = 1.38; this.tailPipeM = 0.44;
           this.helmholtzHz = 118; this.intakeHelmholtzHz = 185; this.exhaustDamp = 0.84;
@@ -9008,6 +9352,7 @@
             this.gearTeeth = p.gearTeeth ? p.gearTeeth[Math.max(0, Math.min(4, (d.gear || 1) - 1))] : 18;
             this.cylLengthsM = p.cylLengthsM;
             this.cylGains = p.cylGains;
+            this.cylBrightness = p.cylBrightness || [1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
             this.cylPulseWidths = p.cylPulseWidths;
             this.frontPipeM = p.frontPipeM;
             this.tailPipeM = p.tailPipeM;
@@ -9151,8 +9496,9 @@
                 const u = p / pw;
                 // Physical unipolar exhaust blowdown puff (no synthetic sine-stack buzz):
                 // steep valve opening + smooth pressure decay + organic combustion turbulence
-                const rise = Math.min(1.0, u / 0.14);
-                const puff = rise * rise * (3.0 - 2.0 * rise) * Math.exp(-3.1 * u);
+                const br = this.cylBrightness[c] || 1.0;
+                const rise = Math.min(1.0, u / (0.14 / Math.max(0.85, br)));
+                const puff = rise * rise * (3.0 - 2.0 * rise) * Math.exp((-3.1 * br) * u);
                 const subTail = Math.sin(Math.PI * u) * (0.55 - 0.35 * u);
                 const turb = (this.lpGas * 0.28 + this.bpTurb * 0.12) * (0.30 + 0.70 * this.sThr);
                 const rawPulse = (puff * (0.68 + 0.32 * this.sLoad) + subTail * 0.24 + turb * puff) * this.cylGains[c] * this.cylJitter[c] * mapNorm * fuelScale;
@@ -10006,6 +10352,62 @@
       // ============================================================
       const keys = { up: false, down: false, left: false, right: false, space: false, clutch: false };
       let cameraMode = 'chase'; // 'chase' | 'bumper' | 'drone' | 'orbit'
+      let userCamFovBase = Number(localStorage.getItem('umou_fov') || 68);
+      if (!Number.isFinite(userCamFovBase) || userCamFovBase < 50 || userCamFovBase > 95) userCamFovBase = 68;
+      (function wireCamFovSlider() {
+        const rng = document.getElementById('range-cam-fov');
+        const val = document.getElementById('val-cam-fov');
+        if (rng && val) {
+          rng.value = String(userCamFovBase);
+          val.textContent = userCamFovBase + '°';
+          rng.addEventListener('input', () => {
+            userCamFovBase = Number(rng.value) || 68;
+            val.textContent = userCamFovBase + '°';
+            try { localStorage.setItem('umou_fov', String(userCamFovBase)); } catch (_) {}
+          });
+        }
+      })();
+      (() => {
+        const rngAi = document.getElementById('range-ai-pace');
+        const valAi = document.getElementById('val-ai-pace');
+        const hudAiBtn = document.getElementById('btn-hud-ai-pace');
+        const savedPct = Number(localStorage.getItem('umou_ai_pace') || 100);
+        const applyAiPace = (pct) => {
+          const p = Math.max(70, Math.min(140, Math.round(Number(pct) || 100)));
+          window.__aiPaceScale = p / 100;
+          if (rngAi) rngAi.value = String(p);
+          if (valAi) valAi.textContent = `${p}%`;
+          if (hudAiBtn) hudAiBtn.textContent = `AI ${p}%`;
+          try { localStorage.setItem('umou_ai_pace', String(p)); } catch(_) {}
+        };
+        applyAiPace(savedPct);
+        if (rngAi) rngAi.addEventListener('input', () => applyAiPace(rngAi.value));
+        if (hudAiBtn) {
+          const presets = [80, 90, 100, 115, 130, 140, 70];
+          hudAiBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const cur = Math.round((window.__aiPaceScale || 1) * 100);
+            const next = presets.find(v => v > cur) || presets[0];
+            applyAiPace(next);
+          });
+        }
+        const rlBtn = document.getElementById('btn-toggle-racing-line');
+        const syncRlBtn = () => {
+          if (!rlBtn) return;
+          rlBtn.textContent = `ニュル レコードライン: ${nringRacingLineEnabled ? 'ON' : 'OFF'}`;
+          rlBtn.className = nringRacingLineEnabled
+            ? 'hud-btn py-2 text-xs font-bold mono border-emerald-400/50 text-emerald-300 mt-1'
+            : 'hud-btn py-2 text-xs font-bold mono border-white/15 text-slate-400 mt-1';
+        };
+        syncRlBtn();
+        if (rlBtn) {
+          rlBtn.addEventListener('click', () => {
+            nringRacingLineEnabled = !nringRacingLineEnabled;
+            try { localStorage.setItem('umou_racing_line', nringRacingLineEnabled ? '1' : '0'); } catch (_) {}
+            syncRlBtn();
+          });
+        }
+      })();
       let dronePipOpen = !(window.innerWidth <= 860 || (Math.min(window.innerWidth, window.innerHeight) <= 540 && window.innerWidth <= 960));
       const freeCam = {
         yaw: 0.45,
@@ -10217,8 +10619,8 @@
           document.querySelectorAll('.scat-btn').forEach(x => {
             const act = x === b;
             x.className = act
-              ? 'scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-orange-500 bg-white/[0.07] text-white whitespace-nowrap'
-              : 'scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border-l-2 border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap';
+              ? 'scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-orange-500/50 bg-[#1e2634] text-white whitespace-nowrap'
+              : 'scat-btn px-3 py-2.5 rounded-[2px] text-left text-xs font-bold border border-transparent text-zinc-400 hover:text-white hover:bg-white/[0.04] whitespace-nowrap';
           });
           document.querySelectorAll('.scat-pane').forEach(p => {
             const show = p.id === `scat-${cat}`;
@@ -10506,7 +10908,7 @@
         }
         if (manualTrans && state.gear < 5) {
           state.gear++;
-          state.shiftTimer = 0.08;
+          state.shiftTimer = 0.14;
           state.shiftDir = 1;
           playShiftClunk();
           if (state.boost > 0.25 && state.rpm > 4800) playBovOrPop(true);
@@ -10993,6 +11395,11 @@
         el.addEventListener('pointerup', release);
         el.addEventListener('pointercancel', release);
         el.addEventListener('lostpointercapture', release);
+        window.addEventListener('pointerup', release);
+        window.addEventListener('pointercancel', release);
+        el.addEventListener('touchend', (e) => { if (!e.touches || e.touches.length === 0) { activeIds.clear(); update(); } }, { passive: true });
+        el.addEventListener('touchcancel', () => { activeIds.clear(); update(); }, { passive: true });
+        (window.__touchResetters = window.__touchResetters || []).push(() => { activeIds.clear(); update(); });
       }
       (function bindAnalogGasPedal() {
         const gasEl = document.getElementById('t-gas');
@@ -11037,6 +11444,11 @@
         gasEl.addEventListener('pointerup', releaseGas);
         gasEl.addEventListener('pointercancel', releaseGas);
         gasEl.addEventListener('lostpointercapture', releaseGas);
+        window.addEventListener('pointerup', releaseGas);
+        window.addEventListener('pointercancel', releaseGas);
+        gasEl.addEventListener('touchend', (e) => { if (!e.touches || e.touches.length === 0) { gasPointers.clear(); syncGasState(); } }, { passive: true });
+        gasEl.addEventListener('touchcancel', () => { gasPointers.clear(); syncGasState(); }, { passive: true });
+        window.__resetGasPedal = () => { gasPointers.clear(); syncGasState(); };
       })();
       bindTouch('t-brake', 'down');
       bindTouch('t-ebrake', 'space');
@@ -11053,18 +11465,34 @@
 
       function bindTapAction(id, fn) {
         const el = document.getElementById(id);
-        el.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
-        el.addEventListener('contextmenu', (e) => { e.preventDefault(); });
-        el.addEventListener('pointerdown', (e) => {
-          e.preventDefault();
+        if (!el) return;
+        let lastFire = 0;
+        const fire = (e) => {
+          if (e) e.preventDefault();
+          const now = performance.now();
+          if (now - lastFire < 45) return;
+          lastFire = now;
           initAudio();
           el.classList.add('active');
           fn();
-        });
+        };
+        el.addEventListener('touchstart', (e) => { e.preventDefault(); }, { passive: false });
+        el.addEventListener('contextmenu', (e) => { e.preventDefault(); });
+        el.addEventListener('pointerdown', fire);
         const unpress = () => el.classList.remove('active');
         el.addEventListener('pointerup', unpress);
         el.addEventListener('pointercancel', unpress);
+        el.addEventListener('pointerleave', unpress);
+        el.addEventListener('lostpointercapture', unpress);
+        el.addEventListener('touchend', unpress, { passive: true });
+        el.addEventListener('touchcancel', unpress, { passive: true });
       }
+      const resetAllTouchInputs = () => {
+        if (Array.isArray(window.__touchResetters)) window.__touchResetters.forEach(fn => { try { fn(); } catch (_) {} });
+        if (typeof window.__resetGasPedal === 'function') window.__resetGasPedal();
+      };
+      window.addEventListener('blur', resetAllTouchInputs);
+      document.addEventListener('visibilitychange', () => { if (document.hidden) resetAllTouchInputs(); });
       bindTapAction('t-shift-up', shiftUp);
       bindTapAction('t-shift-down', shiftDown);
 
@@ -12689,16 +13117,16 @@
           { car: hatchGroup, x: -835, z: 232.0, yaw: Math.PI },
           { car: wagonrGroup, x: -828, z: 232.0, yaw: Math.PI },
         ];
-        // Register solid PA colliders (building, canopy, 3 light masts, 5 meet cars, 2 gore crash cushions)
+        // Register solid PA colliders (building, 3 light masts, 5 meet cars, 2 gore crash cushions).
+        // NOTE: the canopy is a roof 4m above the ground (no pillars), so it must NOT have a ground-level collider.
         baylineWorldGroup.userData.paBoxCols = [
           { x: -880, z: 278, hw: 34.5, hd: 9.5, y: lotY },
-          { x: -880, z: 266.5, hw: 35.0, hd: 2.8, y: lotY },
           ...meetStalls.map(ms => ({ x: ms.x, z: ms.z, hw: 1.05, hd: 2.25, y: lotY }))
         ];
         baylineWorldGroup.userData.paCylCols = [
-          { x: -965, z: 264.5, r: 0.75, y: lotY },
-          { x: -880, z: 264.5, r: 0.75, y: lotY },
-          { x: -795, z: 264.5, r: 0.75, y: lotY },
+          { x: -965, z: 264.5, r: 0.40, y: lotY },
+          { x: -880, z: 264.5, r: 0.40, y: lotY },
+          { x: -795, z: 264.5, r: 0.40, y: lotY },
           { x: -1352, z: 8.2, r: 1.25, y: 14.5 },
           { x: -252, z: 8.2, r: 1.25, y: 15.0 }
         ];
@@ -12735,7 +13163,7 @@
         const blinkerMatL = new THREE.MeshBasicMaterial({ color: 0xff9f1a });
         const blinkerMatR = new THREE.MeshBasicMaterial({ color: 0xff9f1a });
         trPoolTemplates.forEach((tmpl, ti) => {
-          for (let c = 0; c < 6; c++) {
+          for (let c = 0; c < 8; c++) {
             const cl = tmpl.grp.clone();
             cl.visible = false;
             cl.rotation.order = 'YXZ';
@@ -13141,7 +13569,7 @@
           const mobPolite = isSporty ? 0.14 : (isCautious ? 0.65 : 0.34);
           const curveLatGMax = isSporty ? 0.90 : (isCautious ? 0.72 : 0.82);
           const humanSpeedDrift = Math.sin(nowT * (0.14 + (pSeed % 5) * 0.03) + i * 1.7) * 1.8 + (isSporty ? 3.2 : (isCautious ? -2.6 : 0));
-          const laneWander = Math.sin(nowT * (0.28 + (pSeed % 4) * 0.07) + i * 2.3) * 0.18 + ((pSeed - 5.5) * 0.025);
+          const laneWander = (pSeed - 5.5) * 0.015;
 
           // Curve lookahead speed cap (~48m ahead)
           const iNow = Math.floor(sc.nodeF) % N;
@@ -13289,8 +13717,8 @@
         for (let i = 0; i < visCnt; i++) {
           const vc = visCandidates[i];
           let placed = false;
-          const maxDetCars = (typeof isMobileLike !== 'undefined' && isMobileLike) ? 10 : 14;
-          if (vc.d2 < 6400 && detUsed < maxDetCars) {
+          const maxDetCars = (typeof isMobileLike !== 'undefined' && isMobileLike) ? 18 : 26;
+          if (vc.d2 < 25600 && detUsed < maxDetCars) {
             const bucket = pool[vc.tmplIdx];
             if (bucket) {
               let slot = null;
@@ -13546,7 +13974,7 @@ function build(THREE,map,opt){
   mats.branchRoad=new THREE.MeshStandardMaterial({map:roadTex,color:0xb8bec6,roughness:.86,metalness:.04,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   mats.branchPa=new THREE.MeshStandardMaterial({map:paTex,color:0xb2b8c0,roughness:.88,metalness:.03,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
 
-  const mk=(pos,idx,uv,mat,name)=>{const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)gm.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gm.setIndex(idx);gm.computeVertexNormals();const m=new THREE.Mesh(gm,mat);m.name=name;G.add(m);return m;};
+  const mk=(pos,idx,uv,mat,name)=>{const gm=new THREE.BufferGeometry();gm.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));if(uv)gm.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));gm.setIndex(idx);gm.computeVertexNormals();const m=new THREE.Mesh(gm,mat);m.name=name;if(name.endsWith('-road')){m.receiveShadow=true;}else if(name.endsWith('-walls')||name.endsWith('-sound')||name.endsWith('-rail')||name.startsWith('gore-nose')){m.castShadow=true;m.receiveShadow=true;}G.add(m);return m;};
   const Y=(p,lat)=>p.y+p.e*lat;
   const COLS=9;
 
@@ -13774,7 +14202,7 @@ function build(THREE,map,opt){
     const shutoExtraCols = map._extraColliders = map._extraColliders || [];
     map.lamps.pa_masts.forEach((p,k)=>{
       const mx=p[0], mz=p[1];
-      shutoExtraCols.push({ x: mx, z: mz, y: paBaseY, r: 0.72, h: 12 });
+      // pa_masts sit outside the PA concrete parapet (|lat| > 21m), so omit inner-protruding pole collider
       M.makeTranslation(mx,paBaseY+map.lamps.pa_mast_h/2,mz);mm.setMatrixAt(k,M);
       M.makeTranslation(mx,paBaseY+map.lamps.pa_mast_h,mz);mh.setMatrixAt(k,M);
     });G.add(mm);G.add(mh);
@@ -13877,10 +14305,51 @@ function build(THREE,map,opt){
     glowMats.push([stripMat,0.45]);
   });
 
+  // ---- UMOU PA: ONE stall layout drives painted lines, blue bays, parked meet cars and their colliders ----
+  // Frame: pa[210] (apron is dead-straight for nodes 155..265). t = along road, lat = along normal n (left<0, right>0).
+  // Left : back-to-back perpendicular double row  (row A lat -14..-8.5, row B lat -8.5..-3), pitch 2.8m
+  // Right: angled row lat 4.5..13.5, stall lines slanted atan(0.4515), pitch 2.8m perpendicular
+  // Aisles kept free: left lane lat<-14, centre lane -3..4.5, right lane >13.5
+  const paLayout=(()=>{
+    const p=nodes.pa&&nodes.pa[210]; if(!p)return null;
+    const W=(t,lat)=>[p.x+p.tx*t+p.nx*lat,p.z+p.tz*t+p.nz*lat];
+    const PITCH=2.8,SLOPE=0.4515,RP=PITCH*Math.sqrt(1+SLOPE*SLOPE),RYAW=-(Math.PI/2-Math.atan(SLOPE));
+    const baseYaw=Math.atan2(p.tx,p.tz);
+    const lines=[],stalls=[];
+    // keep only the aisle/edge lines of the old data (long lines along the road at |lat|>=13.9); stalls are regenerated
+    map.markings.lines.forEach(l=>{
+      const a=[(l[0]-p.x)*p.nx+(l[1]-p.z)*p.nz,(l[2]-p.x)*p.nx+(l[3]-p.z)*p.nz];
+      if(l[5]==='mark'&&Math.abs(a[0]-a[1])<1&&Math.min(Math.abs(a[0]),Math.abs(a[1]))>=13.9)lines.push(l);
+    });
+    const addLine=(t0,l0,t1,l1)=>{const a=W(t0,l0),b=W(t1,l1);lines.push([a[0],a[1],b[0],b[1],0.14,'mark']);};
+    const blocks={L1:-84,L2:12,R1:-78,R2:16},CNT=20;
+    ['L1','L2'].forEach(id=>{
+      const t0=blocks[id];
+      for(let i=0;i<=CNT;i++)addLine(t0+i*PITCH,-14,t0+i*PITCH,-3);
+      addLine(t0,-8.5,t0+CNT*PITCH,-8.5);
+      for(let i=0;i<CNT;i++){
+        const t=t0+(i+0.5)*PITCH;
+        stalls.push({id:id+'A'+i,t,lat:-11.15,yaw:baseYaw+Math.PI/2});
+        stalls.push({id:id+'B'+i,t,lat:-5.85,yaw:baseYaw-Math.PI/2});
+      }
+    });
+    ['R1','R2'].forEach(id=>{
+      const t0=blocks[id],CR=18;
+      for(let i=0;i<=CR;i++)addLine(t0+i*RP,4.5,t0+i*RP+9*SLOPE,13.5);
+      addLine(t0+9*SLOPE,13.5,t0+CR*RP+9*SLOPE,13.5);
+      for(let i=0;i<CR;i++)stalls.push({id:id+'R'+i,t:t0+(i+0.5)*RP+4.5*SLOPE,lat:9.0,yaw:baseYaw+RYAW});
+    });
+    const byId={};stalls.forEach(s=>{const w=W(s.t,s.lat);s.x=w[0];s.z=w[1];s.y=p.y;byId[s.id]=s;});
+    const carIds=['L1A3','L1A11','L2A8','L1B6','L2B5','L2B15','R1R5','R1R12','R2R3'];
+    const blueIds=['L2A0','L2A1'];
+    return {lines,stalls,cars:carIds.map(i=>byId[i]),blue:blueIds.map(i=>byId[i]),frame:{x:p.x,z:p.z,y:p.y,tx:p.tx,tz:p.tz,nx:p.nx,nz:p.nz}};
+  })();
+  map._paLayout=paLayout;
+
   // PA markings (fixed upward normal!)
   {const p=[],ix=[];let q=0;const ep=[],ei=[];let eq=0;
     const paApY=(nodes.pa&&nodes.pa[210])?nodes.pa[210].y:3.5;
-    map.markings.lines.forEach(l=>{
+    (paLayout?paLayout.lines:map.markings.lines).forEach(l=>{
       const dx=l[2]-l[0],dz=l[3]-l[1],L=Math.hypot(dx,dz)||1,nx=-dz/L*l[4]/2,nz=dx/L*l[4]/2,y=paApY+0.055;
       const P=l[5]==='edge'?ep:p,I=l[5]==='edge'?ei:ix,o=l[5]==='edge'?eq:q;
       P.push(l[0]-nx,y,l[1]-nz,l[0]+nx,y,l[1]+nz,l[2]+nx,y,l[3]+nz,l[2]-nx,y,l[3]-nz);
@@ -13980,19 +14449,19 @@ g.ShutoRoad={build};
         shutoWorldGroup.add(nightOnlyGroup);
         shutoWorldGroup.userData.nightOnlyGroup = nightOnlyGroup;
 
-        // Deep realistic Tokyo Bay sea (y = -1.2)
+        // Deep realistic Tokyo Bay sea (y = -1.2, low metalness so missing envMap never turns water brown)
         const seaCv = document.createElement('canvas'); seaCv.width = 256; seaCv.height = 256;
         const seaCtx = seaCv.getContext('2d');
-        seaCtx.fillStyle = '#05101c'; seaCtx.fillRect(0, 0, 256, 256);
+        seaCtx.fillStyle = '#0b2f52'; seaCtx.fillRect(0, 0, 256, 256);
         for (let i = 0; i < 2400; i++) {
-          const a = 0.04 + Math.random() * 0.07;
-          seaCtx.fillStyle = `rgba(26,64,102,${a.toFixed(2)})`;
+          const a = 0.06 + Math.random() * 0.10;
+          seaCtx.fillStyle = `rgba(56,128,192,${a.toFixed(2)})`;
           seaCtx.fillRect(Math.random() * 256, Math.random() * 256, 12 + Math.random() * 20, 1.4);
         }
         const seaTex = new THREE.CanvasTexture(seaCv);
         seaTex.wrapS = seaTex.wrapT = THREE.RepeatWrapping;
         seaTex.repeat.set(100, 100);
-        const seaMat = new THREE.MeshStandardMaterial({ map: seaTex, color: 0x071828, roughness: 0.20, metalness: 0.72 });
+        const seaMat = new THREE.MeshStandardMaterial({ map: seaTex, color: 0x104474, roughness: 0.42, metalness: 0.12 });
         const seaMesh = new THREE.Mesh(new THREE.PlaneGeometry(12000, 12000), seaMat);
         seaMesh.rotation.x = -Math.PI / 2;
         seaMesh.position.set(-1500, -1.2, 1000);
@@ -14168,29 +14637,16 @@ g.ShutoRoad={build};
             gm.renderOrder = 3; envGroup.add(gm);
           }
 
-          // 3) Accessible Blue Bays (pa 202, 206, lat=-11.2) + Concrete Wheel Stops (-9.3, -7.7)
-          {
+          // 3) Accessible Blue Bays (taken from the single PA stall layout; no cars are parked in them)
+          if (SHUTO_MAP._paLayout) {
             const blueMat = new THREE.MeshBasicMaterial({ color: 0x1b4f8c, transparent: true, opacity: 0.78, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
-            const bayGeo = new THREE.PlaneGeometry(5.2, 2.8);
-            [202, 206].forEach(bk => {
-              const pp = paNd[bk]; if (!pp) return;
+            const bayGeo = new THREE.PlaneGeometry(5.3, 2.6);
+            SHUTO_MAP._paLayout.blue.forEach(bs => {
               const bm = new THREE.Mesh(bayGeo, blueMat);
-              bm.position.set(pp.x + pp.nx * -11.2, pp.y + 0.048, pp.z + pp.nz * -11.2);
-              bm.rotation.order = 'YXZ'; bm.rotation.set(-Math.PI * 0.5, Math.atan2(pp.tx, pp.tz), 0);
+              bm.position.set(bs.x, bs.y + 0.048, bs.z);
+              bm.rotation.order = 'YXZ'; bm.rotation.set(-Math.PI * 0.5, Math.atan2(SHUTO_MAP._paLayout.frame.tx, SHUTO_MAP._paLayout.frame.tz), 0);
               bm.renderOrder = 3; envGroup.add(bm);
             });
-            const stopMats = [];
-            for (let k = 168; k <= 246; k += 2) {
-              if (k > 200 && k < 214) continue;
-              const pp = paNd[k]; if (!pp) continue;
-              [-9.3, -7.7].forEach(sLat => stopMats.push({ x: pp.x + pp.nx * sLat, y: pp.y + 0.06, z: pp.z + pp.nz * sLat, yaw: Math.atan2(pp.tx, pp.tz) }));
-            }
-            if (stopMats.length) {
-              const wsIm = new THREE.InstancedMesh(new THREE.BoxGeometry(0.16, 0.12, 1.5), new THREE.MeshStandardMaterial({ color: 0x9aa2ac, roughness: 0.78 }), stopMats.length);
-              const dm = new THREE.Object3D();
-              stopMats.forEach((st, idx) => { dm.position.set(st.x, st.y, st.z); dm.rotation.set(0, st.yaw, 0); dm.updateMatrix(); wsIm.setMatrixAt(idx, dm.matrix); });
-              envGroup.add(wsIm);
-            }
           }
 
           // 4) Road Decals
@@ -14805,21 +15261,18 @@ g.ShutoRoad={build};
           ].filter(t => t.grp);
           if (paNdMeet.length > 250 && meetTemplates.length > 0) {
             SHUTO_MAP._extraBoxColliders = SHUTO_MAP._extraBoxColliders || [];
-            const meetSpots = [
-              { k: 172, lat: -11.2, dir: -1 }, { k: 180, lat: -11.2, dir: -1 }, { k: 192, lat: -11.2, dir: -1 },
-              { k: 218, lat:  -5.8, dir:  1 }, { k: 226, lat:  -5.8, dir:  1 }, { k: 238, lat:  -5.8, dir:  1 },
-              { k: 182, lat:   9.0, dir:  0.45 }, { k: 222, lat:   9.0, dir:  0.45 }
-            ];
+            // Each car is centred inside a painted stall (off = metres along the road from node k).
+            // Left rows: stalls are perpendicular to the road. Right row: stalls are slanted 24.3deg, so cars follow the stall lines.
+            // Parked cars are placed on the stalls of the single PA layout (centred, inside the painted lines)
+            const meetSpots = (SHUTO_MAP._paLayout && SHUTO_MAP._paLayout.cars) || [];
             meetSpots.forEach((sp, idx) => {
-              const pp = paNdMeet[sp.k]; if (!pp) return;
               const tmpl = meetTemplates[idx % meetTemplates.length];
               const mc = tmpl.grp.clone();
-              const mx = pp.x + pp.nx * sp.lat, mz = pp.z + pp.nz * sp.lat;
-              const myaw = Math.atan2(pp.tx, pp.tz) + (sp.dir === -1 ? Math.PI * 0.5 : (sp.dir === 1 ? -Math.PI * 0.5 : sp.dir));
-              mc.position.set(mx, pp.y, mz);
-              mc.rotation.set(0, myaw, 0);
+              mc.visible = true;
+              mc.position.set(sp.x, sp.y, sp.z);
+              mc.rotation.set(0, sp.yaw, 0);
               envGroup.add(mc);
-              SHUTO_MAP._extraBoxColliders.push({ x: mx, z: mz, y: pp.y, yaw: myaw, hw: tmpl.hw, hl: tmpl.hl });
+              SHUTO_MAP._extraBoxColliders.push({ x: sp.x, z: sp.z, y: sp.y, yaw: sp.yaw, hw: tmpl.hw, hl: tmpl.hl });
             });
           }
         }
@@ -16769,9 +17222,12 @@ g.ShutoRoad={build};
             if (speed < 0.5 || vFwd >= -0.05) {
               st.isReverseGear = false;
               st.reverseHoldTime = 0;
+              if (!inp.manualTrans) st.gear = 1;
             }
           } else if (downHeld) {
-            reverseThrottleTarget = 0.95 * Math.max(inp.down ? 1 : 0, brakeAnalog);
+            const revSpd = Math.max(0, -vFwd);
+            const revGov = THREE.MathUtils.clamp(1.0 - Math.max(0, revSpd - 7.5) / 3.8, 0.0, 1.0);
+            reverseThrottleTarget = 0.52 * revGov * Math.max(inp.down ? 1 : 0, brakeAnalog);
           }
         } else {
           if (downHeld && speed < 0.5) {
@@ -16916,7 +17372,7 @@ g.ShutoRoad={build};
         if (st.shiftTimer > 0) {
           st.shiftTimer = Math.max(0, st.shiftTimer - dt);
           if (st.shiftTimer === 0) {
-            if (ev && st.shiftDir < 0 && st.rpm > 4500 && throttle < 0.25) {
+            if (ev && st.shiftDir < 0 && st.rpm > 4800 && throttle < 0.25) {
               ev.bovPop = true;
             }
             st.shiftDir = 0;
@@ -17214,7 +17670,9 @@ g.ShutoRoad={build};
 
           const stiffScale = isRealMode ? (setup.tireStiffMul * pressureStiff) : 1.0;
           const F_lon_pure = pacejka(kappa, tire.B_lon * stiffScale, tire.C_lon, peakForce, tire.E_lon);
-          const F_lat_pure = pacejka(alpha, tire.B_lat * stiffScale, tire.C_lat, peakForce, tire.E_lat);
+          const absAlpha = Math.abs(alpha);
+          const slideFalloff = absAlpha > 0.35 ? (1.0 - 0.24 * THREE.MathUtils.clamp((absAlpha - 0.35) / 1.0, 0, 1)) : 1.0;
+          const F_lat_pure = pacejka(alpha, tire.B_lat * stiffScale, tire.C_lat, peakForce * slideFalloff, tire.E_lat);
 
           const lonUtilization = peakForce > 1e-6 ? THREE.MathUtils.clamp(Math.abs(F_lon_pure) / peakForce, 0, 1) : 0;
           let F_lon, F_lat_target;
@@ -17326,8 +17784,10 @@ g.ShutoRoad={build};
           const nextOmega = prevOmega + dOmega;
           wW_free[i] = (brakeT > 0 && prevOmega * nextOmega <= 0) ? 0 : nextOmega;
 
-          const revScrubScale = (wantReverse && speed < 10.0) ? 0.42 : 1.0;
-          const fLocalZ = F_lon * cosD - F_lat * sinD * revScrubScale;
+          const lowSpdScrubScale = wantReverse
+            ? (speed < 10.0 ? 0.35 : 1.0)
+            : THREE.MathUtils.clamp((speed - 1.5) / 8.5, 0.18, 1.0);
+          const fLocalZ = F_lon * cosD - F_lat * sinD * lowSpdScrubScale;
           const fLocalX = F_lon * sinD + F_lat * cosD;
 
           sumFz += fLocalZ;
@@ -17424,7 +17884,7 @@ g.ShutoRoad={build};
             rawClutchEngage = THREE.MathUtils.clamp((Math.abs(wIn_free) - idleOmega * 1.05) / (idleOmega * 0.45), 0.0, 1.0) * st.clutchBlend;
           }
           // AT Torque Converter fluid coupling: prevents RPM bog below stall speed and multiplies torque smoothly
-          if (!inp.manualTrans && throttle > 0.15) {
+          if (!inp.manualTrans && throttle > 0.02) {
             const stallOmega = ((cp.atStallRpm || 2800) * Math.PI) / 30;
             if (Math.abs(wIn_free) < stallOmega && wE_free > Math.abs(wIn_free)) {
               const stallRatio = THREE.MathUtils.clamp(Math.abs(wIn_free) / Math.max(1, stallOmega), 0, 1);
@@ -17435,7 +17895,7 @@ g.ShutoRoad={build};
         }
         // Hydraulic clutch pedal take-up smoothing (disengages fast, re-engages smoothly to prevent instantaneous crank-speed shock)
         if (st.smoothClutchEngage === undefined) st.smoothClutchEngage = rawClutchEngage;
-        const engageRate = rawClutchEngage < st.smoothClutchEngage ? 42.0 : (isDriftMode ? (throttle > 0.35 ? 10.5 : 14.5) : 32.0);
+        const engageRate = rawClutchEngage < st.smoothClutchEngage ? 44.0 : (isDriftMode ? (throttle > 0.35 ? 10.5 : 14.5) : 19.5);
         st.smoothClutchEngage += (rawClutchEngage - st.smoothClutchEngage) * Math.min(1, engageRate * dt);
         const clutchEngage = st.smoothClutchEngage;
 
@@ -17585,13 +18045,14 @@ g.ShutoRoad={build};
         st.vx += worldAx * dt;
         st.vz += worldAz * dt;
         st.yawRate += (sumTorqueY / cp.Iz) * dt;
-        // Semi-implicit low-speed tire contact-patch stabilization (prevents Pacejka 1/V yaw/lateral wobble when slowing down)
-        if (speed < 6.0 && !handBrake) {
-          const lowSpdRatio = THREE.MathUtils.clamp(1.0 - speed / 6.0, 0, 1);
+        // Semi-implicit low-speed tire contact-patch stabilization (only below 2.4 m/s so mid-speed drifts never stop abruptly)
+        if (speed < 2.4 && !handBrake) {
+          const lowSpdRatio = THREE.MathUtils.clamp(1.0 - speed / 2.4, 0, 1);
           const vLatPost = st.vx * cosY - st.vz * sinY;
           const vFwdPost = st.vx * sinY + st.vz * cosY;
-          const latDamp = 1.0 / (1.0 + dt * (8.5 + 16.0 * lowSpdRatio) * lowSpdRatio);
-          const yawDamp = 1.0 / (1.0 + dt * (9.5 + 18.0 * lowSpdRatio) * lowSpdRatio);
+          const latDamp = 1.0 / (1.0 + dt * (3.5 + 10.0 * lowSpdRatio) * lowSpdRatio);
+          const activeSteerRelief = (Math.abs(st.steerAngle) > 0.04 || throttle > 0.08) ? 0.12 : 1.0;
+          const yawDamp = 1.0 / (1.0 + dt * (9.5 + 18.0 * lowSpdRatio) * lowSpdRatio * activeSteerRelief);
           const vLatStab = vLatPost * latDamp;
           st.vx = vFwdPost * sinY + vLatStab * cosY;
           st.vz = vFwdPost * cosY - vLatStab * sinY;
@@ -17692,6 +18153,29 @@ g.ShutoRoad={build};
             }
           }
         }
+
+        // Exact OBB-vs-OBB static obstacle solver (SAT, 4 axes). No phantom corners / oversized invisible walls.
+        // B: obstacle centre (bcx,bcz), yaw (mesh rotation.y), half-width (local x) bhw, half-length (local z) bhl.
+        const resolveStaticObb = (bcx, bcz, byaw, bhw, bhl, phw, phl, restitution) => {
+          const sB = Math.sin(byaw), cB = Math.cos(byaw);
+          const sP = Math.sin(st.yaw), cP = Math.cos(st.yaw);
+          const dxS = st.x - bcx, dzS = st.z - bcz;
+          const axs = [sB, cB, cB, -sB, sP, cP, cP, -sP];
+          let minOv = Infinity, mnx = 0, mnz = 0;
+          for (let a = 0; a < 8; a += 2) {
+            const ax = axs[a], az = axs[a + 1];
+            const rB = bhw * Math.abs(ax * cB - az * sB) + bhl * Math.abs(ax * sB + az * cB);
+            const rP = phw * Math.abs(ax * cP - az * sP) + phl * Math.abs(ax * sP + az * cP);
+            const dist = dxS * ax + dzS * az;
+            const ov = rB + rP - Math.abs(dist);
+            if (ov <= 0) return false;
+            if (ov < minOv) { minOv = ov; const sg = dist >= 0 ? 1 : -1; mnx = ax * sg; mnz = az * sg; }
+          }
+          st.x += mnx * minOv; st.z += mnz * minOv;
+          const vnS = st.vx * mnx + st.vz * mnz;
+          if (vnS < 0) { st.vx -= (1 + restitution) * vnS * mnx; st.vz -= (1 + restitution) * vnS * mnz; }
+          return true;
+        };
 
         // 4-Corner Oriented Car-Body Guardrail Solver (low-friction tangential glide + corner yaw alignment)
         const resolveTrackGuardrail = (cx, cz, nxU, nzU, latDist, wallLat, bankAngle) => {
@@ -18056,30 +18540,24 @@ g.ShutoRoad={build};
             const paBoxCols = baylineWorldGroup.userData.paBoxCols || [];
             for (let bi = 0; bi < paBoxCols.length; bi++) {
               const bx = paBoxCols[bi];
-              const dxB = st.x - bx.x, dzB = st.z - bx.z;
-              const hx = bx.hw + cExtX, hz = bx.hd + cExtZ;
-              if (Math.abs(dxB) < hx && Math.abs(dzB) < hz) {
-                const ox = hx - Math.abs(dxB), oz = hz - Math.abs(dzB);
-                if (ox < oz) {
-                  st.x += dxB >= 0 ? ox : -ox;
-                  if ((dxB >= 0 && st.vx < 0) || (dxB < 0 && st.vx > 0)) st.vx *= -0.22;
-                } else {
-                  st.z += dzB >= 0 ? oz : -oz;
-                  if ((dzB >= 0 && st.vz < 0) || (dzB < 0 && st.vz > 0)) st.vz *= -0.22;
-                }
-              }
+              if (Math.abs(st.x - bx.x) > bx.hw + 4.0 || Math.abs(st.z - bx.z) > bx.hd + 4.0) continue;
+              resolveStaticObb(bx.x, bx.z, 0, bx.hw, bx.hd, 0.9, 2.25, 0.22);
             }
+            // Light masts: exact circle vs. oriented car body (no oversized invisible radius)
             const paCylCols = baylineWorldGroup.userData.paCylCols || [];
             for (let ci = 0; ci < paCylCols.length; ci++) {
               const cc = paCylCols[ci];
               if (Math.abs(st.y - cc.y) > 3.5) continue;
-              const dxC = st.x - cc.x, dzC = st.z - cc.z, minR = cc.r + 1.0;
-              const d2C = dxC * dxC + dzC * dzC;
-              if (d2C < minR * minR && d2C > 1e-6) {
-                const dC = Math.sqrt(d2C), nxC = dxC / dC, nzC = dzC / dC;
-                st.x = cc.x + nxC * minR; st.z = cc.z + nzC * minR;
-                const vn = st.vx * nxC + st.vz * nzC;
-                if (vn < 0) { st.vx -= 1.25 * vn * nxC; st.vz -= 1.25 * vn * nzC; }
+              const dxC = cc.x - st.x, dzC = cc.z - st.z;
+              if (dxC * dxC + dzC * dzC > 49) continue;
+              const uC = dxC * cosY - dzC * sinY, vC = dxC * sinY + dzC * cosY;
+              const ouC = uC - Math.max(-0.9, Math.min(0.9, uC)), ovC = vC - Math.max(-2.25, Math.min(2.25, vC));
+              const ddC = Math.hypot(ouC, ovC);
+              if (ddC < cc.r && ddC > 1e-6) {
+                const nxC = (ouC * cosY + ovC * sinY) / ddC, nzC = (-ouC * sinY + ovC * cosY) / ddC;
+                st.x -= nxC * (cc.r - ddC); st.z -= nzC * (cc.r - ddC);
+                const vnC = st.vx * nxC + st.vz * nzC;
+                if (vnC > 0) { st.vx -= 1.25 * vnC * nxC; st.vz -= 1.25 * vnC * nzC; }
               }
             }
             // Enter merge ramp smoothly when exiting PA gate on the east side
@@ -18272,7 +18750,9 @@ g.ShutoRoad={build};
               isTunnel: (q.seg === 'main' && (q.dist || q.i * 2) >= SHUTO_MAP.tunnel.s0 && (q.dist || q.i * 2) <= SHUTO_MAP.tunnel.s1)
             };
             if (q.wallOn) {
+              const _pxBefore = st.x, _pzBefore = st.z;
               resolveTrackGuardrail(cx, cz, nxU, nzU, latDist, Math.max(1.2, halfW - 0.10), cbank);
+              if (ev && (Math.abs(st.x - _pxBefore) > 1e-4 || Math.abs(st.z - _pzBefore) > 1e-4)) ev.colHitTag = `GUARD(${q.seg}[${q.i}] lat=${latDist.toFixed(2)} halfW=${halfW.toFixed(2)})`;
             } else if (Math.abs(latDist) > halfW + 1.2) {
               st.vx *= Math.exp(-1.6 * dt);
               st.vz *= Math.exp(-1.6 * dt);
@@ -18299,49 +18779,27 @@ g.ShutoRoad={build};
                   st.z = ec.z + nzE * minR;
                   const vn = st.vx * nxE + st.vz * nzE;
                   if (vn < 0) { st.vx -= 1.10 * vn * nxE; st.vz -= 1.10 * vn * nzE; }
+                  if (ev) ev.colHitTag = `EXCOL(${ei} r=${ec.r.toFixed(2)})`;
                 }
               }
             }
             if (q.seg === 'pa' && SHUTO_MAP.facilities) {
+              // PA buildings (exact oriented boxes; the mesh is BoxGeometry(wid, h, len) rotated by f.yaw)
               for (let fi = 0; fi < SHUTO_MAP.facilities.length; fi++) {
                 const f = SHUTO_MAP.facilities[fi];
                 const dxF = st.x - f.x, dzF = st.z - f.z;
                 if (dxF * dxF + dzF * dzF > 2500) continue;
-                const cyF = Math.cos(f.yaw), syF = Math.sin(f.yaw);
-                const lx = dxF * cyF - dzF * syF, lz = dxF * syF + dzF * cyF;
-                const hx = f.wid * 0.5 + 0.95, hz = f.len * 0.5 + 1.65;
-                if (Math.abs(lx) < hx && Math.abs(lz) < hz) {
-                  const ox = hx - Math.abs(lx), oz = hz - Math.abs(lz);
-                  let plx = 0, plz = 0;
-                  if (ox < oz) plx = lx >= 0 ? ox : -ox; else plz = lz >= 0 ? oz : -oz;
-                  const wx = plx * cyF + plz * syF, wz = -plx * syF + plz * cyF;
-                  st.x += wx; st.z += wz;
-                  const nL = Math.hypot(wx, wz) || 1;
-                  const nxW = wx / nL, nzW = wz / nL;
-                  const vn = st.vx * nxW + st.vz * nzW;
-                  if (vn < 0) { st.vx -= 1.12 * vn * nxW; st.vz -= 1.12 * vn * nzW; }
-                }
+                if (Math.abs(st.y - (f.y || 3.5)) > 4.0) continue;
+                if (resolveStaticObb(f.x, f.z, f.yaw, f.wid * 0.5, f.len * 0.5, 0.9, 2.2, 0.12) && ev) ev.colHitTag = `FAC(${f.name})`;
               }
+              // Parked meet cars (exact oriented boxes matching each parked car mesh)
               if (SHUTO_MAP._extraBoxColliders) {
                 const bCols = SHUTO_MAP._extraBoxColliders;
                 for (let bi = 0; bi < bCols.length; bi++) {
                   const b = bCols[bi];
                   const dxB = st.x - b.x, dzB = st.z - b.z;
                   if (dxB * dxB + dzB * dzB > 64) continue;
-                  const cyB = Math.cos(b.yaw), syB = Math.sin(b.yaw);
-                  const lx = dxB * cyB - dzB * syB, lz = dxB * syB + dzB * cyB;
-                  const hx = b.hw + 0.85, hz = b.hl + 1.55;
-                  if (Math.abs(lx) < hx && Math.abs(lz) < hz) {
-                    const ox = hx - Math.abs(lx), oz = hz - Math.abs(lz);
-                    let plx = 0, plz = 0;
-                    if (ox < oz) plx = lx >= 0 ? ox : -ox; else plz = lz >= 0 ? oz : -oz;
-                    const wx = plx * cyB + plz * syB, wz = -plx * syB + plz * cyB;
-                    st.x += wx; st.z += wz;
-                    const nL = Math.hypot(wx, wz) || 1;
-                    const nxW = wx / nL, nzW = wz / nL;
-                    const vn = st.vx * nxW + st.vz * nzW;
-                    if (vn < 0) { st.vx -= 1.12 * vn * nxW; st.vz -= 1.12 * vn * nzW; }
-                  }
+                  if (resolveStaticObb(b.x, b.z, b.yaw, b.hw, b.hl, 0.9, 2.2, 0.12) && ev) ev.colHitTag = `BOX(${bi} x=${b.x.toFixed(1)},z=${b.z.toFixed(1)})`;
                 }
               }
             }
@@ -18651,7 +19109,7 @@ g.ShutoRoad={build};
           const holdGearInCorner = Math.abs(st.steerAngle) > 0.14 && rawThrottle < 0.22 && st.rpm < cp.redlineRpm * 0.94;
 
           const nearLimiter = st.rpm >= cp.redlineRpm * 0.94;
-          if (st.gear < 5 && !holdGearInCorner && footBrake < 0.12 && ((st.rpm >= upshiftRpm && !holdGearInSlide && groundKmh > curMaxKmh * 0.45 && notExcessiveSpin) || (nearLimiter && rawThrottle > 0.35))) {
+          if (st.gear < 5 && !holdGearInCorner && footBrake < 0.12 && (groundKmh > curMaxKmh * 0.35 && ((st.rpm >= upshiftRpm && !holdGearInSlide && groundKmh > curMaxKmh * 0.45 && notExcessiveSpin) || (nearLimiter && rawThrottle > 0.35)))) {
             st.gear++;
             st.shiftTimer = 0.08;
             st.shiftDir = 1;
@@ -18719,9 +19177,10 @@ g.ShutoRoad={build};
           st.comboMult = 1.0;
         }
 
-        st.displaySpeedKmh += (wheelSpeedKmh - st.displaySpeedKmh) * Math.min(1, 18.0 * dt);
+        const trueGroundKmh = speed * 3.6;
+        st.displaySpeedKmh += (trueGroundKmh - st.displaySpeedKmh) * Math.min(1, 20.0 * dt);
 
-        if (st.x >= 392 && st.dragRunning) {
+        if (st.x >= 392 && st.dragRunning && (!wld || wld.activeWorld === 'docks')) {
           const totalDistM = Math.max(0, st.dragLoopKm * 1000 + (st.x - 430));
           const elapsed = (nowMs - st.dragStartTime) / 1000;
           if (!st.dragTime0100 && kmh >= 100) st.dragTime0100 = elapsed;
@@ -18784,6 +19243,7 @@ g.ShutoRoad={build};
         liveEvents.shiftClunk = false;
         liveEvents.impactStrength = 0;
         liveEvents.wallHitLost = 0;
+        liveEvents.colHitTag = '';
         liveEvents.dragCamShiftX = 0;
         liveEvents.smokeCount = 0;
         liveEvents.skidCount = 0;
@@ -19258,6 +19718,41 @@ g.ShutoRoad={build};
         }
         if (naviNextTurnEl) naviNextTurnEl.textContent = nextTurnText;
 
+        // Multiplayer Room Players on Minimap (with edge clamping when far)
+        if (typeof mpState !== 'undefined' && mpState.active && mpState.players && typeof mpRemoteMeshes !== 'undefined') {
+          const maxR = W * 0.44;
+          mpState.players.forEach((pl, pid) => {
+            if (pid === mpState.myId) return;
+            const rem = mpRemoteMeshes.get(pid);
+            const rx = rem?.root ? rem.root.position.x : pl.x;
+            const rz = rem?.root ? rem.root.position.z : pl.z;
+            if (!Number.isFinite(rx) || !Number.isFinite(rz)) return;
+            let [px, py] = toNavi(rx, rz);
+            const dx = px - cx, dy = py - cy;
+            const distPx = Math.hypot(dx, dy);
+            let clamped = false;
+            if (distPx > maxR) {
+              px = cx + (dx / distPx) * maxR;
+              py = cy + (dy / distPx) * maxR;
+              clamped = true;
+            }
+            const col = MP_SLOT_COLORS[(pl.slot || 0) % MP_SLOT_COLORS.length];
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(px, py, clamped ? 3.2 : 3.8, 0, Math.PI * 2);
+            ctx.fillStyle = col;
+            ctx.fill();
+            ctx.lineWidth = 1.2;
+            ctx.strokeStyle = '#0f172a';
+            ctx.stroke();
+            ctx.fillStyle = 'rgba(248,250,252,0.92)';
+            ctx.font = 'bold 8px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(String(pl.name || ('P' + ((pl.slot || 0) + 1))).slice(0, 4), px, py - 5.5);
+            ctx.restore();
+          });
+        }
+
         ctx.save();
         ctx.translate(cx, cy);
         ctx.fillStyle = '#f97316';
@@ -19327,6 +19822,7 @@ g.ShutoRoad={build};
             chassis.add(clone);
             nringWorldGroup.add(root);
             nringAiPools[cls].push({
+              carType: sp.type,
               wheels: aiWheels,
               wheelSpinAngle: 0,
               idxFloat: 0,
@@ -19355,18 +19851,18 @@ g.ShutoRoad={build};
         };
 
         buildPool('gtr', [
-          { type: 'r33', color: 0x1d3f72, pace: 1.00, aggro: 0.85, mass: 1540, arm: 1.44, rad: 0.89 },
-          { type: 'r33', color: 0x2e1a3b, pace: 0.96, aggro: 0.72, mass: 1540, arm: 1.44, rad: 0.89 },
-          { type: 'jdm', color: 0xd4d8de, pace: 0.92, aggro: 0.65, mass: 1280, arm: 1.32, rad: 0.86 },
-          { type: 'r33', color: 0xb91c1c, pace: 0.89, aggro: 0.55, mass: 1540, arm: 1.44, rad: 0.89 },
-          { type: 'jdm', color: 0xca8a04, pace: 0.85, aggro: 0.50, mass: 1280, arm: 1.32, rad: 0.86 }
+          { type: 'r33', color: 0x1d3f72, pace: 1.05, aggro: 0.88, mass: 1540, arm: 1.44, rad: 0.89 },
+          { type: 'r33', color: 0x2e1a3b, pace: 1.02, aggro: 0.78, mass: 1540, arm: 1.44, rad: 0.89 },
+          { type: 'jdm', color: 0xd4d8de, pace: 0.99, aggro: 0.72, mass: 1280, arm: 1.32, rad: 0.86 },
+          { type: 'r33', color: 0xb91c1c, pace: 0.97, aggro: 0.65, mass: 1540, arm: 1.44, rad: 0.89 },
+          { type: 'jdm', color: 0xca8a04, pace: 0.94, aggro: 0.58, mass: 1280, arm: 1.32, rad: 0.86 }
         ]);
         buildPool('street', [
-          { type: 'hatch',         color: 0xf8fafc, pace: 1.00, aggro: 0.78, mass: 1240, arm: 1.24, rad: 0.85 },
-          { type: 'crown',         color: 0x111827, pace: 0.97, aggro: 0.68, mass: 1520, arm: 1.44, rad: 0.89 },
-          { type: 'coupe',         color: 0xdc2626, pace: 0.95, aggro: 0.75, mass: 1220, arm: 1.24, rad: 0.85 },
-          { type: 'wagonr_custom', color: 0xfacc15, pace: 0.93, aggro: 0.82, mass: 820,  arm: 1.02, rad: 0.76 },
-          { type: 'mitsu_i',       color: 0xf472b6, pace: 0.90, aggro: 0.70, mass: 880,  arm: 1.02, rad: 0.76, cupAero: true }
+          { type: 'hatch',         color: 0xf8fafc, pace: 1.05, aggro: 0.82, mass: 1240, arm: 1.24, rad: 0.85 },
+          { type: 'crown',         color: 0x111827, pace: 1.02, aggro: 0.74, mass: 1520, arm: 1.44, rad: 0.89 },
+          { type: 'coupe',         color: 0xdc2626, pace: 1.00, aggro: 0.78, mass: 1220, arm: 1.24, rad: 0.85 },
+          { type: 'wagonr_custom', color: 0xfacc15, pace: 0.98, aggro: 0.84, mass: 820,  arm: 1.02, rad: 0.76 },
+          { type: 'mitsu_i',       color: 0xf472b6, pace: 0.95, aggro: 0.72, mass: 880,  arm: 1.02, rad: 0.76, cupAero: true }
         ]);
 
         const otherCls = nringRaceClass === 'street' ? 'gtr' : 'street';
@@ -19520,39 +20016,64 @@ g.ShutoRoad={build};
           if (aiPassAudio && audioCtx) aiPassAudio.gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
           return;
         }
-        let bestDist = 999, bestSpd = 0, bestRelV = 0;
+        let bestDist = 999, bestSpd = 0, bestRelV = 0, bestCarType = 'r33';
         for (const ai of nringAiCars) {
           if (!ai.active) continue;
           const dx = ai.root.position.x - camera.position.x;
           const dz = ai.root.position.z - camera.position.z;
           const dist = Math.hypot(dx, dz);
-          if (dist < 26 && dist < bestDist) {
+          if (dist < 32 && dist < bestDist) {
             bestDist = dist;
             bestSpd = ai.speed;
+            bestCarType = ai.carType || 'r33';
             const aVx = Math.sin(ai.yaw) * ai.speed - state.vx;
             const aVz = Math.cos(ai.yaw) * ai.speed - state.vz;
             bestRelV = (aVx * (-dx) + aVz * (-dz)) / Math.max(0.5, dist);
           }
         }
-        if (bestDist < 26 && bestSpd > 8) {
+        if (bestDist < 32 && bestSpd > 8) {
           if (!aiPassAudio) {
-            const osc = audioCtx.createOscillator();
-            osc.type = 'sawtooth';
+            // Physical multi-harmonic exhaust blowdown + bandpass muffler formant (replaces sawtooth synth buzz)
+            const oscFund = audioCtx.createOscillator();
+            oscFund.type = 'triangle';
+            const oscHarm = audioCtx.createOscillator();
+            oscHarm.type = 'sine';
+            const shaper = audioCtx.createWaveShaper();
+            const curve = new Float32Array(256);
+            for (let si = 0; si < 256; si++) {
+              const x = (si * 2) / 255 - 1;
+              curve[si] = Math.tanh(x * 2.4 + 0.25 * x * x);
+            }
+            shaper.curve = curve;
+            const bp = audioCtx.createBiquadFilter();
+            bp.type = 'bandpass';
+            bp.Q.value = 1.1;
             const lp = audioCtx.createBiquadFilter();
             lp.type = 'lowpass';
-            lp.frequency.value = 420;
+            lp.frequency.value = 620;
             const g = audioCtx.createGain();
             g.gain.value = 0;
-            osc.connect(lp); lp.connect(g); g.connect(masterComp || masterGain);
-            osc.start();
-            aiPassAudio = { osc, lp, gain: g };
+            oscFund.connect(shaper);
+            oscHarm.connect(shaper);
+            shaper.connect(bp);
+            bp.connect(lp);
+            lp.connect(g);
+            g.connect(masterComp || masterGain);
+            oscFund.start();
+            oscHarm.start();
+            aiPassAudio = { oscFund, oscHarm, bp, lp, gain: g };
           }
-          const doppler = THREE.MathUtils.clamp(1.0 / (1.0 - THREE.MathUtils.clamp(bestRelV, -65, 65) / 340), 0.80, 1.25);
-          const baseFreq = (75 + bestSpd * 3.1) * doppler;
-          const amp = Math.pow(Math.max(0, 1.0 - bestDist / 26.0), 1.6) * 0.14;
-          aiPassAudio.osc.frequency.setTargetAtTime(baseFreq, audioCtx.currentTime, 0.03);
-          aiPassAudio.lp.frequency.setTargetAtTime(280 + bestSpd * 10, audioCtx.currentTime, 0.04);
-          aiPassAudio.gain.gain.setTargetAtTime(amp, audioCtx.currentTime, 0.04);
+          const prof = CAR_ACOUSTIC_PROFILES[bestCarType] || CAR_ACOUSTIC_PROFILES.r33;
+          const cylOrder = (prof.cylinders || 6) * 0.5;
+          const estRpm = 2200 + (bestSpd / 75) * 5600;
+          const doppler = THREE.MathUtils.clamp(1.0 / (1.0 - THREE.MathUtils.clamp(bestRelV, -65, 65) / 340), 0.78, 1.28);
+          const fireHz = (estRpm / 60) * cylOrder * doppler;
+          const amp = Math.pow(Math.max(0, 1.0 - bestDist / 32.0), 1.65) * 0.16;
+          aiPassAudio.oscFund.frequency.setTargetAtTime(fireHz, audioCtx.currentTime, 0.025);
+          aiPassAudio.oscHarm.frequency.setTargetAtTime(fireHz * 2.0, audioCtx.currentTime, 0.025);
+          aiPassAudio.bp.frequency.setTargetAtTime((prof.helmholtzHz || 110) * 2.4 + bestSpd * 5.0, audioCtx.currentTime, 0.03);
+          aiPassAudio.lp.frequency.setTargetAtTime(420 + bestSpd * 14, audioCtx.currentTime, 0.03);
+          aiPassAudio.gain.gain.setTargetAtTime(amp, audioCtx.currentTime, 0.03);
         } else if (aiPassAudio) {
           aiPassAudio.gain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
         }
@@ -19588,15 +20109,16 @@ g.ShutoRoad={build};
         liveWorldRef.slipstreamDragFactor = pSlipDrag;
         const aiHoldingGrid = nringRaceMode && (racePhase === 'intro' || racePhase === 'countdown');
 
-        // Adaptive Player-Matched Pace (separately tracks cornering & straight pace)
-        if (!window.__aiPaceTracker) window.__aiPaceTracker = { cornerRatio: 0.92, straightRatio: 0.96 };
+        // Adaptive Player-Matched Pace + Real-Time User AI Strength Multiplier
+        const aiPaceScale = window.__aiPaceScale || 1.0;
+        if (!window.__aiPaceTracker) window.__aiPaceTracker = { cornerRatio: 1.0, straightRatio: 1.02 };
         const pTracker = window.__aiPaceTracker;
-        if (!spectateMode && !aiHoldingGrid && pSpeed > 14.0 && Math.abs(state.yawRate) < 0.85 && nringAiMaxSpeed && nringAiMaxSpeed[pIdx] > 12.0) {
-          const instRatio = THREE.MathUtils.clamp(pSpeed / nringAiMaxSpeed[pIdx], 0.86, 1.12);
+        if (!spectateMode && !aiHoldingGrid && pSpeed > 8.0 && Math.abs(state.yawRate) < 0.95 && nringAiMaxSpeed && nringAiMaxSpeed[pIdx] > 10.0) {
+          const instRatio = THREE.MathUtils.clamp(pSpeed / nringAiMaxSpeed[pIdx], 0.78, 1.30);
           if (Math.abs(pNd.kap) > 0.008) {
-            pTracker.cornerRatio += (instRatio - pTracker.cornerRatio) * Math.min(1, dt * 0.35);
+            pTracker.cornerRatio += (instRatio - pTracker.cornerRatio) * Math.min(1, dt * 1.35);
           } else if (Math.abs(pNd.kap) < 0.004) {
-            pTracker.straightRatio += (Math.max(0.96, instRatio) - pTracker.straightRatio) * Math.min(1, dt * 0.35);
+            pTracker.straightRatio += (instRatio - pTracker.straightRatio) * Math.min(1, dt * 1.35);
           }
         }
         const activeAiList = spectateMode ? nringAiCars.filter(a => a.active) : null;
@@ -19632,10 +20154,10 @@ g.ShutoRoad={build};
           const pGapM = pGapNodes * NRING_SPACING;
           let gapPaceMod = 1.0;
           if (!spectateMode && !aiHoldingGrid) {
-            if (pGapM > 70) gapPaceMod = THREE.MathUtils.clamp(1.0 - (pGapM - 70) / 1400, 0.90, 1.0);
-            else if (pGapM < -45) gapPaceMod = THREE.MathUtils.clamp(1.0 + (-pGapM - 45) / 900, 1.0, 1.07);
+            if (pGapM > 95) gapPaceMod = THREE.MathUtils.clamp(1.0 - (pGapM - 95) / 1200, 0.88, 1.0);
+            else if (pGapM < -25) gapPaceMod = THREE.MathUtils.clamp(1.0 + (-pGapM - 25) / 480, 1.0, 1.18);
           }
-          const effectivePace = THREE.MathUtils.lerp(ai.pace, matchedRatio * (0.96 + (ai.pace - 0.98) * 0.55), 0.72) * gapPaceMod;
+          const effectivePace = THREE.MathUtils.lerp(ai.pace, matchedRatio * (0.96 + (ai.pace - 0.98) * 0.55), 0.65) * gapPaceMod * aiPaceScale;
           let targetSpeed = baseCurveMax * effectivePace;
 
           if (ai.passTimer > 0) ai.passTimer = Math.max(0, ai.passTimer - dt);
@@ -19816,13 +20338,13 @@ g.ShutoRoad={build};
           } else {
             const spdErr = targetSpeed - ai.speed;
             if (spdErr >= 0) {
-              accel = Math.min(8.8, spdErr * 2.5);
+              accel = Math.min(12.2 * Math.max(0.85, aiPaceScale), spdErr * 3.0);
               ai.brakeOn = false;
             } else {
-              accel = Math.max(-12.8, spdErr * 3.2);
+              accel = Math.max(-12.8 * Math.max(0.9, aiPaceScale), spdErr * 3.2);
               ai.brakeOn = spdErr < -1.4;
             }
-            const maxAiClsSpd = nringRaceClass === 'street' ? 52.8 : 76.0;
+            const maxAiClsSpd = (nringRaceClass === 'street' ? 52.8 : 76.0) * Math.max(0.8, aiPaceScale);
             ai.speed = Math.max(4.0, Math.min(maxAiClsSpd, ai.speed + accel * dt));
             const dIdxStep = (ai.speed * dt) / NRING_SPACING;
             const prevIdx = ai.idxFloat;
@@ -20324,7 +20846,7 @@ g.ShutoRoad={build};
             if (raceLightsBoxEl) raceLightsBoxEl.classList.remove('hidden');
             if (raceStartBannerEl) {
               raceStartBannerEl.textContent = '3';
-              raceStartBannerEl.className = 'glass rounded-[2px] px-6 py-2 text-2xl sm:text-3xl mono font-black tracking-[0.25em] text-white border border-white/30 bg-[#0b0d10]/90';
+              raceStartBannerEl.className = 'rounded-[2px] px-3 py-0.5 text-sm sm:text-base mono font-black tracking-[0.2em] text-white border border-white/25 bg-[#0b0d10]/70';
             }
           }
         } else if (racePhase === 'countdown') {
@@ -20346,11 +20868,11 @@ g.ShutoRoad={build};
             setRaceLights(5, true);
             if (raceStartBannerEl) {
               raceStartBannerEl.textContent = 'START!';
-              raceStartBannerEl.className = 'glass rounded-[2px] px-7 py-2 text-2xl sm:text-3xl mono font-black tracking-[0.3em] text-emerald-300 border border-emerald-400/60 bg-emerald-950/85 uppercase';
+              raceStartBannerEl.className = 'rounded-[2px] px-3.5 py-0.5 text-sm sm:text-base mono font-black tracking-[0.24em] text-emerald-300 border border-emerald-400/60 bg-emerald-950/75 uppercase';
             }
           }
         } else if (racePhase === 'racing') {
-          if (racePhaseTimer > 1.35 && raceStartOverlayEl && !raceStartOverlayEl.classList.contains('hidden')) {
+          if (racePhaseTimer > 0.85 && raceStartOverlayEl && !raceStartOverlayEl.classList.contains('hidden')) {
             raceStartOverlayEl.classList.add('hidden');
           }
           const N = nringNodes.length;
@@ -20625,7 +21147,7 @@ g.ShutoRoad={build};
         }
 
         if (UI.dragPanel) {
-          if (state.x >= 392) {
+          if (state.x >= 392 && activeWorld === 'docks') {
             UI.dragPanel.classList.remove('hidden');
             const totalDistM = Math.max(0, state.dragLoopKm * 1000 + (state.x - 430));
             if (UI.dragDist) UI.dragDist.textContent = Math.min(1000, totalDistM / 1000).toFixed(3);
@@ -21819,36 +22341,36 @@ g.ShutoRoad={build};
         if (preDriveStage.mode === 'race') {
           const mapSvg = buildCourseMapSvg('nring');
           box.innerHTML = `
-            <div class="flex flex-col sm:flex-row items-center gap-3 bg-slate-900/80 border border-white/15 rounded-xl p-3">
+            <div class="flex flex-col sm:flex-row items-center gap-3 bg-[#151a23] border border-white/15 border-t-white/25 rounded-[2px] p-3.5">
               <div class="w-full sm:w-48 shrink-0">${mapSvg}</div>
               <div class="flex-1 text-center sm:text-left">
-                <div class="text-sm sm:text-base font-black text-white">ニュルニュルブリンク北コース</div>
+                <div class="text-sm sm:text-base font-black italic tracking-wide text-slate-100">ニュルニュルブリンク北コース</div>
                 <div class="mono text-[10px] text-slate-400">Nyürünyürüring North Loop // 20.75 km</div>
-                <div class="flex items-center justify-center sm:justify-start gap-1.5 mt-2">
+                <div class="flex items-center justify-center sm:justify-start gap-1.5 mt-2.5">
                   <span class="mono text-[10px] text-slate-300 font-bold mr-1">周回数:</span>
-                  ${[1, 2, 3, 5].map(lp => `<button data-pd-lap="${lp}" class="pd-lap-btn px-2.5 py-1 rounded text-xs mono font-bold border ${raceTotalLaps === lp ? 'bg-orange-500/25 border-orange-400 text-orange-300' : 'bg-slate-950 border-white/15 text-slate-400'}">${lp}周</button>`).join('')}
+                  ${[1, 2, 3, 5].map(lp => `<button data-pd-lap="${lp}" class="pd-lap-btn px-2.5 py-1 rounded-[2px] text-xs mono font-bold border ${raceTotalLaps === lp ? 'bg-orange-500/25 border-orange-400 text-orange-300' : 'bg-[#0c0f15] border-white/15 text-slate-400 hover:text-white'}">${lp}周</button>`).join('')}
                 </div>
               </div>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <button data-pd-race="race3" class="py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-orange-500/20 border border-white/15 hover:border-orange-400/60 text-left flex items-center justify-between transition">
-                <div><div class="text-sm font-black text-white">ROLLING RACE (3 AI)</div><div class="text-[10px] mono text-slate-400">ローリングスタート・3台</div></div>
-                <span class="mono text-orange-400 font-bold">START →</span>
+              <button data-pd-race="race3" class="umou-card py-3 px-4 text-left flex items-center justify-between group">
+                <div><div class="text-sm font-black italic text-slate-100 group-hover:text-orange-400">ROLLING RACE (3 AI)</div><div class="text-[10px] text-slate-400">ローリングスタート・3台</div></div>
+                <span class="umou-arrow mono text-xs text-orange-400 font-bold">START →</span>
               </button>
-              <button data-pd-race="race5" class="py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-orange-500/20 border border-white/15 hover:border-orange-400/60 text-left flex items-center justify-between transition">
-                <div><div class="text-sm font-black text-white">ROLLING RACE (5 AI)</div><div class="text-[10px] mono text-slate-400">ローリングスタート・5台</div></div>
-                <span class="mono text-orange-400 font-bold">START →</span>
+              <button data-pd-race="race5" class="umou-card py-3 px-4 text-left flex items-center justify-between group">
+                <div><div class="text-sm font-black italic text-slate-100 group-hover:text-orange-400">ROLLING RACE (5 AI)</div><div class="text-[10px] text-slate-400">ローリングスタート・5台</div></div>
+                <span class="umou-arrow mono text-xs text-orange-400 font-bold">START →</span>
               </button>
-              <button data-pd-race="street3" class="py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-sky-500/20 border border-white/15 hover:border-sky-400/60 text-left flex items-center justify-between transition">
-                <div><div class="text-sm font-black text-white">STREET CUP (3 AI)</div><div class="text-[10px] mono text-slate-400">普通車クラス (~190km/h)</div></div>
-                <span class="mono text-sky-400 font-bold">START →</span>
+              <button data-pd-race="street3" class="umou-card py-3 px-4 text-left flex items-center justify-between group">
+                <div><div class="text-sm font-black italic text-slate-100 group-hover:text-orange-400">STREET CUP (3 AI)</div><div class="text-[10px] text-slate-400">普通車クラス (~190km/h)</div></div>
+                <span class="umou-arrow mono text-xs text-orange-400 font-bold">START →</span>
               </button>
-              <button data-pd-race="street5" class="py-3 px-4 rounded-xl bg-slate-900/90 hover:bg-sky-500/20 border border-white/15 hover:border-sky-400/60 text-left flex items-center justify-between transition">
-                <div><div class="text-sm font-black text-white">STREET CUP (5 AI)</div><div class="text-[10px] mono text-slate-400">普通車＋カスタム軽勢</div></div>
-                <span class="mono text-sky-400 font-bold">START →</span>
+              <button data-pd-race="street5" class="umou-card py-3 px-4 text-left flex items-center justify-between group">
+                <div><div class="text-sm font-black italic text-slate-100 group-hover:text-orange-400">STREET CUP (5 AI)</div><div class="text-[10px] text-slate-400">普通車＋カスタム軽勢</div></div>
+                <span class="umou-arrow mono text-xs text-orange-400 font-bold">START →</span>
               </button>
             </div>
-            <button data-pd-race="watch" class="w-full py-2.5 px-4 rounded-xl bg-slate-900/80 hover:bg-slate-800 border border-white/15 text-center text-xs font-bold text-slate-300 transition">AI WATCH MODE（観戦モード） →</button>
+            <button data-pd-race="watch" class="w-full py-2.5 px-4 rounded-[2px] bg-[#11151d] hover:bg-[#1a202c] border border-white/12 text-center text-xs font-bold text-slate-300 transition">AI観戦モード (WATCH) →</button>
           `;
           box.querySelectorAll('.pd-lap-btn').forEach(lb => {
             lb.addEventListener('click', () => { raceTotalLaps = Number(lb.getAttribute('data-pd-lap')) || 1; renderPreDriveCourseStep(); });
@@ -21866,29 +22388,29 @@ g.ShutoRoad={build};
         }
 
         const courses = preDriveStage.mode === 'drive'
-          ? ['shuto', 'touge', 'nring', 'docks', 'custom']
+          ? ['shuto', 'nring', 'docks', 'touge', 'custom']
           : (preDriveStage.mode === 'timeattack'
-            ? ['nring', 'shuto', 'touge', 'circuit', 'custom']
-            : ['docks', 'circuit', 'touge', 'drag', 'custom']);
+            ? ['shuto', 'nring', 'docks', 'touge', 'circuit', 'custom']
+            : ['shuto', 'nring', 'docks', 'touge', 'circuit', 'drag', 'custom']);
         box.innerHTML = `
-          <div class="flex items-center justify-between">
-            <div>
-              <div class="text-[10px] mono text-orange-400 font-bold uppercase tracking-widest">COURSE SELECT</div>
-              <div class="text-base font-black text-white">マップとコースを選んでスタート</div>
+          <div class="flex items-center justify-between border-b border-white/10 pb-2">
+            <div class="border-b border-white/10 pb-1.5">
+              <div class="text-base font-black italic tracking-wide text-slate-100">コース選択</div>
+              <div class="text-[11px] text-slate-400">走行するステージを選んでください</div>
             </div>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             ${courses.map(cid => {
               const c = MENU_REGISTRY.courses[cid];
               if (!c) return '';
-              return `<button data-pd-course="${cid}" class="p-3 rounded-xl bg-slate-900/90 hover:bg-orange-500/20 active:scale-[0.98] border border-white/15 hover:border-orange-400/70 text-left flex flex-col gap-2 transition group">
-                ${buildCourseMapSvg(cid)}
+              return `<button data-pd-course="${cid}" class="umou-card p-3 text-left flex flex-col gap-2 group">
+                <div class="bg-[#0b0e14] border border-white/10 rounded-[2px] p-1">${buildCourseMapSvg(cid)}</div>
                 <div class="flex items-center justify-between gap-2">
                   <div class="min-w-0">
-                    <div class="text-sm font-black text-white group-hover:text-orange-300 truncate">${c.jp}</div>
+                    <div class="text-sm font-black text-slate-100 group-hover:text-orange-400 truncate">${c.jp}</div>
                     <div class="mono text-[10px] text-slate-400 truncate">${c.name}</div>
                   </div>
-                  <span class="mono text-[10px] text-orange-400 font-bold shrink-0">${c.spec} →</span>
+                  <span class="umou-arrow mono text-[10px] text-orange-400 font-bold shrink-0 bg-orange-500/10 border border-orange-500/25 px-1.5 py-0.5 rounded-[2px]">${c.spec} →</span>
                 </div>
               </button>`;
             }).join('')}
@@ -22249,13 +22771,13 @@ g.ShutoRoad={build};
             <div class="grid grid-cols-2 gap-2">
               <label class="flex flex-col gap-1">
                 <span class="mono text-[10px] text-slate-400">車種</span>
-                <select id="st-car" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
+                <select id="st-car" class="bg-slate-900 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
                   ${MENU_REGISTRY.quickOptions[0].options.map(o => `<option value="${o.value}" ${carSel?.value===o.value?'selected':''}>${o.label}</option>`).join('')}
                 </select>
               </label>
               <label class="flex flex-col gap-1">
                 <span class="mono text-[10px] text-slate-400">駆動方式</span>
-                <select id="st-drive" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
+                <select id="st-drive" class="bg-slate-900 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
                   <option value="awd" ${drvSel?.value==='awd'?'selected':''}>4WD (ATTESA)</option>
                   <option value="rwd" ${drvSel?.value==='rwd'?'selected':''}>FR (後輪駆動)</option>
                   <option value="fwd" ${drvSel?.value==='fwd'?'selected':''}>FF (前輪駆動)</option>
@@ -22264,7 +22786,7 @@ g.ShutoRoad={build};
             </div>
             <label class="flex flex-col gap-1">
               <span class="mono text-[10px] text-slate-400">タイヤコンパウンド</span>
-              <select id="st-tire" class="bg-slate-900 border border-white/15 rounded-lg px-2.5 py-2 text-xs text-white font-bold">
+              <select id="st-tire" class="bg-slate-900 border border-white/15 rounded-[2px] px-2.5 py-2 text-xs text-white font-bold">
                 <option value="drift" ${tirSel?.value==='drift'?'selected':''}>Drift</option>
                 <option value="street" ${tirSel?.value==='street'?'selected':''}>Street</option>
                 <option value="semislick" ${tirSel?.value==='semislick'?'selected':''}>Semi-Slick</option>
@@ -22935,7 +23457,7 @@ g.ShutoRoad={build};
           camera.up.set(0, 1, 0);
           camera.position.set(bx, camY, bz);
           camera.lookAt(lx, lookY, lz);
-          camera.fov = THREE.MathUtils.lerp(camera.fov, 70 + Math.min(12, speed * 0.30), 1 - Math.exp(-8.0 * dt));
+          camera.fov = THREE.MathUtils.lerp(camera.fov, Math.min(104, userCamFovBase + 8 + Math.min(12, speed * 0.30)), 1 - Math.exp(-8.0 * dt));
           camera.updateProjectionMatrix();
           camChaseInit = false;
         } else if (cameraMode === 'drone') {
@@ -22977,7 +23499,7 @@ g.ShutoRoad={build};
           camera.up.set(0, 1, 0);
           camera.position.copy(camPos);
           camera.lookAt(camLook);
-          camera.fov = THREE.MathUtils.lerp(camera.fov, 54, 1 - Math.exp(-8.0 * dt));
+          camera.fov = THREE.MathUtils.lerp(camera.fov, Math.max(46, userCamFovBase - 6), 1 - Math.exp(-8.0 * dt));
           camera.updateProjectionMatrix();
           camChaseInit = false;
           camBumperInit = false;
@@ -23065,7 +23587,7 @@ g.ShutoRoad={build};
           camera.up.set(0, 1, 0);
           camera.position.copy(camPos);
           camera.lookAt(camLook);
-          camera.fov = THREE.MathUtils.lerp(camera.fov, 58 + Math.min(13, speed * 0.28), 1 - Math.exp(-6.5 * safeCamDt));
+          camera.fov = THREE.MathUtils.lerp(camera.fov, Math.min(104, userCamFovBase + Math.min(13, speed * 0.28)), 1 - Math.exp(-6.5 * safeCamDt));
           camera.updateProjectionMatrix();
         }
       }
@@ -23129,8 +23651,11 @@ g.ShutoRoad={build};
       }
 
       function clearAllInputs() {
-        keys.up = keys.down = keys.left = keys.right = keys.space = keys.shift = false;
+        keys.up = keys.down = keys.left = keys.right = keys.space = keys.shift = keys.clutch = false;
         sliderThrottle = 0;
+        touchGasAnalog = 0;
+        if (typeof window.__resetGasPedal === 'function') window.__resetGasPedal();
+        if (window.__touchResetters) window.__touchResetters.forEach(fn => fn());
         wheelDragActive = false;
         wheelDragPointerId = null;
       }
@@ -23649,6 +24174,7 @@ g.ShutoRoad={build};
       let logStartMs = 0;
       let logHeader = '';
       let logSamples = [];
+      let logSkipCnt = 0;
       let logEvents = [];
       let logStats = null;
       let logPrevState = { gear: 1, rev: false, wallT: 0, kerb: 0, grass: 0, abs: 0, spin: false, unload: false };
@@ -23729,7 +24255,7 @@ g.ShutoRoad={build};
           'FLon_FL','FLon_FR','FLon_RL','FLon_RR',
           'temp_FL','temp_FR','temp_RL','temp_RR',
           'mu_FL','mu_FR','mu_RL','mu_RR',
-          'absMask','kerbMask','grassMask'
+          'absMask','kerbMask','grassMask','posX','posZ','shutoSeg','shutoIdx','shutoLat','shutoWall'
         ].join('\t');
         return `${logHeader}\n\n${summary}\n\n${evBlock}\n\n[SAMPLES_TSV]\n${cols}\n${logSamples.join('\n')}`;
       }
@@ -23765,6 +24291,10 @@ g.ShutoRoad={build};
           logEvents.push(`${tSec}s	SHIFT	${logPrevState.rev?'R':logPrevState.gear} -> ${state.isReverseGear?'R':state.gear}	kmh=${kmh.toFixed(1)}	rpm=${Math.round(state.rpm)}`);
           logPrevState.gear = state.gear; logPrevState.rev = !!state.isReverseGear;
         }
+        if (liveEvents.colHitTag && liveEvents.colHitTag !== logPrevState.colTag) {
+          logEvents.push(`${tSec}s\tCOL_HIT\t${liveEvents.colHitTag}\tkmh=${kmh.toFixed(1)}\tpos=(${state.x.toFixed(2)},${state.z.toFixed(2)})`);
+        }
+        logPrevState.colTag = liveEvents.colHitTag || '';
         if (wallHitUntilMs > logPrevState.wallT) {
           logStats.wallHits++;
           logEvents.push(`${tSec}s	WALL_HIT	kmh=${kmh.toFixed(1)}	slip=${bodySlipDeg.toFixed(1)}deg	sector=${telemetry.nringSector || activeWorld}`);
@@ -23818,9 +24348,14 @@ g.ShutoRoad={build};
           Math.round(fN[0]), Math.round(fN[1]), Math.round(fN[2]), Math.round(fN[3]),
           Math.round(tp[0]), Math.round(tp[1]), Math.round(tp[2]), Math.round(tp[3]),
           mu[0].toFixed(2), mu[1].toFixed(2), mu[2].toFixed(2), mu[3].toFixed(2),
-          absM, kerbM, grassM
+          absM, kerbM, grassM,
+          state.x.toFixed(2), state.z.toFixed(2),
+          (typeof shutoQueryHint !== 'undefined' && shutoQueryHint) ? shutoQueryHint.seg : '-',
+          (typeof shutoQueryHint !== 'undefined' && shutoQueryHint) ? shutoQueryHint.i : -1,
+          (typeof shutoQueryHint !== 'undefined' && shutoQueryHint && shutoQueryHint.lat !== undefined) ? shutoQueryHint.lat.toFixed(2) : '0',
+          (typeof shutoQueryHint !== 'undefined' && shutoQueryHint) ? (shutoQueryHint.wallOn ? 1 : 0) : 0
         ].join('\t');
-        logSamples.push(row);
+        if ((logSamples.length === 0) || ((logSkipCnt = (logSkipCnt || 0) + 1) % 4 === 0)) logSamples.push(row);
         if ((logSamples.length & 7) === 0) updateLogButtonsUI();
       }
 
@@ -24123,23 +24658,30 @@ g.ShutoRoad={build};
       function makeNameplateSprite(name, slot) {
         if (typeof document === 'undefined') return null;
         const c = document.createElement('canvas');
-        c.width = 256; c.height = 64;
+        c.width = 256; c.height = 48;
         const ctx = c.getContext('2d');
-        ctx.fillStyle = 'rgba(10,14,22,0.78)';
-        ctx.strokeStyle = MP_SLOT_COLORS[(slot || 0) % 6];
-        ctx.lineWidth = 4;
-        ctx.fillRect(8, 8, 240, 48);
-        ctx.strokeRect(8, 8, 240, 48);
-        ctx.fillStyle = '#f8fafc';
-        ctx.font = 'bold 26px sans-serif';
-        ctx.textAlign = 'center';
+        const label = String(name || 'Driver').slice(0, 12);
+        const dotCol = MP_SLOT_COLORS[(slot || 0) % 6];
+        ctx.font = '600 22px system-ui, -apple-system, sans-serif';
+        const tw = ctx.measureText(label).width;
+        const startX = Math.max(18, (256 - (tw + 16)) * 0.5);
+        // Clean floating text with subtle shadow and small slot dot (no heavy bordered box)
+        ctx.fillStyle = dotCol;
+        ctx.beginPath();
+        ctx.arc(startX + 4, 24, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowColor = 'rgba(0,0,0,0.88)';
+        ctx.shadowBlur = 6;
+        ctx.shadowOffsetY = 1;
+        ctx.fillStyle = 'rgba(248,250,252,0.95)';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(String(name || 'Driver').slice(0, 12), 128, 33);
+        ctx.fillText(label, startX + 14, 24);
         const tex = new THREE.CanvasTexture(c);
         const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true });
         const sp = new THREE.Sprite(mat);
-        sp.scale.set(2.1, 0.52, 1);
-        sp.position.set(0, 2.05, 0);
+        sp.scale.set(1.25, 0.24, 1);
+        sp.position.set(0, 1.66, 0);
         return sp;
       }
 
@@ -24563,7 +25105,13 @@ g.ShutoRoad={build};
         if (carStudioEl) carStudioEl.classList.add('hidden');
         if (menuOverlayEl) menuOverlayEl.classList.add('hidden');
 
+        const chosenPhys = mpState.physicsMode || liveSetup.physicsMode;
         warpToMpCourse(course, () => {
+          if (chosenPhys === 'real' || chosenPhys === 'existing') {
+            liveSetup.physicsMode = chosenPhys;
+            if (typeof setupCacheVersion !== 'undefined') setupCacheVersion++;
+            if (typeof syncTuningUiFromState === 'function') syncTuningUiFromState();
+          }
           applyMpSpawnPose();
           syncRemoteMeshes();
           syncHudVisibilityForMenu();
@@ -25182,11 +25730,18 @@ g.ShutoRoad={build};
                   <option value="at" ${!manualTrans ? 'selected' : ''}>AT (オートマ)</option>
                 </select>
               </label>
-              <div class="flex flex-col gap-1">
-                <span class="mono text-[10px] text-zinc-400">ボディカラー</span>
+              <label class="flex flex-col gap-0.5">
+                <span class="mono text-[10px] text-zinc-400">挙動プロファイル</span>
+                <select id="mp-physics-select" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1 text-xs text-white font-bold">
+                  <option value="real" ${(mpState.physicsMode || liveSetup.physicsMode) === 'real' ? 'selected' : ''}>リアル挙動 (グリップ精密)</option>
+                  <option value="existing" ${(mpState.physicsMode || liveSetup.physicsMode) === 'existing' ? 'selected' : ''}>既存挙動 (標準ドリフト)</option>
+                </select>
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <span class="mono text-[10px] text-zinc-400">ボディカラー</span>
               <div class="flex items-center gap-1.5">
                 ${MP_PAINTS.map(p => `<button data-mp-color="${p.hex}" title="${p.name}" class="mp-color-btn w-5 h-5 rounded-sm border ${mpState.myColor === p.hex ? 'border-orange-400 scale-110' : 'border-white/25'}" style="background:#${p.hex.toString(16).padStart(6, '0')}"></button>`).join('')}
-                </div>
               </div>
             </div>
           </div>`;
@@ -25206,21 +25761,57 @@ g.ShutoRoad={build};
             : `<div class="text-[10px] mono text-slate-500 py-1">${mpState.scanningPublic ? '公開ルームを検索中...' : '「公開ルーム検索」でオープン中の部屋を探せます'}</div>`;
 
           bodyHtml += `
-            <div class="w-full p-3 rounded-[2px] bg-[#14171d] border border-emerald-500/35 space-y-2.5">
-              <div class="grid grid-cols-2 gap-1.5 text-[11px]">
+            <div class="w-full p-3 rounded-[2px] bg-[#14171d] border border-white/15 space-y-2.5">
+              <div class="text-xs font-bold text-white border-b border-white/10 pb-1">ルームを作成（ホスト設定）</div>
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
                 <label class="flex flex-col gap-0.5 col-span-2">
-                  <span class="mono text-[10px] text-zinc-400">ルーム名 (任意)</span>
+                  <span class="text-[10px] text-zinc-400">ルーム名 (任意)</span>
                   <input id="mp-room-name-input" type="text" maxlength="20" value="${escHtml(mpState.roomName || (mpState.myName + 'のルーム'))}" placeholder="例: 深夜の湾岸ドライブ" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-xs text-white font-bold outline-none" />
                 </label>
-                <select id="mp-pre-public" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
-                  <option value="0" ${!mpState.isPublic ? 'selected' : ''}>限定公開 (コード招待)</option>
-                  <option value="1" ${mpState.isPublic ? 'selected' : ''}>オープン (公開ルーム)</option>
-                </select>
-                <select id="mp-pre-maxp" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
-                  ${[2, 4, 6, 8, 12, 16].map(n => `<option value="${n}" ${(mpState.maxPlayers || 16) === n ? 'selected' : ''}>最大 ${n} 人</option>`).join('')}
-                </select>
+                <label class="flex flex-col gap-0.5 col-span-2">
+                  <span class="text-[10px] text-zinc-400">コース</span>
+                  <select id="mp-pre-course" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">${courseOpts}</select>
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-zinc-400">ルール</span>
+                  <select id="mp-pre-mode" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
+                    <option value="freerun" ${mpState.mode === 'freerun' ? 'selected' : ''}>フリーラン・ドリフト</option>
+                    <option value="race" ${mpState.mode === 'race' ? 'selected' : ''}>オンラインレース</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-zinc-400">${mpState.mode === 'race' ? '周回数' : '車両接触'}</span>
+                  ${mpState.mode === 'race'
+                    ? `<select id="mp-pre-laps" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">${[1, 2, 3, 5].map(l => `<option value="${l}" ${mpState.laps === l ? 'selected' : ''}>${l}周</option>`).join('')}</select>`
+                    : `<select id="mp-pre-collision" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
+                        <option value="0" ${!mpState.collision ? 'selected' : ''}>ゴースト (接触なし)</option>
+                        <option value="1" ${mpState.collision ? 'selected' : ''}>あり (クリーンバトル)</option>
+                      </select>`
+                  }
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-zinc-400">公開設定</span>
+                  <select id="mp-pre-public" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
+                    <option value="0" ${!mpState.isPublic ? 'selected' : ''}>限定公開 (コード招待)</option>
+                    <option value="1" ${mpState.isPublic ? 'selected' : ''}>オープン (誰でも参加可)</option>
+                  </select>
+                </label>
+                <label class="flex flex-col gap-0.5">
+                  <span class="text-[10px] text-zinc-400">最大人数</span>
+                  <select id="mp-pre-maxp" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
+                    ${[2, 4, 6, 8, 12, 16].map(n => `<option value="${n}" ${(mpState.maxPlayers || 16) === n ? 'selected' : ''}>最大 ${n} 人</option>`).join('')}
+                  </select>
+                </label>
+                ${mpState.mode === 'race' ? `
+                <label class="flex flex-col gap-0.5 col-span-2">
+                  <span class="text-[10px] text-zinc-400">車両接触</span>
+                  <select id="mp-pre-collision" class="bg-slate-900 border border-white/15 rounded-[2px] px-2 py-1.5 text-white font-bold">
+                    <option value="0" ${!mpState.collision ? 'selected' : ''}>ゴースト (接触なし)</option>
+                    <option value="1" ${mpState.collision ? 'selected' : ''}>あり (クリーンバトル)</option>
+                  </select>
+                </label>` : ''}
               </div>
-              <button id="mp-btn-create" ${mpState.phase === 'connecting' ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-[2px] bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-black text-sm tracking-wide transition">ルームを作成する (HOST / 最大${mpState.maxPlayers || 16}人)</button>
+              <button id="mp-btn-create" ${mpState.phase === 'connecting' ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-[2px] bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-slate-950 font-black text-sm tracking-wide transition">この設定でルームを作成 (最大${mpState.maxPlayers || 16}人)</button>
               <div class="flex items-center gap-1.5">
                 <input id="mp-join-code" type="text" maxlength="6" placeholder="ルームコード (例: K7M9P)" class="flex-1 bg-slate-900 border border-white/15 rounded-[2px] px-2.5 py-2 mono text-xs text-white uppercase tracking-widest outline-none" />
                 <button id="mp-btn-join" ${mpState.phase === 'connecting' ? 'disabled' : ''} class="px-4 py-2 rounded-[2px] bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 font-black text-xs">参加 (GUEST)</button>
@@ -25316,6 +25907,13 @@ g.ShutoRoad={build};
             mpPushProfileUpdate();
           });
         }
+        const physSel = document.getElementById('mp-physics-select');
+        if (physSel) physSel.addEventListener('change', () => {
+          mpState.physicsMode = physSel.value === 'existing' ? 'existing' : 'real';
+          liveSetup.physicsMode = mpState.physicsMode;
+          if (typeof setupCacheVersion !== 'undefined') setupCacheVersion++;
+          if (typeof syncTuningUiFromState === 'function') syncTuningUiFromState();
+        });
         const mpTransSel = document.getElementById('mp-trans-select');
         if (mpTransSel) {
           mpTransSel.addEventListener('change', () => {
@@ -25353,6 +25951,14 @@ g.ShutoRoad={build};
         if (pubPre) pubPre.addEventListener('change', () => { mpState.isPublic = (pubPre.value === '1'); });
         const maxPre = document.getElementById('mp-pre-maxp');
         if (maxPre) maxPre.addEventListener('change', () => { mpState.maxPlayers = Number(maxPre.value) || 16; renderMpLobbyView(); });
+        const preCourse = document.getElementById('mp-pre-course');
+        if (preCourse) preCourse.addEventListener('change', () => { mpState.course = preCourse.value; });
+        const preMode = document.getElementById('mp-pre-mode');
+        if (preMode) preMode.addEventListener('change', () => { mpState.mode = preMode.value; renderMpLobbyView(); });
+        const preLaps = document.getElementById('mp-pre-laps');
+        if (preLaps) preLaps.addEventListener('change', () => { mpState.laps = Number(preLaps.value) || 1; });
+        const preCol = document.getElementById('mp-pre-collision');
+        if (preCol) preCol.addEventListener('change', () => { mpState.collision = (preCol.value === '1'); });
         const scanBtn = document.getElementById('mp-btn-scan-public');
         if (scanBtn) scanBtn.addEventListener('click', () => mpScanPublicRooms());
         menuCourseEl.querySelectorAll('.mp-pub-join-btn').forEach(btn => {
@@ -25797,6 +26403,7 @@ g.ShutoRoad={build};
           updateNringRaceAndSpectate(clampedDt);
         }
         if (typeof stepMultiplayer === 'function') stepMultiplayer(now, clampedDt, simRunning);
+        updateNringRacingLine(now);
         updateProximityRadarAndDelta(clampedDt);
         updateCamera(clampedDt);
         skyUniforms.uTime.value = now * 0.001;
@@ -25822,9 +26429,7 @@ g.ShutoRoad={build};
           const snapZ = _sunRight.z * uSnap + _sunOrthoUp.z * vSnap + _sunFwd.z * wCoord;
           sunLight.target.position.set(snapX, snapY, snapZ);
           sunLight.position.set(snapX + sunOffsetVec.x, snapY + sunOffsetVec.y, snapZ + sunOffsetVec.z);
-          if (!isMobileLike || shadowFrameParity === 0) {
-            renderer.shadowMap.needsUpdate = true;
-          }
+          renderer.shadowMap.needsUpdate = true;
         }
         const skipUltraCoverRender = (powerMode === 'ultra') && (pauseActive || (settingsPanel && !settingsPanel.classList.contains('hidden')));
         let mainCalls = 0, mainTris = 0;
@@ -26018,13 +26623,13 @@ g.ShutoRoad={build};
             });
             const boxMat = new THREE.MeshBasicMaterial({ color: 0xe879f9, wireframe: true });
             (SHUTO_MAP.facilities || []).forEach(f => {
-              const m = new THREE.Mesh(new THREE.BoxGeometry(f.wid + 1.9, f.h, f.len + 3.3), boxMat);
+              const m = new THREE.Mesh(new THREE.BoxGeometry(f.wid, f.h, f.len), boxMat);
               m.position.set(f.x, (f.y || 3.5) + f.h * 0.5, f.z); m.rotation.y = f.yaw;
               cg.add(m);
             });
             const carParkMat = new THREE.MeshBasicMaterial({ color: 0xf97316, wireframe: true });
             (SHUTO_MAP._extraBoxColliders || []).forEach(b => {
-              const m = new THREE.Mesh(new THREE.BoxGeometry((b.hw + 0.85) * 2, 1.8, (b.hl + 1.55) * 2), carParkMat);
+              const m = new THREE.Mesh(new THREE.BoxGeometry(b.hw * 2, 1.8, b.hl * 2), carParkMat);
               m.position.set(b.x, (b.y || 3.5) + 0.9, b.z); m.rotation.y = b.yaw;
               cg.add(m);
             });
@@ -26122,6 +26727,461 @@ g.ShutoRoad={build};
 
       if (document.readyState === 'complete') finishInitialLoad();
       else window.addEventListener('load', finishInitialLoad);
+    })();
+  </script>
+
+  <script>
+    (() => {
+      'use strict';
+      const detectDeviceLang = () => {
+        const nav = (navigator.languages && navigator.languages[0]) || navigator.language || 'ja';
+        return String(nav).toLowerCase().startsWith('ja') ? 'ja' : 'en';
+      };
+
+      const I18N_EXACT = {
+        // Main Menu & Mode Cards
+        '羽毛高速（湾岸JCT・ウモウPA）・峠・自由走行': 'Shuto Expressway (Wangan JCT & PA), Touge & Free Run',
+        'ニュルニュル・羽毛高速・峠・サーキット最速アタック': 'Nürburgring, Shuto, Touge & Circuit Time Attack',
+        'ニュルニュル AIバトル / 観戦ウォッチ': 'Nürburgring AI Battle & Spectator Watch',
+        '港湾コンテナ・サーキット・峠・ドラッグ': 'Container Yard, Circuit, Touge & Drag Strip',
+        'オンライン対戦・フリーラン / レース': 'Online Multiplayer Free Run & Race',
+        '設定': 'Settings',
+        '車両設定': 'Car Setup',
+        'クレジット': 'Credits',
+        '全画面': 'Fullscreen',
+        '← 戻る': '← Back',
+        '閉じる': 'Close',
+        '✕ 閉じる': '✕ Close',
+
+        // Pause Menu & HUD
+        '再開 (ESC)': 'RESUME (ESC)',
+        'セッティング': 'Settings',
+        'ギア比・足回り・操作': 'Gearing, Suspension & Controls',
+        'リスタート': 'Restart',
+        '開始位置に戻す (R)': 'Reset to Start (R)',
+        'メインメニュー': 'Main Menu',
+        'モード・ガレージへ': 'Return to Mode & Garage',
+        '表示・操作切替': 'View & Controls',
+        'タッチ操作': 'Touch Controls',
+        'キーボード操作': 'Keyboard Controls',
+        'コース移動': 'Switch Course',
+        'ニュルニュル': 'Nürburgring',
+        '羽毛高速 (20.2km)': 'Shuto Expwy (20.2km)',
+        '逆走注意！': 'WRONG WAY!',
+        'コース進行方向と逆向きです': 'You are driving the wrong way',
+
+        // Touch Controls
+        'ブレーキ': 'BRAKE',
+        'アクセル': 'ACCEL',
+        'ギア -': 'GEAR -',
+        'ギア +': 'GEAR +',
+        '◀▶ / ハンドル': '◀▶ / Wheel',
+        'ドラッグ/タッチでステアリング操作': 'Drag or touch to steer',
+
+        // Settings Panel
+        'セッティング・詳細設定': 'Settings & Tuning',
+        'ギア比・駆動系': 'Gearing & Drivetrain',
+        '足回り・スタンス': 'Suspension & Stance',
+        'タイヤ・アシスト': 'Tires & Assists',
+        '操作・レイアウト': 'Controls & Layout',
+        '表示・検証': 'Display & Diagnostics',
+        'ギア比・各ギア最高速度グラフ': 'Gear Ratios & Top Speed Graph',
+        '車種': 'Car Model',
+        '駆動方式': 'Drivetrain',
+        '4WD (ATTESA E-TS)': '4WD (ATTESA E-TS)',
+        'タイヤコンパウンド': 'Tire Compound',
+        'ステアアシスト': 'Steer Assist',
+        '操作UI配置': 'Control Layout',
+        '左ステア': 'Left Steer',
+        '右ステア': 'Right Steer',
+        '中央ステア': 'Center Steer',
+        'タッチUI表示': 'Touch UI Visibility',
+        'UI: 常時ON': 'UI: Always ON',
+        'UI: スマホ専用': 'UI: Mobile Only',
+        'UI: タッチ': 'UI: Touch Devices',
+        'UI: OFF': 'UI: OFF',
+        'スマホステア方式': 'Mobile Steer Mode',
+        '◀ ▶ ボタン': '◀ ▶ Buttons',
+        'ジョイスティック': 'Joystick',
+        'バーチャルハンドル': 'Virtual Wheel',
+        'MOBILE UI切替': 'Toggle Mobile UI',
+        'タッチ操作・画面レイアウト': 'Touch & Screen Layout',
+        'カメラ・レースAI': 'Camera & Race AI',
+        'カメラ視野角 (FOV)': 'Camera FOV',
+        'レース AIの強さ (リアルタイム反映)': 'Race AI Strength (Live)',
+        '表示・診断': 'Display & Diagnostics',
+        'タイヤ物理HUD切替': 'Toggle Tire Telemetry HUD',
+        '物理検証・計測モード': 'Physics Verification Suite',
+        '100% 内蔵プロシージャル3Dモデル稼働中': '100% Procedural 3D Models Active',
+        'ゲームパッド / Bluetooth': 'Gamepad / Bluetooth',
+        '詳細サスペンション・ECUパラメータを開く': 'Open Advanced Suspension & ECU Tuning',
+        '通常モード（標準画質 / フルFPS）': 'Normal (Full Quality / Full FPS)',
+        '節電モード（30fps上限 / 影OFF / 解像度80%）': 'Eco Mode (30fps Cap / Shadows OFF / 80% Res)',
+        '超絶スーパー節電モード（20fps / 待機10fps / 超低解像度 / エフェクト最小）': 'Ultra Eco (20fps / Low Res / Minimal FX)',
+        '標準の描画品質とフレームレートで動作します。': 'Runs at standard rendering quality and full frame rate.',
+        '自動 (デバイス設定 / Auto)': 'Auto (Device Language)',
+        'スポーツハッチ (2.0L FF)': 'Sport Hatch (2.0L FWD)',
+        'ライトウェイトクーペ (2.0L FR)': 'Lightweight Coupe (2.0L RWD)',
+        'クラウン風セダン (2.5L FR)': 'Executive Sedan (2.5L RWD)',
+        '軽トラ': 'Kei Truck',
+
+        // Car Setting Studio & Tuning Drawer
+        '車両＆スタンス設定': 'Vehicle & Stance Studio',
+        '自動回転': 'Auto Orbit',
+        'フロント': 'Front',
+        'リア': 'Rear',
+        '足回り': 'Suspension',
+        'ボディカラー': 'Body Color',
+        'セッティングモード': 'Tuning Mode',
+        '初期化': 'Reset',
+        '挙動': 'Handling',
+        '物理挙動プロファイル': 'Physics Profile',
+        'リアル挙動 (グリップ・物理精密)': 'Real Physics (Grip & Weight Transfer)',
+        'リアル挙動 (グリップ精密)': 'Real Physics (Precision Grip)',
+        '既存挙動 (標準ドリフト)': 'Classic Physics (Standard Drift)',
+        '[リアル挙動]': '[Real Physics]',
+        '[既存挙動]': '[Classic Physics]',
+        '車種・外観': 'Car & Visuals',
+        'スタンス': 'Stance',
+        '詳細調整': 'Fine Tune',
+        '車高': 'Ride Height',
+        'キャンバー': 'Camber',
+        'ホイールオフセット': 'Wheel Offset',
+        'シャコタン': 'Slammed',
+        'キャンバー角': 'Camber Angle',
+        '空ぶかし': 'Rev Engine',
+
+        // Course Select & Pre-Drive Stage
+        'コース選択': 'Course Select',
+        '走行するステージを選んでください': 'Select a stage to drive',
+        'マップとコースを選んでスタート': 'Select a map & course to start',
+        'ニュルニュルブリンク北コース': 'Nürburgring Nordschleife',
+        'ローリングスタート・3台': 'Rolling Start • 3 AI',
+        'ローリングスタート・5台': 'Rolling Start • 5 AI',
+        '普通車クラス (~190km/h)': 'Street Class (~190 km/h)',
+        '普通車＋カスタム軽勢': 'Street + Tuned Kei Class',
+        'AI観戦モード (WATCH) →': 'AI Watch Mode →',
+        'AI WATCH MODE（観戦モード） →': 'AI Watch Mode →',
+        '昼 (DAY)': 'Daylight',
+        '夜 (NIGHT)': 'Night',
+        'このコースを走る！ (DRIVE)': 'Start Driving! (DRIVE)',
+        '羽毛高速 (湾岸JCT・ウモウPA / 20.18km)': 'Shuto Expwy (Wangan JCT & PA / 20.18km)',
+        'ウモウ高速 (都心環状・湾岸バイパス統合)': 'Shuto Expwy (Loop & Bayshore)',
+        '港湾コンテナヤード': 'Container Yard',
+        'サーキット': 'Circuit',
+        '峠 (TOUGE)': 'Touge Mountain Pass',
+        'ドラッグストリップ': 'Drag Strip',
+        'カスタムコース': 'Custom Course',
+        'コース自作（3Dリアルタイムプレビュー）': 'Custom Course Builder (Live 3D)',
+        'コース自作モード': 'Course Builder',
+        'スタート (山頂)': 'Start (Summit)',
+        'つづら折り進入': 'Hairpin Entry',
+        'はし (渓谷ブリッジ)': 'Valley Bridge',
+        'はし出口': 'Bridge Exit',
+        'ウモウ PA': 'Umou PA',
+        'ウモウPA': 'Umou PA',
+        'ウモウPA 売店': 'Umou PA Shop',
+        'ウモウPA区間': 'Umou PA Sector',
+        'つばさベイブリッジ': 'Tsubasa Bay Bridge',
+        'つばさ橋': 'Tsubasa Bridge',
+        'お台場ベイカーブ': 'Odaiba Bay Curve',
+        '大黒PA': 'Daikoku PA',
+
+        // Multiplayer Lobby
+        'ニックネーム': 'Nickname',
+        '使用車種': 'Car',
+        'シフト (AT/MT)': 'Transmission (AT/MT)',
+        'MT (マニュアル)': 'MT (Manual)',
+        'AT (オートマ)': 'AT (Automatic)',
+        '挙動プロファイル': 'Physics Profile',
+        'ルームを作成（ホスト設定）': 'Create Room (Host Settings)',
+        'ルーム名 (任意)': 'Room Name (Optional)',
+        '例: 深夜の湾岸ドライブ': 'e.g. Midnight Wangan Run',
+        'コース': 'Course',
+        'ルール': 'Mode',
+        'フリーラン・ドリフト': 'Free Run & Drift',
+        'オンラインレース': 'Online Race',
+        '周回数': 'Laps',
+        '車両接触': 'Collisions',
+        'ゴースト (接触なし)': 'Ghost (No Contact)',
+        'あり (クリーンバトル)': 'On (Clean Battle)',
+        '車両接触: ゴースト (接触なし)': 'Collision: Ghost (Off)',
+        '車両接触: あり (クリーンバトル)': 'Collision: On (Clean Battle)',
+        '公開設定': 'Visibility',
+        '限定公開 (コード招待)': 'Private (Invite Code)',
+        'オープン (誰でも参加可)': 'Public (Anyone Can Join)',
+        '限定公開': 'Private',
+        'オープン': 'Public',
+        '最大人数': 'Max Players',
+        'ルームコード (例: K7M9P)': 'Room Code (e.g. K7M9P)',
+        '参加 (GUEST)': 'Join (Guest)',
+        '公開ルーム検索': 'Find Public Rooms',
+        '検索中...': 'Scanning...',
+        '「公開ルーム検索」でオープン中の部屋を探せます': 'Click "Find Public Rooms" to scan open lobbies',
+        '公開ルームを検索中...': 'Scanning for public rooms...',
+        '同一端末ルーム作成': 'Create Same-Device Room',
+        '同一端末に参加': 'Join Same-Device Room',
+        '接続をキャンセル': 'Cancel Connection',
+        'コピー': 'Copy',
+        '参加': 'Join',
+        '全員で出走！ (START)': 'Start Session! (START)',
+        '準備OK (READY)': 'Ready',
+        '準備OK (解除)': 'Ready (Cancel)',
+        'ルームを退出': 'Leave Room',
+        '空き': 'Empty',
+        'メッセージを入力...': 'Type a message...',
+        '送信': 'Send',
+        'よろしく！': 'Hello!',
+        'よろしく': 'Hello!',
+        'もう1本！': 'One more!',
+        'もう1本': 'One more!',
+        'ごめん！': 'Sorry!',
+        'ごめん': 'Sorry!',
+        'ナイス！': 'Nice!',
+        'おつかれ！': 'GG!',
+        '同一端末ルームに参加しました！': 'Joined same-device room!',
+        'PeerJSライブラリの読み込みに失敗しました。通信環境をご確認ください。': 'Failed to load PeerJS. Please check your network.',
+
+        '日本語': '日本語',
+        '言語 / Language': 'Language',
+        '🕊️ 自由飛行: OFF': '🕊️ Free Fly: OFF',
+        '🕊️ 自由飛行: ON': '🕊️ Free Fly: ON',
+        '📦 当たり判定: OFF': '📦 Colliders: OFF',
+        '📦 当たり判定: ON': '📦 Colliders: ON',
+        '🚗 車をカメラ位置へ': '🚗 Teleport Car Here',
+        '🛣️ 羽毛高速へワープ': '🛣️ Warp to Shuto',
+        '飛行速度': 'Fly Speed',
+        '湾岸JCT': 'Wangan JCT',
+        '都心CBD': 'Central CBD',
+        '昼/夜切替': 'Day / Night',
+        '初期化・シェーダー構築中...': 'Initializing & compiling shaders...',
+        '5 (標準 4.10)': '5 (Std 4.10)',
+        'LSDロック率': 'LSD Lock Rate',
+        '三菱 i (660cc ターボ MR)': 'Mitsubishi i (660cc Turbo MR)',
+        '三菱 i-CUP (150PS MR)': 'Mitsubishi i-CUP (150PS MR)',
+        '超カスタム ワゴンR 旧型 (165PS)': 'Custom Wagon R (165PS)',
+        '車高 (Ride Height)': 'Ride Height',
+        'ホイール出面 (Spacer)': 'Wheel Spacer',
+        'フロントキャンバー': 'Front Camber',
+        'リアキャンバー': 'Rear Camber',
+        '前後ブレーキバランス': 'Brake Bias (F/R)',
+        'デッドゾーン': 'Deadzone',
+        'ステア感度カーブ': 'Steer Linearity',
+        'ステア最大角': 'Max Steer Angle',
+        '省電力・描画モード': 'Power & Graphics Mode',
+        '通常': 'Normal',
+        'スタート': 'Start',
+        'BAYLINE 湾岸線': 'BAYLINE Wangan',
+        '逆走しています': 'Wrong Way',
+        'ドラッグで3D回転 / ホイールで拡大縮小': 'Drag to orbit 3D / Scroll to zoom',
+        '視点: 全体俯瞰': 'View: Overview',
+        'タップ追加 / ドラッグ移動 / 右削除': 'Tap to add / Drag to move / Right-click delete',
+        'オーバル': 'Oval',
+        'テクニカル': 'Technical',
+        '峠': 'Touge',
+        '激坂!': 'Steep!',
+        '周回コース': 'Closed Loop',
+        '幅': 'Width',
+        '標高 (Elevation / 激坂対応)': 'Elevation',
+        'バンク角 (Bank)': 'Bank Angle',
+        '1つ戻す': 'Undo',
+        '選択削除': 'Delete Point',
+        '全消去': 'Clear All',
+        'JSONコピー': 'Copy JSON',
+        'JSON読込': 'Import JSON',
+        '軽く煽る': 'Blip Throttle',
+        '全開吹かし': 'Full Rev',
+        'アクセル:': 'Throttle:',
+        '車種・カラー': 'Car & Paint',
+        '駆動・足回り': 'Drive & Stance',
+        '1. 車種': '1. Car',
+        '3. コース': '3. Course',
+        '4. 昼/夜': '4. Time',
+        '決定 →': 'Confirm →',
+        'シフト操作を選択': 'Select Transmission',
+        'オートマ': 'Automatic (AT)',
+        '自動変速で手軽に走行': 'Easy automatic shifting',
+        'マニュアル': 'Manual (MT)',
+        '自分でギアを上げて走る': 'Shift gears yourself',
+        '時間帯を選択してスタート': 'Select Time of Day',
+        '昼（DAY）': 'Daylight',
+        '明るい路面・コースが見やすい': 'Bright asphalt & clear visibility',
+        '夜（NIGHT）': 'Night',
+        'ヘッドライト・ナイト雰囲気': 'Headlights & night highway mood',
+        '全選択してコピー': 'Select All & Copy',
+        '🔬 物理検証・パフォーマンス計測モード': '🔬 Physics Verification & Benchmark',
+        '実物理エンジン定数・240Hz固定ステップによる定量的テスト＆リアルタイム計測': 'Quantitative 240Hz fixed-step physics & DSP verification',
+        '全29テスト実行': 'Run All 29 Tests',
+        '音源切り分け(v3.1):': 'Audio Channels (v3.1):',
+        '排気:ON': 'Exhaust: ON',
+        '吸気:ON': 'Intake: ON',
+        '機械:ON': 'Mech: ON',
+        'ギア:ON': 'Gear: ON',
+        'ターボ:ON': 'Turbo: ON',
+        '吸気相対ゲイン:': 'Intake Gain:',
+        'リアルタイムテレメトリー待機中...': 'Waiting for live telemetry...',
+        '「全29テスト実行」を押すと、通常プレイと同一の物理コア＋Digital Waveguide音響DSPで駆動系・エネルギー収支・AT・ターボ・後退・音響スペクトル・DSP負荷を検証します。': 'Click "Run All 29 Tests" to verify drivetrain, energy balance, AT, turbo, reverse, audio spectrum, and DSP load.',
+        '順位': 'Pos',
+        'ロビー': 'Lobby',
+        '退出': 'Leave',
+        'ナイス': 'Nice!',
+        // Colors & Misc
+        'ミッドナイトパープル': 'Midnight Purple',
+        'アクティブレッド': 'Active Red',
+        'ガングレー': 'Gunmetal Gray',
+        'イエロー': 'Yellow',
+        'ホワイト': 'White',
+        'ブラック': 'Black',
+        'ローチェイス': 'Low Chase',
+        'フロント3/4': 'Front 3/4',
+        'ヘリ俯瞰': 'Heli Cam',
+        'ボンネット': 'Hood Cam',
+        'リプレイ': 'Replay',
+        'コース準備完了': 'Course Ready'
+      };
+
+      const I18N_PATTERNS = [
+        [/^ポイント:\s*(\d+)\s*\|\s*(.+)$/, 'Points: $1 | $2'],
+        [/^選択ポイント:\s*#(\d+)$/, 'Selected Point: #$1'],
+        [/^視点:\s*(.+)$/, 'View: $1'],
+        [/^この設定でルームを作成 \(最大(\d+)人\)$/, 'Create Room (Max $1 Players)'],
+        [/^ルームを作成する \(HOST \/ 最大(\d+)人\)$/, 'Create Room (Host / Max $1)'],
+        [/^最大\s*(\d+)\s*人$/, 'Max $1 Players'],
+        [/^(\d+)\s*\/\s*(\d+)\s*人$/, '$1 / $2'],
+        [/^(\d+)周$/, '$1 Lap(s)'],
+        [/^#(\d+)\s*空き$/, '#$1 Empty'],
+        [/^最高速:\s*(.+)$/, 'Top Speed: $1'],
+        [/^ギア比プリセット\s*\(1〜10\)$/, 'Gear Ratio Preset (1-10)'],
+        [/^ニュル レコードライン:\s*(ON|OFF)$/, 'Nürburgring Racing Line: $1'],
+        [/^サイド時クラッチ自動断:\s*(ON|OFF)$/, 'Auto-Clutch on Handbrake: $1'],
+        [/^右スティック:\s*(ON|OFF)$/, 'Right Stick: $1'],
+        [/^デジタル補正:\s*(ON|OFF)$/, 'Digital Smoothing: $1'],
+        [/^振動:\s*(ON|OFF)$/, 'Rumble: $1'],
+        [/^感応:\s*(ON|OFF)$/, 'Speed Steer: $1'],
+        [/^ミッション:\s*(MT|AT)$/, 'Transmission: $1'],
+        [/^AI:\s*(\d+)台$/, 'AI: $1 Cars'],
+        [/^オンラインレース\s*\((\d+)周\)\s*開始！$/, 'Online Race ($1 Laps) Started!'],
+        [/^オンラインフリーラン開始！$/, 'Online Free Run Started!'],
+        [/^未接続\s*—.*$/, 'Not connected — connect a Bluetooth/USB controller and press any button'],
+        [/^(.+)のルーム$/, "$1's Room"],
+        [/^コースJSONを貼り付けてください:$/, 'Paste Course JSON:'],
+        [/^コースJSON（コピーして保存できます）:$/, 'Course JSON (Copy to save):']
+      ];
+
+      function translateToEn(raw) {
+        if (!raw || typeof raw !== 'string') return raw;
+        const trimmed = raw.trim();
+        if (!trimmed) return raw;
+        // Skip strings without Japanese characters
+        if (!/[\u3040-\u30FF\u4E00-\u9FFF]/.test(trimmed)) return raw;
+
+        let out = I18N_EXACT[trimmed];
+        if (!out) {
+          for (const [re, rep] of I18N_PATTERNS) {
+            if (re.test(trimmed)) {
+              out = trimmed.replace(re, rep);
+              break;
+            }
+          }
+        }
+        if (!out) return raw;
+        const lead = raw.match(/^\s*/)[0];
+        const trail = raw.match(/\s*$/)[0];
+        return lead + out + trail;
+      }
+
+      const origTextMap = new WeakMap();
+      let isApplying = false;
+
+      function applyToNode(node, lang) {
+        if (!node) return;
+        if (node.nodeType === 3) {
+          const parentTag = node.parentElement?.tagName;
+          if (parentTag === 'SCRIPT' || parentTag === 'STYLE') return;
+          if (!origTextMap.has(node)) {
+            origTextMap.set(node, node.nodeValue);
+          } else if (lang === 'en') {
+            // If dynamic JS updated the node with fresh Japanese text, refresh origTextMap
+            if (/[\u3040-\u30FF\u4E00-\u9FFF]/.test(node.nodeValue || '')) {
+              origTextMap.set(node, node.nodeValue);
+            }
+          }
+          const orig = origTextMap.get(node);
+          const next = lang === 'en' ? translateToEn(orig) : orig;
+          if (node.nodeValue !== next) node.nodeValue = next;
+          return;
+        }
+        if (node.nodeType === 1) {
+          if (node.tagName === 'SCRIPT' || node.tagName === 'STYLE') return;
+          for (const attr of ['placeholder', 'title']) {
+            if (node.hasAttribute(attr)) {
+              const key = 'i18nOrig_' + attr;
+              if (!node.dataset[key]) {
+                node.dataset[key] = node.getAttribute(attr);
+              } else if (lang === 'en' && /[\u3040-\u30FF\u4E00-\u9FFF]/.test(node.getAttribute(attr) || '')) {
+                node.dataset[key] = node.getAttribute(attr);
+              }
+              const origA = node.dataset[key];
+              const nextA = lang === 'en' ? translateToEn(origA) : origA;
+              if (node.getAttribute(attr) !== nextA) node.setAttribute(attr, nextA);
+            }
+          }
+          for (let c = node.firstChild; c; c = c.nextSibling) {
+            applyToNode(c, lang);
+          }
+        }
+      }
+
+      let userLangPref = 'auto';
+      try { userLangPref = localStorage.getItem('umou_lang') || 'auto'; } catch (_) {}
+      let currentLang = userLangPref === 'auto' ? detectDeviceLang() : userLangPref;
+
+      function applyAllI18n() {
+        if (isApplying) return;
+        isApplying = true;
+        try {
+          document.documentElement.lang = currentLang;
+          applyToNode(document.body, currentLang);
+        } finally {
+          isApplying = false;
+        }
+      }
+
+      const langSel = document.getElementById('select-ui-lang');
+      if (langSel) {
+        langSel.value = userLangPref;
+        langSel.addEventListener('change', () => {
+          userLangPref = langSel.value;
+          try { localStorage.setItem('umou_lang', userLangPref); } catch (_) {}
+          currentLang = userLangPref === 'auto' ? detectDeviceLang() : userLangPref;
+          applyAllI18n();
+        });
+      }
+
+      window.addEventListener('languagechange', () => {
+        if (userLangPref === 'auto') {
+          currentLang = detectDeviceLang();
+          applyAllI18n();
+        }
+      });
+
+      const obs = new MutationObserver((muts) => {
+        if (isApplying || currentLang !== 'en') return;
+        isApplying = true;
+        try {
+          for (const m of muts) {
+            if (m.type === 'characterData') {
+              applyToNode(m.target, 'en');
+            } else if (m.addedNodes && m.addedNodes.length) {
+              for (const n of m.addedNodes) applyToNode(n, 'en');
+            }
+          }
+        } finally {
+          isApplying = false;
+        }
+      });
+      obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+      applyAllI18n();
     })();
   </script>
 </body>

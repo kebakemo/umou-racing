@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>UMOU Racing β9.86 // Pacejka Tire Physics</title>
+  <title>UMOU Racing β9.90 // Pacejka Tire Physics</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -787,7 +787,7 @@
   <div id="loading-screen" class="fixed inset-0 z-[100] bg-[#08090b] flex flex-col items-center justify-center p-6 transition-opacity duration-700 ease-out">
     <div class="w-full max-w-md flex flex-col items-start gap-2.5">
       <div class="w-full flex items-baseline justify-between gap-2">
-        <div id="loading-title" class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white uppercase">UMOU Racing <span class="text-orange-400">β9.86</span></div>
+        <div id="loading-title" class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white uppercase">UMOU Racing <span class="text-orange-400">β9.90</span></div>
         <span id="loading-step" class="mono text-[10px] tracking-[0.18em] text-orange-400/90 font-bold">STEP 00/10</span>
       </div>
       <div class="w-full h-[4px] bg-white/10 overflow-hidden rounded-full">
@@ -1793,7 +1793,7 @@
           <div class="px-1 py-1 sm:p-2">
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black italic tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] leading-none flex items-center gap-2 flex-wrap">
               <span>UMOU <span class="text-orange-400">Racing</span></span>
-              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">β9.86</span>
+              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">β9.90</span>
             </h1>
           </div>
           <div class="hidden landscape:block md:block space-y-0.5 px-2 pb-1">
@@ -1976,6 +1976,34 @@
         </div>
       </div>
 
+
+
+      <!-- Step: Handling Style (Grip vs Slide, shown for non-Drift modes after AT/MT) -->
+      <div id="pd-step-handling" class="hidden flex-1 flex flex-col justify-end items-center pb-2 sm:pb-5 pointer-events-none">
+        <div class="pointer-events-auto w-full max-w-xl rounded-[2px] bg-[#0a0c10]/92 border border-white/25 p-4 sm:p-5 flex flex-col gap-3 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-white/15 pb-2">
+            <span class="text-sm sm:text-base font-black text-white tracking-wider">走りの挙動を選択</span>
+            <span class="mono text-[10px] text-slate-400">HANDLING STYLE</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button id="btn-pd-handling-grip" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-emerald-500/20 active:scale-[0.98] border border-white/20 hover:border-emerald-400 text-left transition flex flex-col gap-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-base sm:text-lg font-black text-white">安定グリップ</span>
+                <span class="mono text-[10px] font-bold text-emerald-300 shrink-0">現行</span>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">ESC・早めカウンター・TCS標準ONで高速も安定</span>
+            </button>
+            <button id="btn-pd-handling-slide" class="py-3.5 px-4 rounded-[2px] bg-[#141923] hover:bg-orange-500/20 active:scale-[0.98] border border-white/20 hover:border-orange-400 text-left transition flex flex-col gap-1">
+              <div class="flex items-baseline justify-between gap-2">
+                <span class="text-base sm:text-lg font-black text-white">スライド重視</span>
+                <span class="mono text-[10px] font-bold text-orange-300 shrink-0">旧挙動</span>
+              </div>
+              <span class="text-xs text-slate-300 font-medium">リアが流れやすく自在に滑らせられる（TCS標準OFF）</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- Step 3: Course Selection with Map + Course Name -->
       <div id="pd-step-course" class="hidden flex-1 min-h-0 flex items-center justify-center pointer-events-auto overflow-hidden py-1 sm:py-2">
         <div id="pd-course-container" class="pd-scroll-area w-full max-w-3xl rounded-[2px] bg-[#0a0c10]/92 border border-white/20 p-3 sm:p-5 flex flex-col gap-2.5 sm:gap-3 shadow-2xl max-h-[calc(100dvh-5.5rem)] sm:max-h-[82vh] overflow-y-auto">
@@ -2127,7 +2155,7 @@
   <script>
     (() => {
       'use strict';
-      const GAME_VERSION = 'β9.86';
+      const GAME_VERSION = 'β9.90';
       const UmouSettings = (() => {
         const KEY = 'umou_settings_v1';
         const DEFAULTS = {
@@ -9128,7 +9156,7 @@
       // ============================================================
       const CAR_CAD_BLUEPRINTS = {
         BCNR33_GT7_WIDEBODY: {
-          meta: { name: 'BCNR33 GT-R GT7 Widebody', paintHex: 0x3b1d5e, paintRoughness: 0.20, paintMetalness: 0.58 },
+          meta: { name: 'BCNR33 GT-R GT7 Widebody', paintHex: 0x150522, paintRoughness: 0.18, paintMetalness: 0.68 },
           chassis: {
             lengthMm: 4675, wheelbaseMm: 2720,
             frontAxleZMm: 1280, rearAxleZMm: -1440,
@@ -19244,10 +19272,11 @@ g.ShutoRoad={build};
         if (typeof reportBootProgress === 'function' && statusText) {
           reportBootProgress(pct, statusText, detailText || '', stepLabel || '');
         }
-        if (pct < _loadCurPct) {
-          _loadCurPct = Math.max(0, pct - 4);
-        }
-        _loadTargetPct = THREE.MathUtils.clamp(pct, 0, 100);
+        const clampedPct = THREE.MathUtils.clamp(pct, 0, 100);
+        _loadTargetPct = clampedPct;
+        _loadCurPct = clampedPct;
+        if (loadingBarEl) loadingBarEl.style.width = `${_loadCurPct.toFixed(1)}%`;
+        if (loadingPctEl) loadingPctEl.textContent = `${Math.round(_loadCurPct)}%`;
         if (loadingScreenEl) {
           loadingScreenEl.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
         }
@@ -19261,23 +19290,29 @@ g.ShutoRoad={build};
       }
       function runWithLoadingScreen(titleText, status1, status2, buildFn, afterFn) {
         _bootLogLines.length = 0;
-        setLoadingState(12, status1, titleText, 'ワールド切替・既存ジオメトリ整理中...', 'STEP 01/05');
-        requestAnimationFrame(() => {
-          setLoadingState(34, status2, titleText, 'コースメッシュ・照明・交通流データを展開中...', 'STEP 02/05');
-          requestAnimationFrame(() => {
-            setTimeout(() => {
-              setLoadingState(58, status2, titleText, '路面コライダー・AIルートを構築中...', 'STEP 03/05');
-              if (buildFn) buildFn();
-              setLoadingState(84, 'シェーダー・環境マップ最適化中...', titleText, 'GPUパイプライン事前コンパイルを実行中...', 'STEP 04/05');
-              try { if (typeof renderer !== 'undefined' && renderer.compile) renderer.compile(scene, camera); } catch (e) {}
-              setLoadingState(100, 'コース準備完了', titleText, '全モジュール準備完了 — まもなく開始します', 'STEP 05/05');
-              setTimeout(() => {
-                if (afterFn) afterFn();
-                hideLoadingScreen();
-              }, 220);
-            }, 24);
-          });
-        });
+        const yieldFrame = (fn, delayMs = 16) => requestAnimationFrame(() => setTimeout(fn, delayMs));
+        setLoadingState(14, status1, titleText, 'ワールド切替・既存ジオメトリ整理中...', 'STEP 01/05');
+        yieldFrame(() => {
+          setLoadingState(34, status1, titleText, 'コースメッシュ・道路・照明データを展開中...', 'STEP 02/05');
+          yieldFrame(() => {
+            if (buildFn) buildFn();
+            setLoadingState(62, status2 || '交通流・シェーダーを最適化中...', titleText, '交通流データ・路面コライダー・AIルートを最適化中...', 'STEP 03/05');
+            yieldFrame(() => {
+              setLoadingState(78, 'シェーダー・環境マップ最適化中...', titleText, '環境反射・夜間ライティングを最適化中...', 'STEP 04/05');
+              yieldFrame(() => {
+                setLoadingState(90, 'シェーダー・環境マップ最適化中...', titleText, 'GPUパイプライン事前コンパイルを実行中...', 'STEP 04/05');
+                yieldFrame(() => {
+                  try { if (typeof renderer !== 'undefined' && renderer.compile) renderer.compile(scene, camera); } catch (e) {}
+                  setLoadingState(100, 'コース準備完了', titleText, '全モジュール準備完了 — まもなく開始します', 'STEP 05/05');
+                  setTimeout(() => {
+                    if (afterFn) afterFn();
+                    hideLoadingScreen();
+                  }, 180);
+                }, 16);
+              }, 16);
+            }, 16);
+          }, 20);
+        }, 16);
       }
 
       function warpToNring() {
@@ -19289,8 +19324,9 @@ g.ShutoRoad={build};
               setLoadingState(52, '路面・縁石・トラックサイドを構築中...', 'NYÜRÜNYÜRÜRING NORTH LOOP', 'バリア・森林インスタンス・看板を配置中...', 'STEP 02/04');
               warpToNringCore();
               setLoadingState(86, 'シェーダーコンパイル中...', 'NYÜRÜNYÜRÜRING NORTH LOOP', 'GPUパイプライン最適化を実行中...', 'STEP 03/04');
-              try { if (typeof renderer !== 'undefined' && renderer.compile) renderer.compile(scene, camera); } catch (e) {}
-              setLoadingState(100, 'コース準備完了', 'NYÜRÜNYÜRÜRING NORTH LOOP', '20.75km 北コース準備完了', 'STEP 04/04');
+              requestAnimationFrame(() => setTimeout(() => {
+                try { if (typeof renderer !== 'undefined' && renderer.compile) renderer.compile(scene, camera); } catch (e) {}
+                setLoadingState(100, 'コース準備完了', 'NYÜRÜNYÜRÜRING NORTH LOOP', '20.75km 北コース準備完了', 'STEP 04/04');
               setTimeout(() => {
                 hideLoadingScreen();
                 const act = window.__pendingNringAction;
@@ -19303,6 +19339,7 @@ g.ShutoRoad={build};
                   cb();
                 }
               }, 180);
+              }, 16));
             }, 24);
           });
           return;
@@ -20068,7 +20105,8 @@ g.ShutoRoad={build};
         const st = ctx.state;
         const setup = ctx.settings.setup || REAL_SETUP_DEFAULTS;
         const isDriftMode = (typeof activeGameMode !== 'undefined' && activeGameMode === 'drift');
-        const useUnifiedNonDrift = !isDriftMode || !!(ctx.world && ctx.world.activeWorld === 'nring');
+        const isSlideHandling = isDriftMode || (typeof handlingStyle !== 'undefined' && handlingStyle === 'slide');
+        const useUnifiedNonDrift = !isSlideHandling || !!(ctx.world && ctx.world.activeWorld === 'nring');
         const isRealMode = setup.physicsMode === 'real' || (!isDriftMode && !(ctx.world && ctx.world.activeWorld === 'none'));
         let cp = ctx.carParams;
         if (isRealMode) {
@@ -20198,8 +20236,8 @@ g.ShutoRoad={build};
           const spinFade = THREE.MathUtils.clamp(1.0 - (absSlipB - 0.65) / 0.35, 0, 1);
           if (assistFactor > 0.01 && speed > 3.5) {
             if (isRealMode) {
-              const csaThresh = isDriftMode ? 0.16 : 0.09;
-              const csaRamp = isDriftMode ? 0.16 : 0.14;
+              const csaThresh = isSlideHandling ? 0.16 : 0.09;
+              const csaRamp = isSlideHandling ? 0.16 : 0.14;
               if (!(inp.space || (st.ebrakePressure || 0) > 0.04) && absSlipB > csaThresh && vFwd > 3.0) {
                 const overBlend = THREE.MathUtils.clamp((absSlipB - csaThresh) / csaRamp, 0, 1);
                 const csaKp = 0.48 + 0.28 * assistFactor;
@@ -20209,8 +20247,8 @@ g.ShutoRoad={build};
                 if (steerInput === 0) {
                   targetSteer = counterTarget;
                 } else if (Math.sign(steerInput) !== Math.sign(counterTarget)) {
-                  const inwardCap = isDriftMode ? 1.0 : (1.0 - overBlend * (0.26 + 0.24 * assistFactor));
-                  const counterBlend = isDriftMode ? 0 : (absSlipB > 0.16 ? THREE.MathUtils.clamp((absSlipB - 0.16) / 0.18, 0, 1) * (0.28 + 0.22 * assistFactor) : 0);
+                  const inwardCap = isSlideHandling ? 1.0 : (1.0 - overBlend * (0.26 + 0.24 * assistFactor));
+                  const counterBlend = isSlideHandling ? 0 : (absSlipB > 0.16 ? THREE.MathUtils.clamp((absSlipB - 0.16) / 0.18, 0, 1) * (0.28 + 0.22 * assistFactor) : 0);
                   targetSteer = THREE.MathUtils.clamp(targetSteer * inwardCap + counterTarget * counterBlend, -cp.maxSteer, cp.maxSteer);
                 } else {
                   const highSpdCounterCap = Math.min(cp.maxSteer, driftEffectiveMax * 1.65 + 0.07);
@@ -20222,7 +20260,7 @@ g.ShutoRoad={build};
               const counterTarget = THREE.MathUtils.clamp((-0.65 * slipBody - 0.07 * st.yawRate) * assistFactor * overBlendEx * spinFade, -cp.maxSteer, cp.maxSteer);
               if (steerInput === 0) {
                 targetSteer = counterTarget;
-              } else if (Math.sign(steerInput) !== Math.sign(counterTarget) && !isDriftMode) {
+              } else if (Math.sign(steerInput) !== Math.sign(counterTarget) && !isSlideHandling) {
                 targetSteer = THREE.MathUtils.clamp(targetSteer + counterTarget * 0.35, -cp.maxSteer, cp.maxSteer);
               }
             }
@@ -20613,7 +20651,7 @@ g.ShutoRoad={build};
           const excessSpin = predictedSpin - baseThresh;
 
           // Oversteer / yaw-stability torque trim on RWD/AWD when not in Drift mode
-          const yawTrim = (!isDriftMode && drivetrain !== 'fwd' && speed > 4.0 && absSlipB > 0.095)
+          const yawTrim = (!isSlideHandling && drivetrain !== 'fwd' && speed > 4.0 && absSlipB > 0.095)
             ? THREE.MathUtils.clamp((absSlipB - 0.095) * 2.1, 0, 0.52)
             : 0;
 
@@ -20624,7 +20662,7 @@ g.ShutoRoad={build};
               ? THREE.MathUtils.clamp(1.0 - excessSpin * (hardSpin ? 1.95 : 1.48) - Math.max(0, spinRate) * 0.06, tcsFloor, 1.0)
               : 1.0;
             let tcsTarget = Math.min(spinTarget, 1.0 - yawTrim);
-            if (isDriftMode && absSlipB > 0.12) tcsTarget = Math.max(tcsTarget, 0.88);
+            if (isSlideHandling && absSlipB > 0.12) tcsTarget = Math.max(tcsTarget, 0.88);
             const cutRate = hardSpin ? 21.0 : 13.0;
             const recRate = 8.5;
             st.tcsFactor += (tcsTarget - st.tcsFactor) * Math.min(1, (tcsTarget < st.tcsFactor ? cutRate : recRate) * dt);
@@ -20636,7 +20674,7 @@ g.ShutoRoad={build};
           st.tcsFactor += (1.0 - st.tcsFactor) * Math.min(1, 10.0 * dt);
         }
         // ESC / VSC (Electronic Stability Control): outer-front single-wheel brake to counter oversteer even off-throttle or trail-braking
-        if (inp.tcsEnabled && !isDriftMode && !inp.space && !wantReverse && speed > 4.0) {
+        if (inp.tcsEnabled && !isSlideHandling && !inp.space && !wantReverse && speed > 4.0) {
           if (absSlipB > 0.085 && slipBody * st.yawRate > -0.02) {
             const escErr = Math.max(0, absSlipB - 0.085) + Math.max(0, Math.abs(st.yawRate) * Math.sign(slipBody * st.yawRate) * 0.14);
             const outerFrontIdx = slipBody > 0 ? 1 : 0; // +slipBody (nose left) -> brake FR (w.x < 0) for -yawTorque
@@ -20844,7 +20882,7 @@ g.ShutoRoad={build};
             const tCompAbs = ctx.settings.tireCompound;
             const compAbsSlip = tCompAbs === 'semislick' ? -0.085 : (tCompAbs === 'street' ? -0.102 : -0.125);
             const baseSlip = isRealMode ? -setup.absTargetSlip : compAbsSlip;
-            const slipYawGuard = (!isDriftMode && absSlipB > 0.10) ? THREE.MathUtils.clamp((absSlipB - 0.10) * 0.14, 0, 0.035) : 0;
+            const slipYawGuard = (!isSlideHandling && absSlipB > 0.10) ? THREE.MathUtils.clamp((absSlipB - 0.10) * 0.14, 0, 0.035) : 0;
             const targetSlip = w.isFront
               ? Math.min(-0.065, baseSlip + steerAmt * 0.018 + slipYawGuard)
               : Math.min(-0.058, Math.max(-0.095, baseSlip * 0.85) + steerAmt * 0.012 + slipYawGuard);
@@ -20987,8 +21025,8 @@ g.ShutoRoad={build};
                 F_lat_target = F_ell_lat + (F_comb_lat - F_ell_lat) * blendComb;
               }
             }
-          } else if (isDriftMode) {
-            // True isotropic friction circle in Drift Mode:
+          } else if (isSlideHandling) {
+            // True isotropic friction circle in Drift Mode / Slide Handling:
             // High lateral slip shares the tire grip budget with longitudinal force, so tires spin up & RPM climbs naturally when sideways!
             const sinA = Math.sin(alpha);
             const sigma = Math.hypot(kappa, sinA);
@@ -26794,6 +26832,7 @@ g.ShutoRoad={build};
         }
       }
 
+      var handlingStyle = 'grip'; // 'grip' (現行安定) | 'slide' (旧スライド重視)
       var preDriveStage = {
         active: false,
         mode: 'timeattack', // 'timeattack' | 'drift' | 'race'
@@ -27193,7 +27232,7 @@ g.ShutoRoad={build};
         if (job && job.kind === 'race') {
           const act = job.act;
           activeGameMode = act === 'watch' ? 'watch' : 'race';
-          if (!userManualTcs) setTcsEnabled(true);
+          if (!userManualTcs) setTcsEnabled(handlingStyle !== 'slide');
           syncHudVisibilityForMenu();
           window.__userDisabledNringAi = false;
           if (act === 'watch') {
@@ -27217,7 +27256,7 @@ g.ShutoRoad={build};
             liveSettings.tireCompound = autoT;
           }
           if (!userManualTcs) {
-            setTcsEnabled(activeGameMode !== 'drift');
+            setTcsEnabled(activeGameMode !== 'drift' && handlingStyle !== 'slide');
           }
           if (activeGameMode === 'timeattack') { state.totalScore = 0; state.currentCombo = 0; }
           if (cid === 'custom' || cid === 'nring') {
@@ -27280,7 +27319,7 @@ g.ShutoRoad={build};
       function renderPreDriveStage() {
         const badge = document.getElementById('pd-mode-badge');
         if (badge) badge.textContent = preDriveStage.mode === 'timeattack' ? 'TIME ATTACK' : (preDriveStage.mode === 'race' ? 'RACE' : (preDriveStage.mode === 'drive' ? 'DRIVE' : 'DRIFT'));
-        ['car', 'trans', 'course', 'shuto_spawn', 'time'].forEach(stName => {
+        ['car', 'trans', 'handling', 'course', 'shuto_spawn', 'time'].forEach(stName => {
           const el = document.getElementById('pd-step-' + stName);
           if (!el) return;
           const isCur = (preDriveStage.step === stName);
@@ -27294,8 +27333,10 @@ g.ShutoRoad={build};
         const pillsEl = document.getElementById('pd-step-pills');
         if (pillsEl) {
           const order = preDriveStage.mode === 'race'
-            ? [['course', '1. レース'], ['car', '2. 車種'], ['trans', '3. AT/MT'], ['time', '4. 昼/夜']]
-            : [['car', '1. 車種'], ['trans', '2. AT/MT'], ['course', '3. コース'], ['time', '4. 昼/夜']];
+            ? [['course', '1. レース'], ['car', '2. 車種'], ['trans', '3. AT/MT'], ['handling', '4. 挙動'], ['time', '5. 昼/夜']]
+            : (preDriveStage.mode === 'drift'
+              ? [['car', '1. 車種'], ['trans', '2. AT/MT'], ['course', '3. コース'], ['time', '4. 昼/夜']]
+              : [['car', '1. 車種'], ['trans', '2. AT/MT'], ['handling', '3. 挙動'], ['course', '4. コース'], ['time', '5. 昼/夜']]);
           pillsEl.innerHTML = order.map(([k, lbl], idx) =>
             `${idx > 0 ? '<span class="text-slate-600">/</span>' : ''}<span data-pd-pill="${k}" class="${preDriveStage.step === k ? 'text-orange-400' : 'text-slate-500'}">${lbl}</span>`
           ).join('');
@@ -27308,6 +27349,7 @@ g.ShutoRoad={build};
 
       function enterPreDriveStage(mode) {
         clearPreDriveOutgoing();
+        handlingStyle = (mode === 'drift') ? 'slide' : 'grip';
         const menuEl = document.getElementById('main-menu-overlay');
         const pdEl = document.getElementById('pre-drive-overlay');
         const finishEnter = () => {
@@ -27403,11 +27445,21 @@ g.ShutoRoad={build};
       });
       document.getElementById('btn-pd-trans-at')?.addEventListener('click', () => {
         setTransmissionMode(false);
-        preDriveStage.step = (preDriveStage.mode === 'race') ? 'time' : 'course';
+        preDriveStage.step = (preDriveStage.mode === 'drift') ? 'course' : 'handling';
         renderPreDriveStage();
       });
       document.getElementById('btn-pd-trans-mt')?.addEventListener('click', () => {
         setTransmissionMode(true);
+        preDriveStage.step = (preDriveStage.mode === 'drift') ? 'course' : 'handling';
+        renderPreDriveStage();
+      });
+      document.getElementById('btn-pd-handling-grip')?.addEventListener('click', () => {
+        handlingStyle = 'grip';
+        preDriveStage.step = (preDriveStage.mode === 'race') ? 'time' : 'course';
+        renderPreDriveStage();
+      });
+      document.getElementById('btn-pd-handling-slide')?.addEventListener('click', () => {
+        handlingStyle = 'slide';
         preDriveStage.step = (preDriveStage.mode === 'race') ? 'time' : 'course';
         renderPreDriveStage();
       });
@@ -27417,7 +27469,11 @@ g.ShutoRoad={build};
       document.getElementById('btn-pd-back')?.addEventListener('click', () => {
         if (preDriveStage.mode === 'race') {
           if (preDriveStage.step === 'time') {
-            preDriveStage.step = (preDriveStage.pendingLaunch && preDriveStage.pendingLaunch.act === 'watch') ? 'course' : 'trans';
+            preDriveStage.step = (preDriveStage.pendingLaunch && preDriveStage.pendingLaunch.act === 'watch') ? 'course' : 'handling';
+            renderPreDriveStage();
+            return;
+          } else if (preDriveStage.step === 'handling') {
+            preDriveStage.step = 'trans';
             renderPreDriveStage();
             return;
           } else if (preDriveStage.step === 'trans') {
@@ -27438,6 +27494,10 @@ g.ShutoRoad={build};
           renderPreDriveStage();
           return;
         } else if (preDriveStage.step === 'course') {
+          preDriveStage.step = (preDriveStage.mode === 'drift') ? 'trans' : 'handling';
+          renderPreDriveStage();
+          return;
+        } else if (preDriveStage.step === 'handling') {
           preDriveStage.step = 'trans';
           renderPreDriveStage();
           return;
@@ -27604,7 +27664,7 @@ g.ShutoRoad={build};
           const drvSel = document.getElementById('select-drive');
           const tirSel = document.getElementById('select-tire');
           const paints = [
-            { name: 'ミッドナイトパープル', hex: 0x3b1d5e, met: 0.58, rgh: 0.10 },
+            { name: 'ミッドナイトパープル', hex: 0x150522, met: 0.68, rgh: 0.09 },
             { name: 'ベイサイドブルー', hex: 0x1a4bb8, met: 0.56, rgh: 0.10 },
             { name: 'チャンピオンシップホワイト', hex: 0xedeff2, met: 0.12, rgh: 0.09 },
             { name: 'パールホワイト', hex: 0xe8edf4, met: 0.26, rgh: 0.09 },
@@ -29408,7 +29468,7 @@ g.ShutoRoad={build};
       const MP_PAINTS = [
         { name: 'パールホワイト', hex: 0xe2e8f0 },
         { name: 'ベイサイドブルー', hex: 0x1d4ed8 },
-        { name: 'ミッドナイトパープル', hex: 0x2d183d },
+        { name: 'ミッドナイトパープル', hex: 0x150522 },
         { name: 'ガングレー', hex: 0x475569 },
         { name: 'アクティブレッド', hex: 0xb91c1c },
         { name: 'イエロー', hex: 0xca8a04 }

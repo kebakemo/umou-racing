@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>UMOU Racing β10.8 // Pacejka Tire Physics</title>
+  <title>UMOU Racing β10.26 // Pacejka Tire Physics</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
@@ -429,6 +429,155 @@
       right: 0.5rem !important;
       max-width: 44vw !important;
     }
+    /* ============================================================
+       Desktop / Controller Non-Touch Cockpit HUD Layout (β10.26)
+       Top-Center: Rearview Mirror | Bottom-Left: Tire Monitor
+       Bottom-Center: Meter Cluster | Bottom-Right: Map & Navi
+       ============================================================ */
+    #rearview-mirror-hud,
+    #tire-monitor-hud {
+      display: none;
+    }
+    body.hud-non-touch #rearview-mirror-hud {
+      display: flex;
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      user-select: none;
+    }
+    body.hud-non-touch #rearview-mirror-bezel {
+      position: relative;
+      width: clamp(292px, 34vw, 424px);
+      height: clamp(82px, 10.8vh, 114px);
+      border-radius: 11px 11px 15px 15px;
+      padding: 0;
+      background: transparent;
+      border: 4px solid #131822;
+      outline: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    body.hud-non-touch #rearview-mirror-hud.is-collapsed #rearview-mirror-bezel {
+      display: none;
+    }
+    body.hud-non-touch #rearview-mirror-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 7px 7px 10px 10px;
+      overflow: hidden;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.hud-non-touch #rearview-mirror-viewport::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.0) 34%, rgba(0, 0, 0, 0.16) 100%);
+    }
+    body.hud-non-touch #tire-monitor-hud {
+      display: flex;
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      z-index: 20;
+      width: 214px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 11px;
+      border-radius: 6px;
+      background: rgba(11, 14, 21, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+    body.hud-non-touch #tacho-cluster {
+      top: auto !important;
+      bottom: 10px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) scale(0.90) !important;
+      transform-origin: bottom center !important;
+      padding: 6px 14px 4px 14px;
+      border-radius: 22px 22px 10px 10px;
+      background: radial-gradient(ellipse at center 78%, rgba(7, 9, 14, 0.68) 0%, rgba(7, 9, 14, 0.28) 58%, rgba(7, 9, 14, 0) 82%);
+    }
+    body.hud-non-touch #gt7-tire-silhouette,
+    body.hud-non-touch #telemetry-panel {
+      display: none !important;
+    }
+    body.hud-non-touch #hud-top-right {
+      top: auto !important;
+      bottom: 14px !important;
+      right: 16px !important;
+      left: auto !important;
+      transform: none !important;
+      max-width: 232px !important;
+      align-items: flex-end !important;
+      gap: 6px !important;
+    }
+    body.hud-non-touch #course-navi-card {
+      width: 174px !important;
+      padding: 8px !important;
+      border-radius: 6px !important;
+      background: rgba(11, 14, 21, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    body.hud-non-touch #course-navi-canvas {
+      width: 156px !important;
+      height: 156px !important;
+    }
+    body.hud-non-touch #score-card,
+    body.hud-non-touch #nring-panel,
+    body.hud-non-touch #bayline-panel,
+    body.hud-non-touch #touge-panel,
+    body.hud-non-touch #custom-panel,
+    body.hud-non-touch #circuit-panel,
+    body.hud-non-touch #drag-panel,
+    body.hud-non-touch #drift-badge {
+      border-radius: 6px !important;
+      background: rgba(11, 14, 21, 0.86) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body.hud-non-touch #hud-wrong-way {
+      top: 132px !important;
+    }
+    @media (max-width: 1120px) {
+      body.hud-non-touch #tacho-cluster {
+        transform: translateX(-50%) scale(0.76) !important;
+      }
+      body.hud-non-touch #tire-monitor-hud {
+        transform: scale(0.90);
+        transform-origin: bottom left;
+      }
+      body.hud-non-touch #hud-top-right {
+        transform: scale(0.90) !important;
+        transform-origin: bottom right !important;
+      }
+    }
+    @media (max-width: 880px) {
+      body.hud-non-touch #tacho-cluster {
+        transform: translateX(-50%) scale(0.64) !important;
+      }
+      body.hud-non-touch #tire-monitor-hud {
+        transform: scale(0.80);
+        transform-origin: bottom left;
+      }
+      body.hud-non-touch #hud-top-right {
+        transform: scale(0.80) !important;
+        transform-origin: bottom right !important;
+      }
+    }
     .menu-scrim {
       background: linear-gradient(90deg, rgba(8, 10, 14, 0.10) 0%, rgba(8, 10, 14, 0.35) 42%, rgba(8, 10, 14, 0.90) 64%, rgba(8, 10, 14, 0.97) 100%);
     }
@@ -787,7 +936,7 @@
   <div id="loading-screen" class="fixed inset-0 z-[100] bg-[#08090b] flex flex-col items-center justify-center p-6 transition-opacity duration-700 ease-out">
     <div class="w-full max-w-md flex flex-col items-start gap-2.5">
       <div class="w-full flex items-baseline justify-between gap-2">
-        <div id="loading-title" class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white uppercase">UMOU Racing <span class="text-orange-400">β10.8</span></div>
+        <div id="loading-title" class="text-2xl sm:text-3xl font-bold tracking-[0.14em] text-white uppercase">UMOU Racing <span class="text-orange-400">β10.26</span></div>
         <span id="loading-step" class="mono text-[10px] tracking-[0.18em] text-orange-400/90 font-bold">STEP 00/10</span>
       </div>
       <div class="w-full h-[4px] bg-white/10 overflow-hidden rounded-full">
@@ -1571,6 +1720,91 @@
       </div>
     </div>
 
+    <!-- Top-Center: Real-Time Rearview Mirror (Keyboard / Controller Cockpit HUD) -->
+    <div id="rearview-mirror-hud">
+      <div id="rearview-mirror-bezel">
+        <div id="rearview-mirror-viewport">
+          <div class="absolute top-1 left-2 right-2 flex items-center justify-between pointer-events-none">
+            <span class="mono text-[8px] font-bold tracking-[0.2em] text-white/55 drop-shadow">REARVIEW</span>
+            <button id="btn-mirror-toggle" class="pointer-events-auto px-1.5 py-0 rounded bg-black/45 hover:bg-black/70 border border-white/15 text-[8px] mono font-bold text-slate-300 leading-tight" title="バックミラー切替">OFF</button>
+          </div>
+          <div class="absolute bottom-1 left-1/2 -translate-x-1/2 w-8 h-[2px] rounded-full bg-white/20 pointer-events-none"></div>
+        </div>
+      </div>
+      <button id="btn-mirror-reopen" class="hidden mt-0.5 px-2.5 py-0.5 rounded bg-slate-950/85 hover:bg-slate-900 border border-white/20 text-[9px] mono font-bold text-slate-300 shadow">MIRROR ON</button>
+    </div>
+
+    <!-- Bottom-Left: 4-Wheel Tire Telemetry Monitor (Keyboard / Controller Cockpit HUD) -->
+    <div id="tire-monitor-hud">
+      <div class="flex items-center justify-between border-b border-white/10 pb-1">
+        <span class="mono text-[10px] font-bold tracking-[0.16em] text-slate-200">TIRE MONITOR</span>
+        <span id="tm-comp" class="mono text-[9px] font-bold px-1.5 py-0 rounded bg-white/10 text-sky-300">DR</span>
+      </div>
+      <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-1.5">
+        <!-- Left Tires: FL & RL -->
+        <div class="flex flex-col gap-1.5">
+          <div class="bg-[#151a23]/90 rounded px-1.5 py-1 border border-white/10">
+            <div class="flex items-center justify-between text-[9px] mono">
+              <span class="text-slate-400 font-bold">FL</span>
+              <span id="tm-temp-fl" class="text-sky-300 font-bold">45°</span>
+            </div>
+            <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="tm-grip-fl" class="h-full bg-emerald-400" style="width:20%"></div></div>
+            <div id="tm-fz-fl" class="text-[8px] mono text-slate-400 text-right mt-0.5">3.5kN</div>
+          </div>
+          <div class="bg-[#151a23]/90 rounded px-1.5 py-1 border border-white/10">
+            <div class="flex items-center justify-between text-[9px] mono">
+              <span class="text-slate-400 font-bold">RL</span>
+              <span id="tm-temp-rl" class="text-sky-300 font-bold">45°</span>
+            </div>
+            <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="tm-grip-rl" class="h-full bg-emerald-400" style="width:20%"></div></div>
+            <div id="tm-fz-rl" class="text-[8px] mono text-slate-400 text-right mt-0.5">3.4kN</div>
+          </div>
+        </div>
+        <!-- Center Top-Down Chassis + Live Wheel Blocks -->
+        <div class="flex flex-col items-center justify-between h-[84px] py-1">
+          <div class="flex items-center gap-1.5">
+            <div id="tm-block-fl" class="w-2.5 h-5 rounded-[2px] bg-emerald-400/90 border border-white/40 transition-transform duration-75"></div>
+            <div class="w-4 h-1"></div>
+            <div id="tm-block-fr" class="w-2.5 h-5 rounded-[2px] bg-emerald-400/90 border border-white/40 transition-transform duration-75"></div>
+          </div>
+          <svg viewBox="0 0 28 52" class="w-7 h-11 -my-9 opacity-80 pointer-events-none">
+            <path d="M6,9 Q14,2 22,9 L23,43 Q14,49 5,43 Z" fill="rgba(255,255,255,0.04)" stroke="#94a3b8" stroke-width="1.3" />
+            <path d="M8,16 L20,16 L19,25 L9,25 Z" fill="rgba(148,163,184,0.22)" />
+            <path d="M9,32 L19,32 L20,39 L8,39 Z" fill="rgba(148,163,184,0.14)" />
+          </svg>
+          <div class="flex items-center gap-1.5">
+            <div id="tm-block-rl" class="w-2.5 h-5 rounded-[2px] bg-emerald-400/90 border border-white/40"></div>
+            <div class="w-4 h-1"></div>
+            <div id="tm-block-rr" class="w-2.5 h-5 rounded-[2px] bg-emerald-400/90 border border-white/40"></div>
+          </div>
+        </div>
+        <!-- Right Tires: FR & RR -->
+        <div class="flex flex-col gap-1.5">
+          <div class="bg-[#151a23]/90 rounded px-1.5 py-1 border border-white/10">
+            <div class="flex items-center justify-between text-[9px] mono">
+              <span class="text-slate-400 font-bold">FR</span>
+              <span id="tm-temp-fr" class="text-sky-300 font-bold">45°</span>
+            </div>
+            <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="tm-grip-fr" class="h-full bg-emerald-400" style="width:20%"></div></div>
+            <div id="tm-fz-fr" class="text-[8px] mono text-slate-400 text-right mt-0.5">3.5kN</div>
+          </div>
+          <div class="bg-[#151a23]/90 rounded px-1.5 py-1 border border-white/10">
+            <div class="flex items-center justify-between text-[9px] mono">
+              <span class="text-slate-400 font-bold">RR</span>
+              <span id="tm-temp-rr" class="text-sky-300 font-bold">45°</span>
+            </div>
+            <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div id="tm-grip-rr" class="h-full bg-emerald-400" style="width:20%"></div></div>
+            <div id="tm-fz-rr" class="text-[8px] mono text-slate-400 text-right mt-0.5">3.4kN</div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-between border-t border-white/10 pt-1 text-[9px] mono text-slate-300">
+        <span id="tm-g">0.00G</span>
+        <span id="tm-slip">SLIP 0.0°</span>
+        <span id="tm-wt">50/50</span>
+      </div>
+    </div>
+
     <!-- Wrong-Way Alert Banner -->
     <div id="hud-wrong-way" class="hidden fixed top-28 sm:top-32 inset-x-0 mx-auto w-fit z-30 pointer-events-none px-4 py-1.5 rounded bg-rose-950/90 border-2 border-rose-500 shadow-[0_0_24px_rgba(244,63,94,0.55)] flex items-center gap-2">
       <span class="text-rose-400 text-base font-black animate-pulse">⚠</span>
@@ -1793,7 +2027,7 @@
           <div class="px-1 py-1 sm:p-2">
             <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black italic tracking-tight text-white drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)] leading-none flex items-center gap-2 flex-wrap">
               <span>UMOU <span class="text-orange-400">Racing</span></span>
-              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">β10.8</span>
+              <span id="game-ver-badge" class="not-italic mono text-xs sm:text-sm px-2 py-0.5 rounded bg-orange-500/20 border border-orange-400/50 text-orange-300 font-bold">β10.26</span>
             </h1>
           </div>
           <div class="hidden landscape:block md:block space-y-0.5 px-2 pb-1">
@@ -2155,7 +2389,7 @@
   <script>
     (() => {
       'use strict';
-      const GAME_VERSION = 'β10.8';
+      const GAME_VERSION = 'β10.26';
       const UmouSettings = (() => {
         const KEY = 'umou_settings_v1';
         const DEFAULTS = {
@@ -2728,6 +2962,7 @@
       const skyUniforms = {
         uSunDir: { value: sunDirNorm.clone() },
         uNightMix: { value: 0.0 },
+        uDuskMix: { value: 0.0 },
         uTime: { value: 0.0 }
       };
 
@@ -2747,6 +2982,7 @@
         fragmentShader: `
           uniform vec3 uSunDir;
           uniform float uNightMix;
+          uniform float uDuskMix;
           uniform float uTime;
           varying vec3 vWorldDir;
 
@@ -2809,7 +3045,19 @@
             }
             if (y < 0.0) nightCol = mix(nightHorizon, vec3(0.02, 0.03, 0.05), clamp(-y * 5.0, 0.0, 1.0));
 
-            gl_FragColor = vec4(mix(dayCol, nightCol, uNightMix), 1.0);
+            // Dusk magic-hour gradient (amber horizon -> magenta-violet mid -> deep indigo zenith)
+            vec3 duskZenith = vec3(0.08, 0.11, 0.27);
+            vec3 duskMid = vec3(0.45, 0.25, 0.42);
+            vec3 duskHorizon = vec3(0.92, 0.44, 0.22);
+            vec3 duskCol = mix(duskHorizon, duskMid, pow(up, 0.42));
+            duskCol = mix(duskCol, duskZenith, pow(up, 1.10));
+            duskCol += vec3(1.0, 0.56, 0.22) * pow(sunDot, 5.0) * 0.48 * (1.0 - up * 0.65);
+            duskCol += vec3(1.0, 0.78, 0.42) * pow(sunDot, 32.0) * 0.65;
+            duskCol += vec3(1.0, 0.90, 0.72) * smoothstep(0.9985, 0.9996, sunDot) * 2.0;
+            if (y < 0.0) duskCol = mix(duskHorizon * 0.75, vec3(0.14, 0.10, 0.14), clamp(-y * 5.0, 0.0, 1.0));
+
+            vec3 baseSky = mix(dayCol, duskCol, uDuskMix);
+            gl_FragColor = vec4(mix(baseSky, nightCol, uNightMix), 1.0);
           }
         `
       });
@@ -2837,8 +3085,9 @@
       function rebuildEnvMap(modeOrBool) {
         try {
           if (typeof THREE.PMREMGenerator !== 'function') return;
-          const mode = modeOrBool === 'studio' ? 'studio' : (modeOrBool === true || modeOrBool === 'night' ? 'night' : 'day');
+          const mode = modeOrBool === 'studio' ? 'studio' : (modeOrBool === true || modeOrBool === 'night' ? 'night' : (modeOrBool === 'dusk' ? 'dusk' : 'day'));
           const isNight = mode === 'night';
+          const isDusk = mode === 'dusk';
           const ec = document.createElement('canvas');
           ec.width = 512; ec.height = 256;
           const ectx = ec.getContext('2d');
@@ -2863,6 +3112,21 @@
             ectx.fillRect(0, 114, 145, 14);
             ectx.fillRect(210, 114, 120, 14);
             ectx.fillRect(380, 114, 132, 14);
+          } else if (isDusk) {
+            skyG.addColorStop(0.00, '#141a3a');
+            skyG.addColorStop(0.28, '#4a2b4d');
+            skyG.addColorStop(0.46, '#c45a34');
+            skyG.addColorStop(0.50, '#e87e42');
+            skyG.addColorStop(0.54, '#241a20');
+            skyG.addColorStop(1.00, '#100c12');
+            ectx.fillStyle = skyG; ectx.fillRect(0, 0, 512, 256);
+            const sunG = ectx.createRadialGradient(140, 114, 2, 140, 114, 62);
+            sunG.addColorStop(0, 'rgba(255,220,160,0.98)'); sunG.addColorStop(0.35, 'rgba(255,140,68,0.45)'); sunG.addColorStop(1, 'rgba(255,120,50,0)');
+            ectx.fillStyle = sunG; ectx.fillRect(70, 50, 140, 130);
+            ectx.fillStyle = 'rgba(255,195,120,0.75)';
+            ectx.fillRect(28, 56, 90, 5);
+            ectx.fillRect(210, 56, 90, 5);
+            ectx.fillRect(390, 56, 90, 5);
           } else if (isNight) {
             skyG.addColorStop(0.00, '#02040a');
             skyG.addColorStop(0.32, '#070e1c');
@@ -2890,11 +3154,11 @@
             ectx.fillRect(150, 119, 55, 6);
             ectx.fillRect(365, 119, 115, 6);
           } else {
-            skyG.addColorStop(0.00, '#06152b');
-            skyG.addColorStop(0.28, '#1d4675');
-            skyG.addColorStop(0.47, '#7ca9d2');
-            skyG.addColorStop(0.50, '#c8dff2');
-            skyG.addColorStop(0.52, '#10141b');
+            skyG.addColorStop(0.00, '#051022');
+            skyG.addColorStop(0.26, '#153256');
+            skyG.addColorStop(0.45, '#54789c');
+            skyG.addColorStop(0.485, '#8ea8c2');
+            skyG.addColorStop(0.505, '#12161e');
             skyG.addColorStop(1.00, '#040609');
             ectx.fillStyle = skyG; ectx.fillRect(0, 0, 512, 256);
             const sunG = ectx.createRadialGradient(128, 102, 6, 128, 102, 86);
@@ -6332,6 +6596,169 @@
         if (needPos) {
           geo.attributes.position.needsUpdate = true;
           nringRlLastIdx = baseIdx;
+        }
+        geo.attributes.color.needsUpdate = true;
+      }
+
+      let shutoRacingLineMesh = null;
+      let shutoRacingLinePos = null;
+      let shutoRacingLineCol = null;
+      let shutoRlLastIdx = -999;
+      let shutoRlSmoothSpeed = 0;
+
+      function initShutoRacingLine() {
+        if (shutoRacingLineMesh) {
+          if (shutoRacingLineMesh.parent) shutoRacingLineMesh.parent.remove(shutoRacingLineMesh);
+          shutoRacingLineMesh.geometry.dispose();
+          shutoRacingLineMesh.material.dispose();
+          shutoRacingLineMesh = null;
+        }
+        if (!shutoRaceNodes || !shutoRaceNodes.length || !shutoRaceIdealOffset || !shutoRaceMaxSpeed || typeof shutoWorldGroup === 'undefined') return;
+        const vCount = (NRING_RL_SEGS + 1) * 2;
+        shutoRacingLinePos = new Float32Array(vCount * 3);
+        shutoRacingLineCol = new Float32Array(vCount * 3);
+        const uvArr = new Float32Array(vCount * 2);
+        const idxArr = new Uint16Array(NRING_RL_SEGS * 6);
+        for (let k = 0; k <= NRING_RL_SEGS; k++) {
+          uvArr[k * 4 + 0] = 0; uvArr[k * 4 + 1] = k * 0.5;
+          uvArr[k * 4 + 2] = 1; uvArr[k * 4 + 3] = k * 0.5;
+          if (k < NRING_RL_SEGS) {
+            const b = k * 2, o = k * 6;
+            idxArr[o + 0] = b; idxArr[o + 1] = b + 2; idxArr[o + 2] = b + 1;
+            idxArr[o + 3] = b + 1; idxArr[o + 4] = b + 2; idxArr[o + 5] = b + 3;
+          }
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(shutoRacingLinePos, 3));
+        geo.setAttribute('color', new THREE.BufferAttribute(shutoRacingLineCol, 3));
+        geo.setAttribute('uv', new THREE.BufferAttribute(uvArr, 2));
+        geo.setIndex(new THREE.BufferAttribute(idxArr, 1));
+
+        if (!nringRacingLineTex) {
+          const cv = document.createElement('canvas');
+          cv.width = 64; cv.height = 128;
+          const ctx = cv.getContext('2d');
+          ctx.clearRect(0, 0, 64, 128);
+          ctx.fillStyle = 'rgba(255,255,255,0.42)';
+          ctx.fillRect(10, 0, 44, 128);
+          ctx.fillStyle = 'rgba(255,255,255,0.22)';
+          ctx.fillRect(6, 0, 4, 128);
+          ctx.fillRect(54, 0, 4, 128);
+          ctx.fillStyle = 'rgba(255,255,255,0.72)';
+          ctx.beginPath();
+          ctx.moveTo(32, 26);
+          ctx.lineTo(50, 68);
+          ctx.lineTo(50, 88);
+          ctx.lineTo(32, 48);
+          ctx.lineTo(14, 88);
+          ctx.lineTo(14, 68);
+          ctx.closePath();
+          ctx.fill();
+          nringRacingLineTex = new THREE.CanvasTexture(cv);
+          nringRacingLineTex.wrapS = THREE.ClampToEdgeWrapping;
+          nringRacingLineTex.wrapT = THREE.RepeatWrapping;
+          nringRacingLineTex.anisotropy = 4;
+        }
+        const mat = new THREE.MeshBasicMaterial({
+          map: nringRacingLineTex,
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.74,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -4,
+          polygonOffsetUnits: -4,
+          side: THREE.DoubleSide
+        });
+        shutoRacingLineMesh = new THREE.Mesh(geo, mat);
+        shutoRacingLineMesh.frustumCulled = false;
+        shutoRacingLineMesh.renderOrder = 3;
+        shutoWorldGroup.add(shutoRacingLineMesh);
+        shutoRlLastIdx = -999;
+      }
+
+      function updateShutoRacingLine(nowMs, dt) {
+        const rlDt = (dt > 0 && dt < 0.25) ? dt : (1 / 60);
+        if (!shutoRacingLineMesh) return;
+        const show = activeWorld === 'shuto' && nringRaceMode && nringRacingLineEnabled && !spectateMode && shutoRaceNodes && shutoRaceNodes.length > 0 && shutoRaceIdealOffset && shutoRaceMaxSpeed;
+        shutoRacingLineMesh.visible = !!show;
+        if (!show) return;
+
+        const N = shutoRaceNodes.length;
+        const closed = typeof isActiveRaceClosed === 'function' ? isActiveRaceClosed() : true;
+        const rawBase = (shutoRaceClosestIdx || 0) - 2;
+        const baseIdx = closed ? (((rawBase % N) + N) % N) : Math.max(0, Math.min(N - 1, rawBase));
+        const vRaw = Math.hypot(state.vx, state.vz);
+        shutoRlSmoothSpeed += (vRaw - shutoRlSmoothSpeed) * (1 - Math.exp(-10.46 * rlDt));
+        const vPlayer = shutoRlSmoothSpeed;
+        const halfW = 0.56;
+        const pos = shutoRacingLinePos;
+        const col = shutoRacingLineCol;
+        const geo = shutoRacingLineMesh.geometry;
+        const needPos = baseIdx !== shutoRlLastIdx;
+
+        if (nringRacingLineTex) {
+          nringRacingLineTex.offset.y = -((nowMs * 0.00075) % 1);
+        }
+
+        for (let k = 0; k <= NRING_RL_SEGS; k++) {
+          const rawJ = baseIdx + k;
+          const pastEnd = !closed && rawJ >= N;
+          const j = closed ? (rawJ % N) : Math.min(N - 1, rawJ);
+          const nd = shutoRaceNodes[j];
+          if (needPos) {
+            const lat = shutoRaceIdealOffset[j] || 0;
+            const latL = lat - halfW;
+            const latR = lat + halfW;
+            const bankSin = Math.sin(nd.bank || 0);
+            const yL = nd.y + bankSin * latL + 0.105;
+            const yR = nd.y + bankSin * latR + 0.105;
+            const pOff = k * 6;
+            pos[pOff + 0] = nd.x + nd.nx * latL;
+            pos[pOff + 1] = yL;
+            pos[pOff + 2] = nd.z + nd.nz * latL;
+            pos[pOff + 3] = nd.x + nd.nx * latR;
+            pos[pOff + 4] = yR;
+            pos[pOff + 5] = nd.z + nd.nz * latR;
+          }
+
+          const vMax = shutoRaceMaxSpeed[j];
+          const jFwd = closed ? ((j + 4) % N) : Math.min(N - 1, j + 4);
+          const dv = shutoRaceMaxSpeed[jFwd] - vMax;
+          const exitBlend = dv > 0.2 ? Math.min(1, (dv - 0.2) / 1.2) : 0;
+          const excess = vPlayer - vMax;
+
+          let heat = 0;
+          if (excess > -4.0) {
+            const rawHeat = Math.min(1.0, (excess + 4.0) / 11.5);
+            heat = rawHeat * (1.0 - exitBlend * 0.68);
+          }
+
+          let r, g, b;
+          if (heat <= 0.5) {
+            const t = heat * 2.0;
+            r = 0.12 + (0.96 - 0.12) * t;
+            g = 0.88 + (0.80 - 0.88) * t;
+            b = 0.42 + (0.10 - 0.42) * t;
+          } else {
+            const t = (heat - 0.5) * 2.0;
+            r = 0.96 + (0.98 - 0.96) * t;
+            g = 0.80 + (0.14 - 0.80) * t;
+            b = 0.10 + (0.12 - 0.10) * t;
+          }
+          if (pastEnd) {
+            r = 0; g = 0; b = 0;
+          } else if (k > NRING_RL_SEGS - 12) {
+            const fade = (NRING_RL_SEGS - k) / 12;
+            r *= fade; g *= fade; b *= fade;
+          }
+          const cOff = k * 6;
+          col[cOff + 0] = r; col[cOff + 1] = g; col[cOff + 2] = b;
+          col[cOff + 3] = r; col[cOff + 4] = g; col[cOff + 5] = b;
+        }
+        if (needPos) {
+          geo.attributes.position.needsUpdate = true;
+          shutoRlLastIdx = baseIdx;
         }
         geo.attributes.color.needsUpdate = true;
       }
@@ -12240,7 +12667,7 @@
         const rlBtn = document.getElementById('btn-toggle-racing-line');
         const syncRlBtn = () => {
           if (!rlBtn) return;
-          rlBtn.textContent = `ニュル レコードライン: ${nringRacingLineEnabled ? 'ON' : 'OFF'}`;
+          rlBtn.textContent = `レコードライン: ${nringRacingLineEnabled ? 'ON' : 'OFF'}`;
           rlBtn.className = nringRacingLineEnabled
             ? 'hud-btn py-2 text-xs font-bold mono border-emerald-400/50 text-emerald-300 mt-1'
             : 'hud-btn py-2 text-xs font-bold mono border-white/15 text-slate-400 mt-1';
@@ -12525,10 +12952,16 @@
         syncLeftPanelsVisibility();
       });
 
+      function nextTimeOfDay(cur) {
+        return cur === 'day' ? 'dusk' : (cur === 'dusk' ? 'night' : 'day');
+      }
       function setTimeOfDay(mode) {
-        timeOfDay = mode === 'night' ? 'night' : 'day';
+        timeOfDay = mode === 'night' ? 'night' : (mode === 'dusk' ? 'dusk' : 'day');
         const isNight = timeOfDay === 'night';
+        const isDusk = timeOfDay === 'dusk';
+        const isLowLight = isNight || isDusk;
         skyUniforms.uNightMix.value = isNight ? 1.0 : 0.0;
+        skyUniforms.uDuskMix.value = isDusk ? 1.0 : 0.0;
 
         if (isNight) {
           sunOffsetVec.set(-65, 115, -55);
@@ -12541,6 +12974,17 @@
           scene.background.setHex(0x080d17);
           renderer.toneMappingExposure = 1.18;
           atmosUniforms.uAtmosScatterColor.value.setHex(0x3a5278);
+        } else if (isDusk) {
+          sunOffsetVec.set(-148, 28, 92);
+          sunLight.color.setHex(0xff9c52);
+          sunLight.intensity = 1.62;
+          hemiLight.color.setHex(0x8a749c);
+          hemiLight.groundColor.setHex(0x281c18);
+          hemiLight.intensity = 0.45;
+          scene.fog.color.setHex(0x76565c);
+          scene.background.setHex(0x76565c);
+          renderer.toneMappingExposure = 1.15;
+          atmosUniforms.uAtmosScatterColor.value.setHex(0xc87858);
         } else {
           sunOffsetVec.set(-115, 118, 82);
           sunLight.color.setHex(0xfff3e0);
@@ -12557,25 +13001,25 @@
         skyUniforms.uSunDir.value.copy(sunDirNorm);
         atmosUniforms.uAtmosSunDir.value.copy(sunDirNorm);
 
-        for (const sp of headLightRig.spots) { sp.intensity = isNight ? 4.8 : 0.0; sp.visible = true; }
-        for (const cn of headLightRig.cones) cn.visible = isNight;
-        for (const fl of (headLightRig.flares || [])) fl.visible = isNight;
-        if (headLightRig.groundPool) headLightRig.groundPool.visible = isNight;
+        for (const sp of headLightRig.spots) { sp.intensity = isNight ? 4.8 : (isDusk ? 2.1 : 0.0); sp.visible = true; }
+        for (const cn of headLightRig.cones) cn.visible = isLowLight;
+        for (const fl of (headLightRig.flares || [])) fl.visible = isLowLight;
+        if (headLightRig.groundPool) headLightRig.groundPool.visible = isLowLight;
         if (typeof baylineWorldGroup !== 'undefined' && baylineWorldGroup.userData && baylineWorldGroup.userData.nightOnlyGroup) {
-          baylineWorldGroup.userData.nightOnlyGroup.visible = isNight;
+          baylineWorldGroup.userData.nightOnlyGroup.visible = isLowLight;
         }
         if (typeof shutoRoadObj !== 'undefined' && shutoRoadObj && typeof shutoRoadObj.setNight === 'function') {
-          shutoRoadObj.setNight(isNight ? 1 : 0);
+          shutoRoadObj.setNight(isNight ? 1 : (isDusk ? 0.55 : 0));
         }
         if (typeof shutoWorldGroup !== 'undefined' && shutoWorldGroup.userData) {
-          if (shutoWorldGroup.userData.nightOnlyGroup) shutoWorldGroup.userData.nightOnlyGroup.visible = isNight;
+          if (shutoWorldGroup.userData.nightOnlyGroup) shutoWorldGroup.userData.nightOnlyGroup.visible = isLowLight;
           if (shutoWorldGroup.userData.bldgMats) {
-            const bIntens = isNight ? [0.82, 0.75, 0.65] : [0.0, 0.0, 0.0];
+            const bIntens = isNight ? [0.82, 0.75, 0.65] : (isDusk ? [0.36, 0.30, 0.24] : [0.0, 0.0, 0.0]);
             shutoWorldGroup.userData.bldgMats.forEach((bm, idx) => { bm.emissiveIntensity = bIntens[idx] || 0; });
           }
         }
 
-        rebuildEnvMap(isNight);
+        rebuildEnvMap(timeOfDay);
         patchSceneMaterialsForAtmos(scene);
       freezeStaticGroup(docksWorldGroup);
       freezeStaticGroup(circuitWorldGroup);
@@ -12585,15 +13029,17 @@
 
         const btnTod = document.getElementById('btn-time-of-day');
         if (btnTod) {
-          btnTod.textContent = isNight ? 'NIGHT' : 'DAY';
-          btnTod.classList.toggle('text-amber-300', !isNight);
-          btnTod.classList.toggle('border-amber-400/35', !isNight);
+          btnTod.textContent = isNight ? 'NIGHT' : (isDusk ? 'DUSK' : 'DAY');
+          btnTod.classList.toggle('text-amber-300', !isNight && !isDusk);
+          btnTod.classList.toggle('border-amber-400/35', !isNight && !isDusk);
+          btnTod.classList.toggle('text-orange-300', isDusk);
+          btnTod.classList.toggle('border-orange-400/40', isDusk);
           btnTod.classList.toggle('text-sky-300', isNight);
           btnTod.classList.toggle('border-sky-400/40', isNight);
         }
       }
       document.getElementById('btn-time-of-day')?.addEventListener('click', () => {
-        setTimeOfDay(timeOfDay === 'day' ? 'night' : 'day');
+        setTimeOfDay(nextTimeOfDay(timeOfDay));
       });
 
       let camFilterMode = 'gt_real'; // 'gt_real' | 'wangan' | 'off'
@@ -12961,12 +13407,21 @@
           if (padLastStatusText !== msg) { padLastStatusText = msg; padStatusInfoEl.textContent = msg; }
         }
       }
+      function activateGamepadInputMode() {
+        if (!selectTouchUi || selectTouchUi.value === 'off') return;
+        mobileManualOverride = false;
+        selectTouchUi.value = 'off';
+        if (typeof applyTouchVisibility === 'function') applyTouchVisibility();
+        if (typeof syncInputModeButtons === 'function') syncInputModeButtons();
+        if (typeof showToast === 'function' && !menuActive) showToast('🎮 コントローラー操作モードに切替');
+      }
       window.addEventListener('gamepadconnected', (e) => {
         if (e && e.gamepad) padRestAxesMap.delete(`${e.gamepad.index}:${e.gamepad.id}`);
         syncPadBadge();
         if (typeof showToast === 'function' && e && e.gamepad) {
           showToast(`🎮 接続: ${classifyGamepad(e.gamepad).label}`);
         }
+        if (!menuActive) activateGamepadInputMode();
       });
       window.addEventListener('gamepaddisconnected', (e) => {
         if (e && e.gamepad) padRestAxesMap.delete(`${e.gamepad.index}:${e.gamepad.id}`);
@@ -13152,6 +13607,9 @@
         }
         padState.ebrake = rawEbrk;
         padState.clutch = rawClu;
+        if (!menuActive && (absX > padDeadzone + 0.08 || rawThr > 0.08 || rawBrk > 0.08 || rawEbrk || bShiftUp || bShiftDn || bCam)) {
+          activateGamepadInputMode();
+        }
 
         const edgeFlag = (idx, cur) => {
           const fired = cur && !padState.prevBtns[idx];
@@ -13203,6 +13661,19 @@
         mobileManualOverride = false;
         selectTouchUi.value = 'off';
         applyTouchVisibility();
+      (function initMirrorToggle() {
+        const mirHud = document.getElementById('rearview-mirror-hud');
+        const btnOff = document.getElementById('btn-mirror-toggle');
+        const btnOn = document.getElementById('btn-mirror-reopen');
+        if (!mirHud || !btnOff || !btnOn) return;
+        const setCollapsed = (c) => {
+          window.__mirrorCollapsed = !!c;
+          mirHud.classList.toggle('is-collapsed', !!c);
+          btnOn.classList.toggle('hidden', !c);
+        };
+        btnOff.addEventListener('click', () => setCollapsed(true));
+        btnOn.addEventListener('click', () => setCollapsed(false));
+      })();
         if (typeof syncInputModeButtons === 'function') syncInputModeButtons();
         if (typeof showToast === 'function' && !menuActive) showToast('⌨️ キーボード操作モードに切替');
       }
@@ -13228,7 +13699,7 @@
         if (e.code === 'ControlLeft' || e.code === 'ControlRight') keys.clutch = true;
         if (e.code === 'Space') { keys.space = true; e.preventDefault(); }
         if (e.code === 'KeyC') toggleCamera();
-        if (e.code === 'KeyL') setTimeOfDay(timeOfDay === 'day' ? 'night' : 'day');
+        if (e.code === 'KeyL') setTimeOfDay(nextTimeOfDay(timeOfDay));
         if (e.code === 'KeyF') cycleCamFilter();
         if (e.code === 'KeyN' && spectateMode) cycleSpectateTarget();
         if (e.code === 'KeyE') shiftUp();
@@ -13656,6 +14127,7 @@
           touchLayer.classList.add('hidden');
           touchLayer.style.display = 'none';
           syncMobileUiState();
+          document.body.classList.remove('hud-non-touch');
           return;
         }
         const mode = selectTouchUi.value;
@@ -13672,6 +14144,8 @@
         }
         touchLayer.style.display = touchLayer.classList.contains('hidden') ? 'none' : '';
         syncMobileUiState();
+        const nonTouchActive = !menuActive && !(typeof spectateMode !== 'undefined' && spectateMode) && touchLayer.classList.contains('hidden');
+        document.body.classList.toggle('hud-non-touch', nonTouchActive);
       }
             let pauseActive = false;
       const pauseModalEl = document.getElementById('pause-menu-modal');
@@ -15368,12 +15842,12 @@
             if (!slotPaintMat) {
               slotPaintMat = m.clone();
               slotPaintMat.color.setHex(colorHex);
-              slotPaintMat.roughness = Math.min(slotPaintMat.roughness !== undefined ? slotPaintMat.roughness : 0.22, 0.14);
-              slotPaintMat.metalness = Math.max(slotPaintMat.metalness !== undefined ? slotPaintMat.metalness : 0.35, 0.42);
-              slotPaintMat.envMapIntensity = Math.max(slotPaintMat.envMapIntensity !== undefined ? slotPaintMat.envMapIntensity : 1.0, 1.55);
+              slotPaintMat.roughness = 0.16;
+              slotPaintMat.metalness = 0.32;
+              slotPaintMat.envMapIntensity = 0.85;
               if ('clearcoat' in slotPaintMat) {
-                slotPaintMat.clearcoat = Math.max(slotPaintMat.clearcoat || 0, 1.0);
-                slotPaintMat.clearcoatRoughness = Math.min(slotPaintMat.clearcoatRoughness !== undefined ? slotPaintMat.clearcoatRoughness : 0.08, 0.025);
+                slotPaintMat.clearcoat = 1.0;
+                slotPaintMat.clearcoatRoughness = 0.04;
               }
             }
             obj.material = slotPaintMat;
@@ -15392,7 +15866,7 @@
         beam.position.set(0, 0.08, tmpl.hl + 7.4);
         const hlGrp = new THREE.Group();
         hlGrp.add(hlL, hlR, glL, glR, beam);
-        hlGrp.visible = (timeOfDay === 'night');
+        hlGrp.visible = (timeOfDay === 'night' || timeOfDay === 'dusk');
         bodyGrp.add(bFL, bRL, bFR, bRR, hlGrp);
 
         return { mesh: cl, bodyGrp, wheels, bL: [bFL, bRL], bR: [bFR, bRR], brkMat: slotBrkMat, paintMat: slotPaintMat, _lastColor: -1, hlGrp, used: false };
@@ -15727,7 +16201,8 @@
         };
 
         const isMpGuest = (typeof mpState !== 'undefined' && mpState.active && mpState.role === 'guest');
-        const mpSnap = (isMpGuest && mpState.trafficSnap && mpState.trafficSnap.c === 'bayline') ? mpState.trafficSnap : null;
+        const mpSnapRaw = (isMpGuest && mpState.trafficSnap && mpState.trafficSnap.c === 'bayline') ? mpState.trafficSnap : null;
+        const mpSnap = (mpSnapRaw && (performance.now() - (mpSnapRaw.t || 0)) < 450) ? mpSnapRaw : null;
         if (isMpGuest) {
           const dOpp = mpSnap ? mpSnap.dOpp : null;
           for (let i = 0; i < baylineTrafficCars.length; i++) {
@@ -16831,113 +17306,177 @@ function build(THREE,map,opt){
     }
     return false;
   };
+  const findNearestOtherEdge=(wx,wy,wz,selfId)=>{
+    const cx=Math.floor(wx/DECK_CELL),cz=Math.floor(wz/DECK_CELL);
+    let bestGap=1e9,bx=0,by=0,bz=0,found=false;
+    for(let di=-1;di<=1;di++){
+      for(let dj=-1;dj<=1;dj++){
+        const cell=deckHash.get(dKey(cx+di,cz+dj));
+        if(!cell)continue;
+        for(let cIdx=0;cIdx<cell.length;cIdx++){
+          const idB=cell[cIdx][0],j=cell[cIdx][1];
+          if(idB===selfId)continue;
+          const ndB=nodes[idB],b=ndB[j];
+          const dx=wx-b.x,dz=wz-b.z;
+          if(dx*dx+dz*dz>1600)continue;
+          const k0=Math.max(0,j-6),k1=Math.min(ndB.length-1,j+6);
+          for(let k=k0;k<=k1;k++){
+            const p=ndB[k];
+            if(p.w<0.08)continue;
+            const ddx=wx-p.x,ddz=wz-p.z;
+            const fw=ddx*p.tx+ddz*p.tz;
+            if(Math.abs(fw)>1.8)continue;
+            const lat=ddx*p.nx+ddz*p.nz;
+            const dy=wy-(p.y+p.e*lat);
+            if(dy<-1.35||dy>2.4)continue;
+            const gap=Math.abs(lat)-p.w*0.5;
+            if(gap<bestGap){
+              bestGap=gap;
+              const eLat=(lat>=0?1:-1)*p.w*0.5;
+              bx=p.x+p.nx*eLat;by=p.y+p.e*eLat;bz=p.z+p.nz*eLat;
+              found=true;
+            }
+          }
+        }
+      }
+    }
+    return {found,gap:bestGap,x:bx,y:by,z:bz};
+  };
   map.segments.forEach(segA=>{
     const ndA=nodes[segA.id];
     const nA=ndA.length;
     for(let i=0;i<nA;i++){
       const a=ndA[i];
-      if(!a.wallL&&!a.wallR)continue;
       const ha=Math.max(0.2,a.w*0.5-0.08);
+      const wxL=a.x-a.nx*ha,wzL=a.z-a.nz*ha,wyL=a.y-a.e*ha;
       if(a.wallL){
-        const wx=a.x-a.nx*ha,wz=a.z-a.nz*ha,wy=a.y-a.e*ha;
-        if(isPointInOtherDeck(wx,wy,wz,segA.id,0.45))a.wallL=false;
+        if(isPointInOtherDeck(wxL,wyL,wzL,segA.id,0.45))a.wallL=false;
+      }else if(a.w>=1.5){
+        const nearL=findNearestOtherEdge(wxL,wyL,wzL,segA.id);
+        if(!nearL.found||nearL.gap>3.5)a.wallL=true;
       }
+      const wxR=a.x+a.nx*ha,wzR=a.z+a.nz*ha,wyR=a.y+a.e*ha;
       if(a.wallR){
-        const wx=a.x+a.nx*ha,wz=a.z+a.nz*ha,wy=a.y+a.e*ha;
-        if(isPointInOtherDeck(wx,wy,wz,segA.id,0.45))a.wallR=false;
+        if(isPointInOtherDeck(wxR,wyR,wzR,segA.id,0.45))a.wallR=false;
+      }else if(a.w>=1.5){
+        const nearR=findNearestOtherEdge(wxR,wyR,wzR,segA.id);
+        if(!nearR.found||nearR.gap>3.5)a.wallR=true;
       }
     }
   });
   const mats={};
   const cv=(w,h,f,isData)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=4;if(!isData&&THREE.sRGBEncoding)t.encoding=THREE.sRGBEncoding;return t;};
 
-  // Seamless 512x512 highway asphalt texture (balanced dark charcoal gray)
+  // Seamless 512x512 highway asphalt texture (matte dark charcoal, fine non-sparkling grain, tire ruts, expansion joints)
   const roadTex=cv(512,512,(c,w,h)=>{
-    c.fillStyle='#383b41';c.fillRect(0,0,w,h);
+    c.fillStyle='#363940';c.fillRect(0,0,w,h);
     const u=m=>(6+m)/12*w;
-    [-3.5,0,3.5].forEach(lc=>{
-      const lx=u(lc),gr=c.createLinearGradient(lx-44,0,lx+44,0);
-      gr.addColorStop(0,'rgba(20,22,26,0)');gr.addColorStop(0.5,'rgba(18,20,24,0.30)');gr.addColorStop(1,'rgba(20,22,26,0)');
-      c.fillStyle=gr;c.fillRect(lx-44,0,88,h);
-    });
-    for(let s=0;s<60;s++){
-      c.fillStyle=s%2===0?'rgba(24,26,30,0.11)':'rgba(76,80,86,0.07)';
-      c.fillRect(Math.random()*w,0,1+Math.random()*2.5,h);
+    for(let p=0;p<20;p++){
+      const px=Math.random()*w,py=Math.random()*h,pw=42+Math.random()*90,ph=54+Math.random()*120;
+      c.fillStyle=p%2===0?'rgba(16,18,22,0.16)':'rgba(54,58,64,0.08)';
+      c.fillRect(px,py,pw,ph);
     }
-    for(let i=0;i<46000;i++){
-      const v=48+(Math.random()*16|0);
+    [-3.5,0,3.5].forEach(lc=>{
+      const lx=u(lc);
+      [-14,14].forEach(wo=>{
+        const gr=c.createLinearGradient(lx+wo-22,0,lx+wo+22,0);
+        gr.addColorStop(0,'rgba(12,14,18,0)');gr.addColorStop(0.5,'rgba(12,14,18,0.44)');gr.addColorStop(1,'rgba(12,14,18,0)');
+        c.fillStyle=gr;c.fillRect(lx+wo-22,0,44,h);
+      });
+    });
+    const shL=c.createLinearGradient(0,0,40,0);shL.addColorStop(0,'rgba(10,12,16,0.58)');shL.addColorStop(1,'rgba(10,12,16,0)');
+    c.fillStyle=shL;c.fillRect(0,0,40,h);
+    const shR=c.createLinearGradient(w,0,w-40,0);shR.addColorStop(0,'rgba(10,12,16,0.58)');shR.addColorStop(1,'rgba(10,12,16,0)');
+    c.fillStyle=shR;c.fillRect(w-40,0,40,h);
+    for(let s=0;s<64;s++){
+      c.fillStyle=s%2===0?'rgba(14,16,20,0.14)':'rgba(56,60,66,0.08)';
+      c.fillRect(Math.random()*w,0,1+Math.random()*2,h);
+    }
+    // Balanced charcoal asphalt grain (visible texture without sRGB black crush or white sparkle)
+    for(let i=0;i<54000;i++){
+      const v=44+(Math.random()*28|0);
       const px=Math.random()*w,py=Math.random()*h;
       c.fillStyle=`rgb(${v},${v+1},${v+2})`;
       c.fillRect(px,py,1,1);
     }
-    c.fillStyle='#c8cdd2';c.fillRect(u(-5.25)-4,0,8,h);c.fillRect(u(5.25)-4,0,8,h);
-    c.fillStyle='#c4c9ce';[-1.75,1.75].forEach(l=>c.fillRect(u(l)-3,0,6,h*0.44));
+    c.fillStyle='rgba(12,14,18,0.72)';c.fillRect(0,4,w,3);
+    c.fillStyle='rgba(74,78,86,0.30)';c.fillRect(0,2,w,1.5);c.fillRect(0,7,w,1.5);
+    c.fillStyle='#c4c9cf';c.fillRect(u(-5.25)-4,0,8,h);c.fillRect(u(5.25)-4,0,8,h);
+    c.fillStyle='#bec4ca';[-1.75,1.75].forEach(l=>c.fillRect(u(l)-3,0,6,h*0.44));
+    for(let g=0;g<750;g++){
+      c.fillStyle='rgba(32,35,40,0.22)';
+      const lx=g%2===0?u(-5.25)-4+Math.random()*8:u(5.25)-4+Math.random()*8;
+      c.fillRect(lx,Math.random()*h,1.5,2);
+    }
   });
 
   const paTex=cv(256,256,(c,w,h)=>{
-    c.fillStyle='#3b3e44';c.fillRect(0,0,w,h);
-    for(let s=0;s<28;s++){
-      c.fillStyle=s%2===0?'rgba(24,26,30,0.10)':'rgba(76,80,86,0.06)';
+    c.fillStyle='#3b3f47';c.fillRect(0,0,w,h);
+    for(let s=0;s<32;s++){
+      c.fillStyle=s%2===0?'rgba(22,25,30,0.12)':'rgba(78,84,92,0.08)';
       c.fillRect(Math.random()*w,0,1+Math.random()*2,h);
     }
-    for(let i=0;i<16000;i++){
-      const v=50+(Math.random()*15|0),px=Math.random()*w,py=Math.random()*h;
+    for(let i=0;i<18000;i++){
+      const v=48+(Math.random()*26|0),px=Math.random()*w,py=Math.random()*h;
       c.fillStyle=`rgb(${v},${v+1},${v+2})`;
       c.fillRect(px,py,1,1);
     }
   });
 
-  // Weathered cast concrete parapet texture (rain streaks, exhaust soot, concrete mottling, formwork joints)
+  // Weathered darker cast concrete parapet texture (prevents blinding daylight glare)
   const wallTex=cv(256,256,(c,w,h)=>{
-    c.fillStyle='#a6acb4';c.fillRect(0,0,w,h);
-    for(let m=0;m<18;m++){
-      const mx=Math.random()*w,my=Math.random()*h,mr=18+Math.random()*38;
+    c.fillStyle='#737a84';c.fillRect(0,0,w,h);
+    for(let m=0;m<22;m++){
+      const mx=Math.random()*w,my=Math.random()*h,mr=18+Math.random()*40;
       const mg=c.createRadialGradient(mx,my,2,mx,my,mr);
-      mg.addColorStop(0,'rgba(72,78,86,0.12)');mg.addColorStop(1,'rgba(72,78,86,0)');
+      mg.addColorStop(0,'rgba(40,46,54,0.22)');mg.addColorStop(1,'rgba(40,46,54,0)');
       c.fillStyle=mg;c.fillRect(mx-mr,my-mr,mr*2,mr*2);
     }
-    for(let i=0;i<9000;i++){const v=148+(Math.random()*26|0);c.fillStyle=`rgb(${v},${v+1},${v+3})`;c.fillRect(Math.random()*w,Math.random()*h,1,1);}
-    for(let r=0;r<42;r++){
-      const rx=Math.random()*w,rh=30+Math.random()*120,rw=1+Math.random()*2.5;
+    for(let i=0;i<10000;i++){const v=96+(Math.random()*32|0);c.fillStyle=`rgb(${v},${v+1},${v+3})`;c.fillRect(Math.random()*w,Math.random()*h,1,1);}
+    for(let r=0;r<48;r++){
+      const rx=Math.random()*w,rh=36+Math.random()*130,rw=1+Math.random()*2.5;
       const rg=c.createLinearGradient(0,0,0,rh);
-      rg.addColorStop(0,'rgba(48,54,62,0.22)');rg.addColorStop(1,'rgba(48,54,62,0)');
+      rg.addColorStop(0,'rgba(28,32,38,0.34)');rg.addColorStop(1,'rgba(28,32,38,0)');
       c.fillStyle=rg;c.fillRect(rx,0,rw,rh);
     }
-    const ao=c.createLinearGradient(0,h,0,h*0.26);
-    ao.addColorStop(0,'rgba(36,40,46,0.46)');ao.addColorStop(0.45,'rgba(46,52,60,0.18)');ao.addColorStop(1,'rgba(46,52,60,0)');
-    c.fillStyle=ao;c.fillRect(0,h*0.26,w,h*0.74);
-    c.fillStyle='rgba(58,64,74,0.26)';
-    for(let sx=0;sx<w;sx+=64)c.fillRect(sx,0,2,h);
-    c.fillStyle='rgba(64,70,80,0.18)';
-    c.fillRect(0,128,w,1.5);
+    c.fillStyle='rgba(175,182,190,0.26)';c.fillRect(0,0,w,6);
+    c.fillStyle='rgba(32,36,42,0.44)';c.fillRect(0,6,w,2);
+    const ao=c.createLinearGradient(0,h,0,h*0.18);
+    ao.addColorStop(0,'rgba(16,19,24,0.72)');ao.addColorStop(0.38,'rgba(28,32,38,0.30)');ao.addColorStop(1,'rgba(28,32,38,0)');
+    c.fillStyle=ao;c.fillRect(0,h*0.18,w,h*0.82);
+    c.fillStyle='rgba(32,36,44,0.44)';
+    for(let sx=0;sx<w;sx+=64)c.fillRect(sx,0,2.5,h);
+    c.fillStyle='rgba(38,44,52,0.28)';
+    c.fillRect(0,128,w,2);
   });
 
-  // Weathered metallic acoustic sound-barrier panel texture (deeper ribs + exhaust/rain grime)
+  // Deeper slate acoustic sound-barrier panel texture
   const soundTex=cv(256,256,(c,w,h)=>{
-    c.fillStyle='#646c76';c.fillRect(0,0,w,h);
+    c.fillStyle='#454c55';c.fillRect(0,0,w,h);
     for(let sx=0;sx<w;sx+=12){
-      c.fillStyle='rgba(34,38,44,0.46)';c.fillRect(sx,0,3.5,h);
-      c.fillStyle='rgba(150,158,168,0.24)';c.fillRect(sx+3.5,0,2,h);
+      c.fillStyle='rgba(18,22,28,0.62)';c.fillRect(sx,0,3.5,h);
+      c.fillStyle='rgba(128,136,146,0.22)';c.fillRect(sx+3.5,0,2,h);
     }
-    for(let r=0;r<32;r++){
-      const rx=Math.random()*w,rh=35+Math.random()*110;
+    for(let r=0;r<36;r++){
+      const rx=Math.random()*w,rh=35+Math.random()*115;
       const rg=c.createLinearGradient(0,0,0,rh);
-      rg.addColorStop(0,'rgba(30,34,40,0.24)');rg.addColorStop(1,'rgba(30,34,40,0)');
+      rg.addColorStop(0,'rgba(16,20,26,0.34)');rg.addColorStop(1,'rgba(16,20,26,0)');
       c.fillStyle=rg;c.fillRect(rx,0,2+Math.random()*3,rh);
     }
-    const sg=c.createLinearGradient(0,h,0,h*0.35);
-    sg.addColorStop(0,'rgba(26,30,36,0.44)');sg.addColorStop(1,'rgba(26,30,36,0)');
-    c.fillStyle=sg;c.fillRect(0,h*0.35,w,h*0.65);
-    c.fillStyle='rgba(36,40,48,0.52)';
+    const sg=c.createLinearGradient(0,h,0,h*0.26);
+    sg.addColorStop(0,'rgba(12,15,20,0.68)');sg.addColorStop(1,'rgba(12,15,20,0)');
+    c.fillStyle=sg;c.fillRect(0,h*0.26,w,h*0.74);
+    c.fillStyle='rgba(22,26,32,0.68)';
     c.fillRect(0,126,w,4);
-    c.fillRect(0,0,w,5);
-    c.fillRect(0,h-5,w,5);
+    c.fillRect(0,0,w,6);
+    c.fillRect(0,h-6,w,6);
+    for(let px=0;px<w;px+=128){c.fillStyle='rgba(22,26,34,0.76)';c.fillRect(px,0,6,h);c.fillStyle='rgba(124,132,142,0.24)';c.fillRect(px+6,0,2,h);}
   });
 
   const roadRoughTex=cv(256,256,(c,w,h)=>{
-    c.fillStyle='#bcbcbc';c.fillRect(0,0,w,h);
+    c.fillStyle='#dcdcdc';c.fillRect(0,0,w,h);
     for(let i=0;i<22000;i++){
-      const v=142+(Math.random()*54|0);
+      const v=188+(Math.random()*46|0);
       const px=Math.random()*w,py=Math.random()*h;
       c.fillStyle=`rgb(${v},${v},${v})`;
       c.fillRect(px,py,1,1);
@@ -16945,36 +17484,47 @@ function build(THREE,map,opt){
     const u=m=>(6+m)/12*w;
     [-3.5,0,3.5].forEach(lc=>{
       const lx=u(lc),gr=c.createLinearGradient(lx-36,0,lx+36,0);
-      gr.addColorStop(0,'rgba(110,110,110,0)');gr.addColorStop(0.5,'rgba(68,68,68,0.62)');gr.addColorStop(1,'rgba(110,110,110,0)');
+      gr.addColorStop(0,'rgba(140,140,140,0)');gr.addColorStop(0.5,'rgba(105,105,105,0.48)');gr.addColorStop(1,'rgba(140,140,140,0)');
       c.fillStyle=gr;c.fillRect(lx-36,0,72,h);
     });
   },true);
-  mats.road=new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRoughTex,bumpMap:roadRoughTex,bumpScale:0.0075,color:0xf2f3f4,roughness:0.80,metalness:0.04,envMapIntensity:0.30,side:THREE.DoubleSide});
+  mats.road=new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRoughTex,bumpMap:roadRoughTex,bumpScale:0.0032,color:0xe4e6e9,roughness:0.92,metalness:0.02,envMapIntensity:0.16,side:THREE.DoubleSide});
   const roadTex2L=cv(512,512,(c,w,h)=>{
-    c.fillStyle='#383b41';c.fillRect(0,0,w,h);
+    c.fillStyle='#363940';c.fillRect(0,0,w,h);
     const u=m=>(4.25+m)/8.5*w;
     [-2.1,2.1].forEach(lc=>{
-      const lx=u(lc),gr=c.createLinearGradient(lx-44,0,lx+44,0);
-      gr.addColorStop(0,'rgba(20,22,26,0)');gr.addColorStop(0.5,'rgba(18,20,24,0.30)');gr.addColorStop(1,'rgba(20,22,26,0)');
-      c.fillStyle=gr;c.fillRect(lx-44,0,88,h);
+      const lx=u(lc);
+      [-14,14].forEach(wo=>{
+        const gr=c.createLinearGradient(lx+wo-22,0,lx+wo+22,0);
+        gr.addColorStop(0,'rgba(12,14,18,0)');gr.addColorStop(0.5,'rgba(12,14,18,0.44)');gr.addColorStop(1,'rgba(12,14,18,0)');
+        c.fillStyle=gr;c.fillRect(lx+wo-22,0,44,h);
+      });
     });
-    for(let s=0;s<40;s++){
-      c.fillStyle=s%2===0?'rgba(24,26,30,0.11)':'rgba(76,80,86,0.07)';
-      c.fillRect(Math.random()*w,0,1+Math.random()*2.5,h);
+    const shL=c.createLinearGradient(0,0,34,0);shL.addColorStop(0,'rgba(10,12,16,0.58)');shL.addColorStop(1,'rgba(10,12,16,0)');
+    c.fillStyle=shL;c.fillRect(0,0,34,h);
+    const shR=c.createLinearGradient(w,0,w-34,0);shR.addColorStop(0,'rgba(10,12,16,0.58)');shR.addColorStop(1,'rgba(10,12,16,0)');
+    c.fillStyle=shR;c.fillRect(w-34,0,34,h);
+    for(let s=0;s<48;s++){
+      c.fillStyle=s%2===0?'rgba(14,16,20,0.14)':'rgba(56,60,66,0.08)';
+      c.fillRect(Math.random()*w,0,1+Math.random()*2,h);
     }
-    for(let i=0;i<36000;i++){
-      const v=48+(Math.random()*16|0);
+    for(let i=0;i<44000;i++){
+      const v=44+(Math.random()*28|0);
+      const px=Math.random()*w,py=Math.random()*h;
       c.fillStyle=`rgb(${v},${v+1},${v+2})`;
-      c.fillRect(Math.random()*w,Math.random()*h,1,1);
+      c.fillRect(px,py,1,1);
     }
-    c.fillStyle='#c8cdd2';c.fillRect(u(-3.75)-4,0,8,h);c.fillRect(u(3.75)-4,0,8,h);
-    c.fillStyle='#c4c9ce';c.fillRect(u(0)-3,0,6,h*0.44);
+    c.fillStyle='rgba(12,14,18,0.72)';c.fillRect(0,4,w,3);
+    c.fillStyle='rgba(74,78,86,0.30)';c.fillRect(0,2,w,1.5);c.fillRect(0,7,w,1.5);
+    c.fillStyle='#c4c9cf';c.fillRect(u(-3.75)-4,0,8,h);c.fillRect(u(3.75)-4,0,8,h);
+    c.fillStyle='#bec4ca';c.fillRect(u(0)-3,0,6,h*0.44);
   });
   roadTex2L.repeat.set(1,1);
-  mats.road2L=new THREE.MeshStandardMaterial({map:roadTex2L,roughnessMap:roadRoughTex,bumpMap:roadRoughTex,bumpScale:0.0075,color:0xf2f3f4,roughness:0.80,metalness:0.04,envMapIntensity:0.30,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
+  mats.road2L=new THREE.MeshStandardMaterial({map:roadTex2L,roughnessMap:roadRoughTex,bumpMap:roadRoughTex,bumpScale:0.0032,color:0xe4e6e9,roughness:0.92,metalness:0.02,envMapIntensity:0.16,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   mats.tunShell=new THREE.MeshLambertMaterial({color:0x141820,side:THREE.DoubleSide});
   mats.tunLed=new THREE.MeshBasicMaterial({color:new THREE.Color(0xffb347).multiplyScalar(2.1)});
   mats.pa=new THREE.MeshStandardMaterial({map:paTex,roughnessMap:roadRoughTex,bumpMap:roadRoughTex,bumpScale:0.004,color:0xf0f1f2,roughness:0.88,metalness:0.02,envMapIntensity:0.25,side:THREE.DoubleSide});
+  mats.apron=new THREE.MeshStandardMaterial({map:paTex,roughnessMap:roadRoughTex,color:0xe4e6e9,roughness:0.90,metalness:0.02,envMapIntensity:0.16,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1});
   mats.conc=new THREE.MeshLambertMaterial({map:wallTex,color:0xc6ccd4});
   mats.wall=new THREE.MeshLambertMaterial({map:wallTex,color:0xcad0d8,side:THREE.DoubleSide});
   mats.dark=new THREE.MeshLambertMaterial({color:0x363e4a,side:THREE.DoubleSide});
@@ -17134,6 +17684,30 @@ function build(THREE,map,opt){
     if(seg.closed){const L=nd[n-1].dist+Math.hypot(nd[0].x-nd[n-1].x,nd[0].z-nd[n-1].z);for(let c=0;c<COLS;c++)uv[(n*COLS+c)*2+1]=L/12;}
     mkChunked(pos,idx,uv,isMain?mats.road:(use2L?mats.road2L:(isHwy?mats.branchRoad:mats.branchPa)),seg.id+'-road');
 
+    // Paved merge-apron quads bridging 0.05m..2.8m gaps at PA/JCT openings without narrowing the exit
+    const apPos=[],apUv=[],apIdx=[];let apv=0;
+    [-1,1].forEach(sd=>{
+      for(let k=0;k<(seg.closed?n:n-1);k++){
+        const a=nd[k],b=nd[(k+1)%n];
+        const aOn=sd<0?a.wallL:a.wallR,bOn=sd<0?b.wallL:b.wallR;
+        if(aOn||bOn||a.w<0.08||b.w<0.08)continue;
+        const la=sd*a.w*0.5,lb=sd*b.w*0.5;
+        const ax=a.x+a.nx*la,ay=Y(a,la)-0.015,az=a.z+a.nz*la;
+        const bx=b.x+b.nx*lb,by=Y(b,lb)-0.015,bz=b.z+b.nz*lb;
+        const qa=findNearestOtherEdge(ax,ay,az,seg.id);
+        const qb=findNearestOtherEdge(bx,by,bz,seg.id);
+        if(!qa.found||!qb.found)continue;
+        if(qa.gap<=0.02&&qb.gap<=0.02)continue;
+        if(qa.gap>2.8||qb.gap>2.8)continue;
+        if(Math.hypot(qa.x-ax,qa.z-az)>3.4||Math.hypot(qb.x-bx,qb.z-bz)>3.4)continue;
+        apPos.push(ax,ay,az, bx,by,bz, qb.x,qb.y-0.015,qb.z, qa.x,qa.y-0.015,qa.z);
+        apUv.push(0,0, 0,1, 1,1, 1,0);
+        apIdx.push(apv,apv+1,apv+2, apv,apv+2,apv+3);
+        apv+=4;
+      }
+    });
+    if(apPos.length)mkChunked(apPos,apIdx,apUv,mats.apron,seg.id+'-apron');
+
     // Deck box-girder skirt (elevated)
     const sp=[],si=[];let q=0;
     for(let k=0;k<(seg.closed?n:n-1);k+=1){const a=nd[k],b=nd[(k+1)%n];if(a.y<1.2&&b.y<1.2)continue;
@@ -17212,15 +17786,113 @@ function build(THREE,map,opt){
     }
   });
 
-  // Gore nose wall connectors sealing the 1.5m-1.9m gap at PA & Wangan JCT noses
+  // Universal 1-to-1 Wing-Wall & Gore Closure (seals every PA/JCT wall transition gap without crossing lanes)
   {
+    const isWingBlocked=(wx,wy,wz)=>{
+      const cx=Math.floor(wx/DECK_CELL),cz=Math.floor(wz/DECK_CELL);
+      for(let di=-1;di<=1;di++)for(let dj=-1;dj<=1;dj++){
+        const cell=deckHash.get(dKey(cx+di,cz+dj));if(!cell)continue;
+        for(let cIdx=0;cIdx<cell.length;cIdx++){
+          const ndB=nodes[cell[cIdx][0]],j=cell[cIdx][1],b=ndB[j];
+          const dx=wx-b.x,dz=wz-b.z;if(dx*dx+dz*dz>1600)continue;
+          const k0=Math.max(0,j-6),k1=Math.min(ndB.length-1,j+6);
+          for(let k=k0;k<=k1;k++){
+            const p=ndB[k];if(p.w<2.0)continue;
+            const ddx=wx-p.x,ddz=wz-p.z,fw=ddx*p.tx+ddz*p.tz;
+            if(Math.abs(fw)>1.55)continue;
+            const lat=ddx*p.nx+ddz*p.nz,dy=wy-(p.y+p.e*lat);
+            if(Math.abs(lat)<p.w*0.5-0.25&&dy>-1.35&&dy<2.4)return true;
+          }
+        }
+      }
+      return false;
+    };
+    const isUrbanEp=(seg,a,sd)=>{
+      const isMainLike=(seg.id==='main'||seg.id==='main_in');
+      const sDist=seg.id==='main_in'?(12000-a.dist):a.dist;
+      const inTun=isMainLike&&!!a.tun;
+      const onBr=isMainLike&&sDist>=3800&&sDist<=5450;
+      return isMainLike&&!inTun&&!onBr&&sd<0&&((sDist>1250&&sDist<3720)||(sDist>5450&&sDist<6780)||(sDist>7920&&sDist<11850));
+    };
+    const eps=[];
+    map.segments.forEach(seg=>{
+      const nd=nodes[seg.id],n=nd.length;
+      [-1,1].forEach(sd=>{
+        for(let k=0;k<(seg.closed?n:n-1);k++){
+          const a=nd[k],b=nd[(k+1)%n];
+          const aOn=sd<0?a.wallL:a.wallR, bOn=sd<0?b.wallL:b.wallR;
+          if(aOn!==bOn){
+            const ep=aOn?a:b;
+            const eLat=sd*Math.max(0.2,ep.w*0.5-0.08);
+            eps.push({seg:seg.id,x:ep.x+ep.nx*eLat,y:Y(ep,eLat),z:ep.z+ep.nz*eLat,tx:ep.tx,tz:ep.tz,urban:isUrbanEp(seg,ep,sd)});
+          }
+        }
+      });
+    });
+    const cands=[];
+    for(let i=0;i<eps.length;i++){
+      for(let j=i+1;j<eps.length;j++){
+        if(eps[i].seg===eps[j].seg)continue;
+        const d=Math.hypot(eps[i].x-eps[j].x,eps[i].z-eps[j].z);
+        if(d>=0.25&&d<=12.0&&Math.abs(eps[i].y-eps[j].y)<2.0){
+          let blocked=false;
+          for(let ti=1;ti<=3;ti++){
+            const t=ti*0.25;
+            if(isWingBlocked(eps[i].x+(eps[j].x-eps[i].x)*t,eps[i].y+(eps[j].y-eps[i].y)*t,eps[i].z+(eps[j].z-eps[i].z)*t)){blocked=true;break;}
+          }
+          if(!blocked)cands.push({i,j,d});
+        }
+      }
+    }
+    cands.sort((a,b)=>a.d-b.d);
+    const used=new Set(),wPos=[],wUv=[],wIdx=[],wrPos=[],wrIdx=[],wsPos=[],wsUv=[],wsIdx=[];
+    let wv=0,wrv=0,wsv=0;
+    map._extraColliders=map._extraColliders||[];
+    for(let ci=0;ci<cands.length;ci++){
+      const c=cands[ci];
+      if(used.has(c.i)||used.has(c.j))continue;
+      used.add(c.i);used.add(c.j);
+      const A=eps[c.i],B=eps[c.j];
+      const dx=B.x-A.x,dz=B.z-A.z,len=c.d||1;
+      const nx=-dz/len*0.30,nz=dx/len*0.30;
+      const bot=(A.y<1.2&&B.y<1.2)?-0.35:-1.65;
+      const uLen=Math.max(0.5,len*0.25);
+      wPos.push(A.x,A.y+bot,A.z, A.x,A.y+1.05,A.z, B.x,B.y+bot,B.z, B.x,B.y+1.05,B.z);
+      wUv.push(0,0,0,1,uLen,0,uLen,1);wIdx.push(wv,wv+1,wv+2,wv+1,wv+3,wv+2);wv+=4;
+      wPos.push(A.x,A.y+1.05,A.z, A.x+nx,A.y+1.05,A.z+nz, B.x,B.y+1.05,B.z, B.x+nx,B.y+1.05,B.z+nz);
+      wUv.push(0,0,0,0.2,uLen,0,uLen,0.2);wIdx.push(wv,wv+1,wv+2,wv+1,wv+3,wv+2);wv+=4;
+      wPos.push(A.x+nx,A.y+1.05,A.z+nz, A.x+nx,A.y+bot,A.z+nz, B.x+nx,B.y+1.05,B.z+nz, B.x+nx,B.y+bot,B.z+nz);
+      wUv.push(0,1,0,0,uLen,1,uLen,0);wIdx.push(wv,wv+1,wv+2,wv+1,wv+3,wv+2);wv+=4;
+      if(A.urban&&B.urban){
+        wsPos.push(A.x,A.y+1.05,A.z, A.x,A.y+2.95,A.z, B.x,B.y+1.05,B.z, B.x,B.y+2.95,B.z);
+        wsUv.push(0,0,0,1,uLen,0,uLen,1);wsIdx.push(wsv,wsv+1,wsv+2,wsv+1,wsv+3,wsv+2);wsv+=4;
+        wrPos.push(A.x,A.y+2.95,A.z, A.x,A.y+3.08,A.z, B.x,B.y+2.95,B.z, B.x,B.y+3.08,B.z);
+        wrIdx.push(wrv,wrv+1,wrv+2,wrv+1,wrv+3,wrv+2);wrv+=4;
+      }else{
+        wrPos.push(A.x,A.y+1.05,A.z, A.x,A.y+1.22,A.z, B.x,B.y+1.05,B.z, B.x,B.y+1.22,B.z);
+        wrIdx.push(wrv,wrv+1,wrv+2,wrv+1,wrv+3,wrv+2);wrv+=4;
+        if(A.urban)getChunk(A.x,A.z).posts.push({x:A.x,y:A.y+1.05,z:A.z,yaw:Math.atan2(A.tx,A.tz),h:2.05});
+        if(B.urban)getChunk(B.x,B.z).posts.push({x:B.x,y:B.y+1.05,z:B.z,yaw:Math.atan2(B.tx,B.tz),h:2.05});
+      }
+      if(len>=3.0){
+        const steps=Math.max(2,Math.ceil(len/2.5));
+        for(let si=1;si<steps;si++){
+          const f=si/steps;
+          map._extraColliders.push({x:A.x+dx*f,z:A.z+dz*f,y:A.y+(B.y-A.y)*f,r:0.45,h:2.0});
+        }
+      }
+    }
+    if(wPos.length)mkChunked(wPos,wIdx,wUv,mats.wall,'wing-walls');
+    if(wrPos.length)mkChunked(wrPos,wrIdx,null,mats.rail,'wing-rails');
+    if(wsPos.length)mkChunked(wsPos,wsIdx,wsUv,mats.sound,'wing-sound');
+
+    // Yellow gore nose attenuator cushions & nose colliders at PA & Wangan JCT noses
     const nosePairs=[
       ['pa',55,'main',645],
       ['pa',365,'main',955],
       ['wangan',85,'main',5405],
       ['wangan',4003,'main',200]
     ];
-    const gPos=[],gUv=[],gIdx=[],grPos=[],grIdx=[];let gv=0,grv=0;
     const cushMat=new THREE.MeshLambertMaterial({color:0xd99b1e});
     const allNoses=nosePairs.map(p=>[p[0],p[1],p[2],p[3],-1]).concat(map._ovalNosePairs||[]);
     allNoses.forEach(([bSeg,bK,mSeg,mK,sd])=>{
@@ -17230,26 +17902,11 @@ function build(THREE,map,opt){
       const bx=b.x-b.nx*sgn*(b.w*0.5-0.08), bz=b.z-b.nz*sgn*(b.w*0.5-0.08), by=Y(b,-sgn*(b.w*0.5-0.08));
       const mx=m.x+m.nx*sgn*(m.w*0.5-0.08), mz=m.z+m.nz*sgn*(m.w*0.5-0.08), my=Y(m,sgn*(m.w*0.5-0.08));
       const dx=mx-bx, dz=mz-bz, len=Math.hypot(dx,dz)||1;
-      const nx=-dz/len*0.28, nz=dx/len*0.28;
-      // Concrete parapet bridge
-      gPos.push(bx,by-1.65,bz, bx,by+1.12,bz, mx,my-1.65,mz, mx,my+1.12,mz);
-      gUv.push(0,0,0,1,1,0,1,1);gIdx.push(gv,gv+1,gv+2,gv+1,gv+3,gv+2);gv+=4;
-      gPos.push(bx,by+1.12,bz, bx+nx,by+1.12,bz+nz, mx,my+1.12,mz, mx+nx,my+1.12,mz+nz);
-      gUv.push(0,0,0,0.2,1,0,1,0.2);gIdx.push(gv,gv+1,gv+2,gv+1,gv+3,gv+2);gv+=4;
-      gPos.push(bx+nx,by+1.12,bz+nz, bx+nx,by-1.65,bz+nz, mx+nx,my+1.12,mz+nz, mx+nx,my-1.65,mz+nz);
-      gUv.push(0,1,0,0,1,1,1,0);gIdx.push(gv,gv+1,gv+2,gv+1,gv+3,gv+2);gv+=4;
-      // Steel guardrail top strip
-      grPos.push(bx,by+1.12,bz, bx,by+1.62,bz, mx,my+1.12,mz, mx,my+1.62,mz);
-      grIdx.push(grv,grv+1,grv+2,grv+1,grv+3,grv+2);grv+=4;
-      // Yellow gore nose attenuator cushion
       const cx=(bx+mx)*0.5, cy=(by+my)*0.5, cz=(bz+mz)*0.5;
       const cm=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.8,len*0.85),1.15,0.65),cushMat);
       cm.position.set(cx,cy+0.57,cz);cm.rotation.y=Math.atan2(-dz,dx);G.add(cm);
-      map._extraColliders = map._extraColliders || [];
       map._extraColliders.push({ x: cx, z: cz, y: cy, r: Math.min(0.55, Math.max(0.35, len * 0.22)), h: 2.0 });
     });
-    if(gPos.length)mk(gPos,gIdx,gUv,mats.wall,'gore-nose-walls');
-    if(grPos.length)mk(grPos,grIdx,null,mats.rail,'gore-nose-rails');
   }
 
   // Piers
@@ -17738,8 +18395,12 @@ function build(THREE,map,opt){
   const hemi=new THREE.HemisphereLight(0x3a4a7a,0x101018,.55),dir=new THREE.DirectionalLight(0x8fa4ff,.35);dir.position.set(-400,800,300);G.add(hemi);G.add(dir);
   function setNight(f){
     const e=map.env,N=e.night,D=e.day,lerp=(a,b)=>a+(b-a)*f,col=(a,b)=>new THREE.Color(a).lerp(new THREE.Color(b),f);
-    mats.lamp.color.setHex(f>.5?0xffe0a3:0x4b525c);if(f>.5)mats.lamp.color.multiplyScalar(2.15);mats.tun.color.setHex(0xffd28a).multiplyScalar(1.95);const rEnv=0.30+0.88*f;mats.road.envMapIntensity=rEnv;mats.road2L.envMapIntensity=rEnv;mats.pa.envMapIntensity=rEnv*0.95;
-    if(G.userData.lampPoolMat)G.userData.lampPoolMat.opacity=f>.5?0.95:0.0;
+    const lampsOn = f > 0.40;
+    mats.lamp.color.setHex(lampsOn?0xffe0a3:0x4b525c);if(lampsOn)mats.lamp.color.multiplyScalar(f>0.8?2.15:1.55);mats.tun.color.setHex(0xffd28a).multiplyScalar(1.95);
+    const rEnv=lerp(0.16,0.85), rRough=lerp(0.92,0.64);
+    mats.road.envMapIntensity=rEnv;mats.road2L.envMapIntensity=rEnv;mats.pa.envMapIntensity=rEnv*0.95;
+    mats.road.roughness=rRough;mats.road2L.roughness=rRough;mats.pa.roughness=lerp(0.88,0.65);
+    if(G.userData.lampPoolMat)G.userData.lampPoolMat.opacity=lampsOn?(f>0.8?0.95:0.58):0.0;
     hemi.color.copy(col(D.hemi[0],N.hemi[0]));hemi.groundColor.copy(col(D.hemi[1],N.hemi[1]));hemi.intensity=lerp(D.hemi[2],0.24);
     dir.color.copy(col(D.sun[0],N.moon[0]));dir.intensity=lerp(D.sun[1],0.32);
     glowMats.forEach(g=>g[0].emissiveIntensity=g[1]*(0.15+0.85*f));
@@ -17809,7 +18470,7 @@ g.ShutoRoad={build};
       function buildShutoWorld() {
         if (shutoBuilt) return;
         shutoBuilt = true;
-        shutoRoadObj = ShutoRoad.build(THREE, SHUTO_MAP, { night: timeOfDay === 'night' ? 1 : 0 });
+        shutoRoadObj = ShutoRoad.build(THREE, SHUTO_MAP, { night: timeOfDay === 'night' ? 1 : (timeOfDay === 'dusk' ? 0.55 : 0) });
         shutoRoadObj.group.traverse(obj => {
           if (obj.isHemisphereLight || obj.isDirectionalLight) obj.intensity = 0;
         });
@@ -18369,10 +19030,11 @@ g.ShutoRoad={build};
         if (THREE.sRGBEncoding) winTex.encoding = THREE.sRGBEncoding;
         winTex.wrapS = winTex.wrapT = THREE.RepeatWrapping;
         const isN = (timeOfDay === 'night');
+        const isDk = (timeOfDay === 'dusk');
         const bldgMats = [
-          new THREE.MeshLambertMaterial({ color: 0x222831, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: isN ? 0.85 : 0.0 }),
-          new THREE.MeshLambertMaterial({ color: 0x191e26, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: isN ? 0.78 : 0.0 }),
-          new THREE.MeshLambertMaterial({ color: 0x2a2f39, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: isN ? 0.68 : 0.0 }),
+          new THREE.MeshLambertMaterial({ color: 0x222831, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: isN ? 0.85 : (isDk ? 0.36 : 0.0) }),
+          new THREE.MeshLambertMaterial({ color: 0x191e26, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: isN ? 0.78 : (isDk ? 0.30 : 0.0) }),
+          new THREE.MeshLambertMaterial({ color: 0x2a2f39, emissiveMap: winTex, emissive: 0xffffff, emissiveIntensity: isN ? 0.68 : (isDk ? 0.24 : 0.0) }),
         ];
         shutoWorldGroup.userData.bldgMats = bldgMats;
         const beaconMat = new THREE.MeshBasicMaterial({ color: 0xd92020 });
@@ -19002,13 +19664,18 @@ g.ShutoRoad={build};
         shutoWorldGroup.add(pg);
         shutoWorldGroup.userData.trafficPoolGroup = pg;
 
+        // Weighted realistic Japanese expressway palette: deep monochrome/navy/burgundy majority, rare muted accents
         const trCarPalette = [
-          0xe2e8f0, 0x1d4ed8, 0xb91c1c, 0x1f2937, 0xd97706, 0x2d183d,
-          0x15803d, 0x64748b, 0xeab308, 0x0f766e, 0x991b1b, 0x94a3b8
+          0xd8dce2, 0x12151b, 0x363c46, 0x8d95a0, // Pearl White, Jet Black, Gunmetal, Cool Silver
+          0x122645, 0xd4d8de, 0x161920, 0x454c57, // Deep Navy, Pearl White, Obsidian, Dark Slate
+          0x5c1118, 0x9aa2ad, 0x14171d, 0xdcdedf, // Wine Red, Metallic Silver, Jet Black, White
+          0x2d333c, 0x142b4d, 0x112b20, 0x221030, // Charcoal, Midnight Blue, British Green, Midnight Purple
+          0x78141c, 0x636b76, 0x181b22, 0xd4d8de, // Deep Crimson, Steel Gray, Black, White
+          0x4d4136, 0x14263d, 0x8c6416, 0x323741  // Dark Bronze, Deep Blue, Rare Muted Ochre (~4%), Gunmetal
         ];
         trPoolTemplates.forEach((tmpl, ti) => {
           for (let c = 0; c < 9; c++) {
-            const col = trCarPalette[(ti * 5 + c * 2) % trCarPalette.length];
+            const col = trCarPalette[(ti * 7 + c * 3) % trCarPalette.length];
             const rig = buildTrafficCarRig(tmpl, col);
             pg.add(rig.mesh);
             shutoTrafficPool[ti].push(rig);
@@ -19034,7 +19701,7 @@ g.ShutoRoad={build};
           curF = (curF + gapM / mPerNode) % N;
           const bSpd = laneSpeeds[lIdx] + (tRand() - 0.5) * 4.0;
           shutoTrafficCars.push({
-            _cIdx: (k * 7 + lIdx * 3) % 12,
+            _cIdx: (k * 7 + lIdx * 3) % 24,
             tmplIdx,
             hw: trPoolTemplates[tmplIdx].hw,
             hl: trPoolTemplates[tmplIdx].hl,
@@ -19237,7 +19904,8 @@ g.ShutoRoad={build};
         };
 
         const isMpGuestS = (typeof mpState !== 'undefined' && mpState.active && mpState.role === 'guest');
-        const mpSnapS = (isMpGuestS && mpState.trafficSnap && mpState.trafficSnap.c === 'shuto') ? mpState.trafficSnap : null;
+        const mpSnapSRaw = (isMpGuestS && mpState.trafficSnap && mpState.trafficSnap.c === 'shuto') ? mpState.trafficSnap : null;
+        const mpSnapS = (mpSnapSRaw && (performance.now() - (mpSnapSRaw.t || 0)) < 450) ? mpSnapSRaw : null;
         if (isMpGuestS) {
           const dS = mpSnapS ? mpSnapS.d : null;
           for (let i = 0; i < shutoTrafficCars.length; i++) {
@@ -19686,11 +20354,12 @@ g.ShutoRoad={build};
         liveSetup.physicsMode = 'real';
         syncWorldVisibilityAndPanels('shuto');
         if (shutoRoadObj && typeof shutoRoadObj.setNight === 'function') {
-          shutoRoadObj.setNight(timeOfDay === 'night' ? 1 : 0);
+          shutoRoadObj.setNight(timeOfDay === 'night' ? 1 : (timeOfDay === 'dusk' ? 0.55 : 0));
         }
         const _effFarS = (typeof getEffectiveCameraFar === 'function') ? getEffectiveCameraFar(1550) : 1550;
         if (camera.far !== _effFarS) { camera.far = _effFarS; camera.updateProjectionMatrix(); }
-        scene.fog.density = 0.00050;
+        scene.fog.density = 0.00038;
+        patchSceneMaterialsForAtmos(shutoWorldGroup);
         const bpt = document.getElementById('bayline-panel-title'); if (bpt) bpt.textContent = 'UMOU EXPRESSWAY 羽毛高速';
         shutoClosestIdx = 0;
         shutoQueryHint = null;
@@ -23177,7 +23846,7 @@ g.ShutoRoad={build};
               const _pxBefore = st.x, _pzBefore = st.z;
               resolveTrackGuardrail(cx, cz, nxU, nzU, latDist, Math.max(1.2, halfW - 0.10), cbank);
               if (ev && (Math.abs(st.x - _pxBefore) > 1e-4 || Math.abs(st.z - _pzBefore) > 1e-4)) ev.colHitTag = `GUARD(${q.seg}[${q.i}] lat=${latDist.toFixed(2)} halfW=${halfW.toFixed(2)})`;
-            } else if (Math.abs(latDist) > halfW + 1.2) {
+            } else if (Math.abs(latDist) > halfW + (q.wallOn ? 1.2 : 3.2)) {
               st.vx *= Math.exp(-1.6 * dt);
               st.vz *= Math.exp(-1.6 * dt);
               if (Math.abs(latDist) > halfW + 24.0) {
@@ -23839,7 +24508,7 @@ g.ShutoRoad={build};
         manualTrans: false, assistPct: 50, lsdLockPct: 80,
         absEnabled: true, tcsEnabled: false, speedSteerEnabled: true
       };
-      const liveWorldRef = {
+      var liveWorldRef = {
         activeWorld: 'docks', colliders, colliderGrid, tougeNodes, corkscrewNodes, circuitNodes, nringNodes, customNodes, customClosestIdx: 0,
         tougeClosestIdx: 0, corkscrewClosestIdx: 0, circuitClosestIdx: 0, nringClosestIdx: 0, nringYBase: NRING_DATA.yBase, arenaHalf: ARENA_HALF
       };
@@ -24284,7 +24953,7 @@ g.ShutoRoad={build};
       function syncCarVisuals(pose) {
         const p = pose || state;
         steerWheelSvg.style.transform = `rotate(${liveEvents.steerWheelDeg.toFixed(1)}deg)`;
-        const brkEmissive = liveEvents.brakeLightOn ? 2.6 : (timeOfDay === 'night' ? 0.92 : 0.08);
+        const brkEmissive = liveEvents.brakeLightOn ? 2.6 : (timeOfDay === 'night' ? 0.92 : (timeOfDay === 'dusk' ? 0.62 : 0.08));
         if (jdmBrakeMat) jdmBrakeMat.emissiveIntensity = brkEmissive;
         if (keiBrakeMat) keiBrakeMat.emissiveIntensity = brkEmissive;
         if (r33BrakeMat) r33BrakeMat.emissiveIntensity = brkEmissive;
@@ -24464,7 +25133,15 @@ g.ShutoRoad={build};
         indTcs: document.getElementById('ind-tcs'),
         indCsa: document.getElementById('ind-csa'),
         tunTelSpd: document.getElementById('tun-tel-spd'),
-        hudWrongWay: document.getElementById('hud-wrong-way')
+        hudWrongWay: document.getElementById('hud-wrong-way'),
+        tmComp: document.getElementById('tm-comp'),
+        tmG: document.getElementById('tm-g'),
+        tmSlip: document.getElementById('tm-slip'),
+        tmWt: document.getElementById('tm-wt'),
+        tmTemp: ['fl', 'fr', 'rl', 'rr'].map(k => document.getElementById(`tm-temp-${k}`)),
+        tmGrip: ['fl', 'fr', 'rl', 'rr'].map(k => document.getElementById(`tm-grip-${k}`)),
+        tmFz: ['fl', 'fr', 'rl', 'rr'].map(k => document.getElementById(`tm-fz-${k}`)),
+        tmBlock: ['fl', 'fr', 'rl', 'rr'].map(k => document.getElementById(`tm-block-${k}`))
       };
 
       var telemetry = {
@@ -24820,6 +25497,13 @@ g.ShutoRoad={build};
                 if (!clonedPaintMat) {
                   clonedPaintMat = m.clone();
                   clonedPaintMat.color.setHex(sp.color);
+                  clonedPaintMat.roughness = 0.15;
+                  clonedPaintMat.metalness = 0.34;
+                  clonedPaintMat.envMapIntensity = 0.90;
+                  if ('clearcoat' in clonedPaintMat) {
+                    clonedPaintMat.clearcoat = 1.0;
+                    clonedPaintMat.clearcoatRoughness = 0.04;
+                  }
                 }
                 obj.material = clonedPaintMat;
               }
@@ -24863,18 +25547,18 @@ g.ShutoRoad={build};
         };
 
         buildPool('gtr', [
-          { type: 'r33', color: 0x1d3f72, pace: 1.05, aggro: 0.88, mass: 1540, arm: 1.44, rad: 0.89 },
-          { type: 'r33', color: 0x2e1a3b, pace: 1.02, aggro: 0.78, mass: 1540, arm: 1.44, rad: 0.89 },
-          { type: 'jdm', color: 0xd4d8de, pace: 0.99, aggro: 0.72, mass: 1280, arm: 1.32, rad: 0.86 },
-          { type: 'r33', color: 0xb91c1c, pace: 0.97, aggro: 0.65, mass: 1540, arm: 1.44, rad: 0.89 },
-          { type: 'jdm', color: 0xca8a04, pace: 0.94, aggro: 0.58, mass: 1280, arm: 1.32, rad: 0.86 }
+          { type: 'r33', color: 0x102850, pace: 1.05, aggro: 0.88, mass: 1540, arm: 1.44, rad: 0.89 },
+          { type: 'r33', color: 0x1b0b28, pace: 1.02, aggro: 0.78, mass: 1540, arm: 1.44, rad: 0.89 },
+          { type: 'jdm', color: 0xd0d4da, pace: 0.99, aggro: 0.72, mass: 1280, arm: 1.32, rad: 0.86 },
+          { type: 'r33', color: 0x781016, pace: 0.97, aggro: 0.65, mass: 1540, arm: 1.44, rad: 0.89 },
+          { type: 'jdm', color: 0x323842, pace: 0.94, aggro: 0.58, mass: 1280, arm: 1.32, rad: 0.86 }
         ]);
         buildPool('street', [
-          { type: 'hatch',         color: 0xf8fafc, pace: 1.05, aggro: 0.82, mass: 1240, arm: 1.24, rad: 0.85 },
-          { type: 'crown',         color: 0x111827, pace: 1.02, aggro: 0.74, mass: 1520, arm: 1.44, rad: 0.89 },
-          { type: 'coupe',         color: 0xdc2626, pace: 1.00, aggro: 0.78, mass: 1220, arm: 1.24, rad: 0.85 },
-          { type: 'wagonr_custom', color: 0xfacc15, pace: 0.98, aggro: 0.84, mass: 820,  arm: 1.02, rad: 0.76 },
-          { type: 'mitsu_i',       color: 0xf472b6, pace: 0.95, aggro: 0.72, mass: 880,  arm: 1.02, rad: 0.76, cupAero: true }
+          { type: 'hatch',         color: 0xd5d9df, pace: 1.05, aggro: 0.82, mass: 1240, arm: 1.24, rad: 0.85 },
+          { type: 'crown',         color: 0x0e1117, pace: 1.02, aggro: 0.74, mass: 1520, arm: 1.44, rad: 0.89 },
+          { type: 'coupe',         color: 0x80121a, pace: 1.00, aggro: 0.78, mass: 1220, arm: 1.24, rad: 0.85 },
+          { type: 'wagonr_custom', color: 0x123224, pace: 0.98, aggro: 0.84, mass: 820,  arm: 1.02, rad: 0.76 },
+          { type: 'mitsu_i',       color: 0x46162c, pace: 0.95, aggro: 0.72, mass: 880,  arm: 1.02, rad: 0.76, cupAero: true }
         ]);
 
         const otherCls = nringRaceClass === 'street' ? 'gtr' : 'street';
@@ -25809,7 +26493,7 @@ g.ShutoRoad={build};
             }
           }
 
-          // Follow safely if closest car ahead is still blocking the chosen trajectory (anti-pileup proportional)
+          // Follow / close gap smoothly without timid braking when passing or drafting
           let emergAvoidBrk = sidePushBlocked;
           if (closestAhead && !aiHoldingGrid) {
             const ds = closestAhead.ds;
@@ -25818,14 +26502,17 @@ g.ShutoRoad={build};
             const jAhead = wrapR(j0 + Math.round(ds / NRING_SPACING));
             const idealAhead = rIdealOff ? rIdealOff[jAhead] : 0;
             const projOff = idealAhead + curDev + (desiredDev - curDev) * hAhead;
-            const safeGap = closestAhead.spd < 7.0 ? 8.0 : 10.5;
-            const curOverlap = ds < 12.5 && Math.abs(ai.offset - closestAhead.off) < (ds < 10.0 ? 2.55 : 2.30);
-            if (curOverlap || (ds < safeGap + 16.0 && Math.abs(projOff - closestAhead.off) < 2.55)) {
+            const latBand = isShutoRace ? 1.98 : 2.55;
+            const safeGap = closestAhead.spd < 7.0 ? 6.5 : (isShutoRace ? 6.2 : 10.5);
+            const lookZone = isShutoRace ? 12.0 : 16.0;
+            const curOverlap = ds < (isShutoRace ? 9.0 : 12.5) && Math.abs(ai.offset - closestAhead.off) < (isShutoRace ? 1.98 : (ds < 10.0 ? 2.55 : 2.30));
+            const closingSpd = ai.speed - closestAhead.spd;
+            if (curOverlap || (ds < safeGap + lookZone && Math.abs(projOff - closestAhead.off) < latBand)) {
               const hardBrakeCap = ds < safeGap
-                ? Math.max(2.0, closestAhead.spd - (safeGap - ds) * 1.65)
-                : closestAhead.spd + ((ds - safeGap) / 16.0) * 5.5;
+                ? Math.max(2.0, closestAhead.spd - (safeGap - ds) * (isShutoRace ? 1.10 : 1.65))
+                : closestAhead.spd + ((ds - safeGap) / lookZone) * (isShutoRace ? 7.5 : 5.5);
               targetSpeed = Math.min(targetSpeed, hardBrakeCap);
-              if (ds < safeGap + 4.0) emergAvoidBrk = true;
+              if (!isShutoRace ? (ds < safeGap + 4.0) : (ds < 6.4 && closingSpd > 3.2)) emergAvoidBrk = true;
             }
           }
 
@@ -25848,8 +26535,8 @@ g.ShutoRoad={build};
             const laneNow = THREE.MathUtils.clamp(idealNow + ai.avoidOffset, -safeLim, safeLim);
             const numNow = Math.max(0.55, 1.0 - nd.kap * laneNow);
             const denNow = Math.max(0.55, 1.0 - nd.kap * idealNow);
-            const geomNow = THREE.MathUtils.clamp(Math.sqrt(numNow / denNow), 0.78, 1.0);
-            const transMargin = 1.0 - Math.min(0.14, Math.max(0, Math.abs(laneNow - idealNow) - 0.6) * 0.045);
+            const geomNow = THREE.MathUtils.clamp(Math.sqrt(numNow / denNow), isShutoRace ? 0.90 : 0.78, 1.0);
+            const transMargin = isShutoRace ? 1.0 : (1.0 - Math.min(0.14, Math.max(0, Math.abs(laneNow - idealNow) - 0.6) * 0.045));
             targetSpeed *= geomNow * transMargin;
           }
 
@@ -26003,12 +26690,14 @@ g.ShutoRoad={build};
               : THREE.MathUtils.clamp(1.0 - steerMag * 0.72, 0.22, 1.0);
             brkCmd = THREE.MathUtils.clamp((brkDeadband - spdErr) * 0.48, 0.0, trailMaxBrk);
           } else if (spdErr < 0.0) {
-            // Coasting / engine-brake maintenance band (off throttle or feathering)
-            thrCmd = 0.0;
+            // Smooth feathering throttle in slight-overshoot band (no sudden on/off chop)
+            thrCmd = isShutoRace
+              ? THREE.MathUtils.clamp(0.26 + spdErr * 0.16, 0.0, 0.26)
+              : 0.0;
           } else {
             const rawThr = aiHoldingGrid
               ? THREE.MathUtils.clamp(0.22 + spdErr * 0.28, 0.0, 1.0)
-              : THREE.MathUtils.clamp(0.32 + spdErr * 0.58, 0.0, 1.0);
+              : THREE.MathUtils.clamp((isShutoRace ? 0.26 : 0.32) + spdErr * (isShutoRace ? 0.44 : 0.58), 0.0, 1.0);
             // Smoothly cap throttle during tight cornering (partial-throttle balance) and open to 100% on exit
             const cornerThrCap = THREE.MathUtils.clamp(1.0 - Math.max(0, steerMag - 0.18) * 0.72, 0.32, 1.0);
             thrCmd = Math.min(rawThr, cornerThrCap);
@@ -26224,7 +26913,7 @@ g.ShutoRoad={build};
           ai.shadow.rotation.x = -Math.PI / 2 - Math.asin(THREE.MathUtils.clamp(roadSlope, -0.35, 0.35));
           ai.shadow.rotation.z = nA.e;
           ai.shadow.material.opacity = timeOfDay === 'night' ? 0.60 : 0.85;
-          ai.brakeMat.emissiveIntensity = ai.brakeOn ? 2.5 : (timeOfDay === 'night' ? 0.90 : 0.08);
+          ai.brakeMat.emissiveIntensity = ai.brakeOn ? 2.5 : (timeOfDay === 'night' ? 0.90 : (timeOfDay === 'dusk' ? 0.60 : 0.08));
         }
         // Pairwise AI <-> AI 3-Circle Mass-Weighted Collision & Momentum Exchange
         for (let i = 0; i < nringAiCars.length; i++) {
@@ -26314,7 +27003,7 @@ g.ShutoRoad={build};
           id: 'shuto_wangan',
           name: 'UMOU EXPRESSWAY - WANGAN SPRINT',
           jp: '首都高：湾岸最高速スプリント',
-          spec: '8.9 km • 一本道',
+          spec: '9.5 km • 一本道',
           closed: false,
           startIdx: 65,
           finishMargin: 35,
@@ -26324,7 +27013,7 @@ g.ShutoRoad={build};
           id: 'shuto_short',
           name: 'UMOU EXPRESSWAY - BRIDGE & TUNNEL',
           jp: '首都高：ベイブリッジ〜晴海ショート',
-          spec: '5.4 km • 一本道',
+          spec: '4.9 km • 一本道',
           closed: false,
           startIdx: 65,
           finishMargin: 35,
@@ -26365,7 +27054,13 @@ g.ShutoRoad={build};
         }
         shutoRaceBarriersGroup = null;
         shutoRaceBlockers = [];
-        liveWorldRef.shutoRaceBlockers = null;
+        if (typeof liveWorldRef !== 'undefined' && liveWorldRef) liveWorldRef.shutoRaceBlockers = null;
+        if (shutoRacingLineMesh) {
+          if (shutoRacingLineMesh.parent) shutoRacingLineMesh.parent.remove(shutoRacingLineMesh);
+          shutoRacingLineMesh.geometry.dispose();
+          shutoRacingLineMesh.material.dispose();
+          shutoRacingLineMesh = null;
+        }
         if (shutoWorldGroup && shutoWorldGroup.userData && shutoWorldGroup.userData.trafficPool) {
           const pool = shutoWorldGroup.userData.trafficPool;
           for (let ti = 0; ti < pool.length; ti++) {
@@ -26456,23 +27151,24 @@ g.ShutoRoad={build};
 
         if (routeId === 'shuto_loop') {
           pushSlice(mNd, 0, mNd.length - 1);
-          if (wNd.length > 10) { addBlocker(wNd[10], 'WANGAN CLOSED'); addBlocker(wNd[wNd.length - 10], 'CLOSED'); }
-          if (pNd.length > 10) { addBlocker(pNd[10], 'PA CLOSED'); addBlocker(pNd[pNd.length - 10], 'CLOSED'); }
+          if (wNd.length > 120) { addBlocker(wNd[95], 'WANGAN CLOSED'); addBlocker(wNd[wNd.length - 95], 'CLOSED'); }
+          if (pNd.length > 80) { addBlocker(pNd[65], 'PA CLOSED'); addBlocker(pNd[pNd.length - 65], 'CLOSED'); }
         } else if (routeId === 'shuto_wangan') {
-          pushSlice(mNd, 5120, 5320);
-          pushSlice(wNd, 0, wNd.length - 1);
-          pushSlice(mNd, 285, 435);
-          addBlocker(mNd[5330], 'MAIN CLOSED');
-          addBlocker(mNd[276], 'CLOSED');
+          pushSlice(mNd, 4820, 5375);
+          pushSlice(wNd, 55, 4035);
+          pushSlice(mNd, 232, 435);
+          addBlocker(mNd[5415], 'MAIN CLOSED');
+          addBlocker(mNd[190], 'CLOSED');
         } else if (routeId === 'shuto_short') {
-          pushSlice(mNd, 1375, 4075);
-          addBlocker(mNd[1365], 'CLOSED');
+          pushSlice(mNd, 1630, 4075);
+          addBlocker(mNd[1620], 'CLOSED');
         } else if (routeId === 'shuto_full') {
-          pushSlice(mNd, 350, 5320);
-          pushSlice(wNd, 0, wNd.length - 1);
-          pushSlice(mNd, 285, 349);
-          addBlocker(mNd[5330], 'MAIN CLOSED');
-          if (pNd.length > 10) { addBlocker(pNd[10], 'PA CLOSED'); addBlocker(pNd[pNd.length - 10], 'CLOSED'); }
+          pushSlice(mNd, 350, 5375);
+          pushSlice(wNd, 55, 4035);
+          pushSlice(mNd, 232, 349);
+          addBlocker(mNd[5415], 'MAIN CLOSED');
+          addBlocker(mNd[190], 'CLOSED');
+          if (pNd.length > 80) { addBlocker(pNd[65], 'PA CLOSED'); addBlocker(pNd[pNd.length - 65], 'CLOSED'); }
         }
 
         const N = raw.length;
@@ -26595,7 +27291,7 @@ g.ShutoRoad={build};
 
         // Build 3D visual barricades + finish arch
         shutoRaceBlockers = blockers;
-        liveWorldRef.shutoRaceBlockers = blockers;
+        if (typeof liveWorldRef !== 'undefined' && liveWorldRef) liveWorldRef.shutoRaceBlockers = blockers;
         shutoRaceBarriersGroup = new THREE.Group();
         const baseMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.75, metalness: 0.25 });
         const beaconMat = new THREE.MeshBasicMaterial({ color: 0xff3b30 });
@@ -26644,68 +27340,8 @@ g.ShutoRoad={build};
           shutoRaceBarriersGroup.add(arch);
         }
 
-        // Fill missing side-wall gaps (JCT/PA openings) along the race route with temporary orange-white race barriers
-        const gapPos = [], gapUv = [], gapIdx = [];
-        let gv = 0;
-        const isEdgeInsideRoute = (wx, wy, wz, selfI) => {
-          const jStart = selfI - 45, jEnd = selfI + 45;
-          for (let j = jStart; j <= jEnd; j++) {
-            if (Math.abs(j - selfI) <= 4) continue;
-            const jj = spec.closed ? (((j % N) + N) % N) : j;
-            if (jj < 0 || jj >= N) continue;
-            const rn = shutoRaceNodes[jj];
-            const dx = wx - rn.x, dz = wz - rn.z;
-            if (dx * dx + dz * dz > 144) continue;
-            const fw = dx * rn.tx + dz * rn.tz;
-            if (Math.abs(fw) > 1.8) continue;
-            const lat = dx * rn.nx + dz * rn.nz;
-            const dy = wy - (rn.y + Math.sin(rn.bank || 0) * lat);
-            if (Math.abs(lat) < rn.w * 0.5 - 0.25 && Math.abs(dy) < 2.2) return true;
-          }
-          return false;
-        };
-        const gapTex = makeRaceBarrierTexture('CLOSED', false);
-        const gapMat = new THREE.MeshBasicMaterial({ map: gapTex, side: THREE.DoubleSide });
-        let gapSegCount = 0;
-        [-1, 1].forEach(sd => {
-          let runCount = 0;
-          for (let i = 0; i < N - 1; i++) {
-            const rA = raw[i], rB = raw[i + 1];
-            const nA = shutoRaceNodes[i], nB = shutoRaceNodes[i + 1];
-            const missA = sd < 0 ? !rA.wallL : !rA.wallR;
-            const missB = sd < 0 ? !rB.wallL : !rB.wallR;
-            if (!missA && !missB) { runCount = 0; continue; }
-            const latA = sd * Math.max(0.5, nA.w * 0.5 - 0.08);
-            const latB = sd * Math.max(0.5, nB.w * 0.5 - 0.08);
-            const ax = nA.x + nA.nx * latA, az = nA.z + nA.nz * latA, ay = nA.y + Math.sin(nA.bank || 0) * latA;
-            const bx = nB.x + nB.nx * latB, bz = nB.z + nB.nz * latB, by = nB.y + Math.sin(nB.bank || 0) * latB;
-            if (isEdgeInsideRoute(ax, ay, az, i) || isEdgeInsideRoute(bx, by, bz, i + 1)) {
-              runCount = 0;
-              continue;
-            }
-            const hWall = 1.15;
-            gapPos.push(ax, ay - 0.1, az, ax, ay + hWall, az, bx, by - 0.1, bz, bx, by + hWall, bz);
-            gapUv.push(runCount * 0.25, 0, runCount * 0.25, 1, (runCount + 1) * 0.25, 0, (runCount + 1) * 0.25, 1);
-            gapIdx.push(gv, gv + 1, gv + 2, gv + 1, gv + 3, gv + 2);
-            gv += 4;
-            gapSegCount++;
-            if (runCount % 6 === 0) {
-              const bcn = new THREE.Mesh(new THREE.SphereGeometry(0.16, 8, 8), beaconMat);
-              bcn.position.set(ax, ay + hWall + 0.14, az);
-              shutoRaceBarriersGroup.add(bcn);
-            }
-            runCount++;
-          }
-        });
-        if (gapPos.length > 0) {
-          const gGeo = new THREE.BufferGeometry();
-          gGeo.setAttribute('position', new THREE.Float32BufferAttribute(gapPos, 3));
-          gGeo.setAttribute('uv', new THREE.Float32BufferAttribute(gapUv, 2));
-          gGeo.setIndex(gapIdx);
-          gGeo.computeVertexNormals();
-          shutoRaceBarriersGroup.add(new THREE.Mesh(gGeo, gapMat));
-        }
-        shutoRaceBarriersGroup.userData.gapSegCount = gapSegCount;
+        // Side-wall openings are handled cleanly by ShutoRoad wing-walls and gore-nose blockers above.
+        shutoRaceBarriersGroup.userData.gapSegCount = 0;
 
         scene.add(shutoRaceBarriersGroup);
         if (shutoWorldGroup && shutoWorldGroup.userData && shutoWorldGroup.userData.trafficPool) {
@@ -26714,6 +27350,7 @@ g.ShutoRoad={build};
             for (let ci = 0; ci < pool[ti].length; ci++) pool[ti][ci].mesh.visible = false;
           }
         }
+        if (typeof initShutoRacingLine === 'function') initShutoRacingLine();
         return true;
       }
 
@@ -26916,6 +27553,7 @@ g.ShutoRoad={build};
         const cBot = document.getElementById('race-cinema-bottom');
         if (cTop) cTop.classList.toggle('hidden', !inCinema);
         if (cBot) cBot.classList.toggle('hidden', !inCinema);
+        if (inCinema) document.body.classList.remove('hud-non-touch');
         ['hud-top-left', 'hud-top-right', 'tacho-cluster', 'touch-controls-layer', 'nring-mode-hud'].forEach(id => {
           const el = document.getElementById(id);
           if (!el) return;
@@ -27630,6 +28268,33 @@ g.ShutoRoad={build};
         if (UI.telSlip) UI.telSlip.textContent = `${telemetry.avgSlipDeg.toFixed(1)}°`;
         if (UI.telG) UI.telG.textContent = `${(Math.abs(state.axLocal) / 9.81).toFixed(2)}G`;
         if (UI.telWt) UI.telWt.textContent = `${telemetry.frontPct}/${100 - telemetry.frontPct}`;
+        if (document.body.classList.contains('hud-non-touch')) {
+          if (UI.tmComp) UI.tmComp.textContent = compCode;
+          if (UI.tmG) UI.tmG.textContent = `${(Math.abs(state.axLocal) / 9.81).toFixed(2)}G`;
+          if (UI.tmSlip) UI.tmSlip.textContent = `SLIP ${telemetry.avgSlipDeg.toFixed(1)}°`;
+          if (UI.tmWt) UI.tmWt.textContent = `${telemetry.frontPct}/${100 - telemetry.frontPct}`;
+          const steerVisDeg = THREE.MathUtils.clamp(-(state.steerAngle || 0) * (180 / Math.PI) * 0.72, -28, 28);
+          for (let i = 0; i < 4; i++) {
+            const tcInt = Math.round(state.tireTemp[i] || 45);
+            const pct = telemetry.gripPct[i] || 0;
+            const fzKn = ((telemetry.Fz[i] || 0) / 1000).toFixed(1);
+            if (UI.tmTemp[i]) {
+              UI.tmTemp[i].textContent = `${tcInt}°`;
+              UI.tmTemp[i].className = tcInt > 106 ? 'text-rose-400 font-bold' : tcInt >= 72 ? 'text-emerald-400 font-bold' : 'text-sky-300 font-bold';
+            }
+            if (UI.tmFz[i]) UI.tmFz[i].textContent = `${fzKn}kN`;
+            if (UI.tmGrip[i]) {
+              UI.tmGrip[i].style.width = `${pct}%`;
+              UI.tmGrip[i].className = `h-full ${pct > 85 ? 'bg-rose-500' : pct > 55 ? 'bg-orange-400' : 'bg-emerald-400'}`;
+            }
+            if (UI.tmBlock[i]) {
+              const bCol = tcInt > 106 || pct > 88 ? '#f43f5e' : (tcInt >= 72 || pct > 60 ? '#fbbf24' : '#34d399');
+              UI.tmBlock[i].style.backgroundColor = bCol;
+              UI.tmBlock[i].style.borderColor = pct > 80 ? '#ffffff' : 'rgba(255,255,255,0.45)';
+              if (i < 2) UI.tmBlock[i].style.transform = `rotate(${steerVisDeg.toFixed(1)}deg)`;
+            }
+          }
+        }
         if (UI.hudWrongWay) {
           let isWrong = false;
           if (!menuActive && !builderActive && (activeWorld === 'nring' || activeWorld === 'touge' || activeWorld === 'corkscrew' || activeWorld === 'circuit' || activeWorld === 'custom' || activeWorld === 'bayline' || activeWorld === 'shuto')) {
@@ -29018,8 +29683,8 @@ g.ShutoRoad={build};
           const raceRouteList = [
             { id: 'nring', jp: 'ニュルニュル北コース', spec: '20.75 km • 周回', closed: true, svg: 'nring' },
             { id: 'shuto_loop', jp: '首都高：都心環状ルーレット', spec: '12.0 km • 周回', closed: true, svg: 'shuto' },
-            { id: 'shuto_wangan', jp: '首都高：湾岸最高速スプリント', spec: '8.9 km • 一本道', closed: false, svg: 'shuto' },
-            { id: 'shuto_short', jp: '首都高：ベイブリッジ〜晴海', spec: '5.4 km • 一本道', closed: false, svg: 'shuto' },
+            { id: 'shuto_wangan', jp: '首都高：湾岸最高速スプリント', spec: '9.5 km • 一本道', closed: false, svg: 'shuto' },
+            { id: 'shuto_short', jp: '首都高：ベイブリッジ〜晴海', spec: '4.9 km • 一本道', closed: false, svg: 'shuto' },
             { id: 'shuto_full', jp: '首都高：ウモウ高速フルライン', spec: '18.3 km • 全線周回', closed: true, svg: 'shuto' }
           ];
           const curRoute = raceRouteList.find(x => x.id === rId) || raceRouteList[0];
@@ -29164,8 +29829,24 @@ g.ShutoRoad={build};
             nringAiCount = (act === 'race5' || act === 'street5') ? 5 : 3;
             const bAi = document.getElementById('btn-nring-ai'); if (bAi) bAi.textContent = `AI: ${nringAiCount}台`;
             const rId = job.routeId || 'nring';
-            if (rId !== 'nring') startShutoRace(rId);
-            else startNringRace();
+            if (rId !== 'nring') {
+              const rtInfo = SHUTO_RACE_ROUTES[rId] || SHUTO_RACE_ROUTES.shuto_loop;
+              runWithLoadingScreen(
+                rtInfo.name || 'UMOU EXPRESSWAY RACE',
+                `${rtInfo.jp || '首都高レース'} (${rtInfo.spec || ''}) コース・AI・グリッドを準備中...`,
+                '交通流・シェーダー・レーシングラインを最適化中...',
+                () => { startShutoRace(rId); syncHudVisibilityForMenu(); }
+              );
+            } else if (activeWorld === 'nring' && nringBuilt) {
+              runWithLoadingScreen(
+                'NYÜRÜNYÜRÜRING RACE',
+                'ニュルニュル北コース (20.75km) グリッド・AI車両を配置中...',
+                'ローリングスタート隊列・シェーダーを準備中...',
+                () => { startNringRace(); syncHudVisibilityForMenu(); }
+              );
+            } else {
+              startNringRace();
+            }
           }
         } else {
           const cid = (job && job.cid) || 'docks';
@@ -29463,7 +30144,7 @@ g.ShutoRoad={build};
             <div class="grid grid-cols-2 gap-2">
               <button id="ms-touch" class="hud-btn py-2 font-bold">タッチ操作</button>
               <button id="ms-kb" class="hud-btn py-2 font-bold">キーボード</button>
-              <button id="ms-tod" class="hud-btn py-2 font-bold">${timeOfDay === 'night' ? '夜モード' : '昼モード'}</button>
+              <button id="ms-tod" class="hud-btn py-2 font-bold">${timeOfDay === 'night' ? '夜モード' : (timeOfDay === 'dusk' ? '夕方モード' : '昼モード')}</button>
               <button id="ms-flt" class="hud-btn py-2 font-bold">カラグレ: ${getCamFilterLabel(camFilterMode)}</button>
               <button id="ms-snd" class="hud-btn py-2 font-bold">サウンド切替</button>
               <button id="ms-mob" class="hud-btn py-2 font-bold">スマホUI切替</button>
@@ -29480,7 +30161,7 @@ g.ShutoRoad={build};
           `;
           document.getElementById('ms-touch')?.addEventListener('click', () => { document.getElementById('btn-input-touch')?.click(); menuSubModalEl.classList.add('hidden'); });
           document.getElementById('ms-kb')?.addEventListener('click', () => { document.getElementById('btn-input-keyboard')?.click(); menuSubModalEl.classList.add('hidden'); });
-          document.getElementById('ms-tod')?.addEventListener('click', (e) => { setTimeOfDay(timeOfDay === 'day' ? 'night' : 'day'); e.target.textContent = timeOfDay === 'night' ? '夜モード' : '昼モード'; });
+          document.getElementById('ms-tod')?.addEventListener('click', (e) => { setTimeOfDay(nextTimeOfDay(timeOfDay)); e.target.textContent = timeOfDay === 'night' ? '夜モード' : (timeOfDay === 'dusk' ? '夕方モード' : '昼モード'); });
           document.getElementById('ms-flt')?.addEventListener('click', (e) => { cycleCamFilter(); e.target.textContent = `カラグレ: ${getCamFilterLabel(camFilterMode)}`; });
           document.getElementById('ms-snd')?.addEventListener('click', () => document.getElementById('btn-mute')?.click());
           document.getElementById('ms-mob')?.addEventListener('click', () => document.getElementById('btn-mobile-ui')?.click());
@@ -29587,13 +30268,13 @@ g.ShutoRoad={build};
           const tirSel = document.getElementById('select-tire');
           const paints = [
             { name: 'ミッドナイトパープル', hex: 0x150522, met: 0.68, rgh: 0.09 },
-            { name: 'ベイサイドブルー', hex: 0x1a4bb8, met: 0.56, rgh: 0.10 },
-            { name: 'チャンピオンシップホワイト', hex: 0xedeff2, met: 0.12, rgh: 0.09 },
-            { name: 'パールホワイト', hex: 0xe8edf4, met: 0.26, rgh: 0.09 },
-            { name: 'ガンメタリック', hex: 0x4b5563, met: 0.56, rgh: 0.11 },
-            { name: 'オブシディアンブラック', hex: 0x161a22, met: 0.44, rgh: 0.09 },
-            { name: 'イグニッションレッド', hex: 0xb21e28, met: 0.44, rgh: 0.10 },
-            { name: 'サンバーストイエロー', hex: 0xd49617, met: 0.30, rgh: 0.10 }
+            { name: 'ディープベイサイドブルー', hex: 0x113278, met: 0.58, rgh: 0.09 },
+            { name: 'チャンピオンシップホワイト', hex: 0xdce0e5, met: 0.14, rgh: 0.09 },
+            { name: 'パールホワイト', hex: 0xd6dce4, met: 0.28, rgh: 0.09 },
+            { name: 'ダークガンメタリック', hex: 0x353c47, met: 0.60, rgh: 0.10 },
+            { name: 'オブシディアンブラック', hex: 0x101319, met: 0.48, rgh: 0.09 },
+            { name: 'ディープソウルレッド', hex: 0x88131b, met: 0.50, rgh: 0.09 },
+            { name: 'ダークレーシンググリーン', hex: 0x0f2d20, met: 0.48, rgh: 0.09 }
           ];
           studioTabBodyEl.innerHTML = `
             <div class="grid grid-cols-2 gap-2">
@@ -31414,6 +32095,7 @@ g.ShutoRoad={build};
           car: MP_ALLOWED_CARS.has(rawCar) ? rawCar : 'r33',
           color: (mpSanitizeNum(p.color, 0, 0xffffff, 0xe2e8f0) | 0),
           ready: !!p.ready,
+          inGame: !!p.inGame,
           pingMs: Math.max(0, Math.min(9999, Math.round(mpSanitizeNum(p.pingMs, 0, 9999, 0)))),
           isHost: !!p.isHost,
           lap: Math.max(1, Math.min(99, (mpSanitizeNum(p.lap, 1, 99, 1) | 0))),
@@ -31450,6 +32132,16 @@ g.ShutoRoad={build};
         myName: UmouSettings.get('mpName', '') || ('Driver-' + Math.floor(100 + Math.random() * 900)),
         myColor: 0xe2e8f0,
         myReady: false,
+        myInGame: false,
+        loadingToken: 0,
+        gridReadyPeers: new Set(),
+        prepareTimer: null,
+        lapSectors: 0,
+        raceResultShown: false,
+        allFinAt: 0,
+        autoReturnTimer: null,
+        visibilityGraceUntil: 0,
+        pubScanner: null,
         course: 'docks',
         mode: 'freerun', // 'freerun' | 'race'
         laps: 1,
@@ -31498,7 +32190,7 @@ g.ShutoRoad={build};
       }
       function mpValidateGuestPose(entry, pl, rem, pkt, nowMs) {
         if (!entry || !pl) return null;
-        if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
+        if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, lastWarpMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
         const rl = entry.rl;
         if (nowMs - rl.lastPoseMs < 18) return null;
         rl.lastPoseMs = nowMs;
@@ -31514,12 +32206,18 @@ g.ShutoRoad={build};
           return null;
         }
 
+        const isWarp = !!pkt.warp && (nowMs - (rl.lastWarpMs || 0) >= 800);
         if (mpState.phase === 'countdown') {
-          const gp = getMpGridPose(mpState.course, pl.slot);
-          if (Math.hypot(x - gp.x, z - gp.z) > 4.5) {
-            rl.strikes++;
-            return null;
+          if (rem && rem.snapBuf && rem.snapBuf.length > 0 && mpState.countdownEndMs && (mpState.countdownEndMs - nowMs) < 2600) {
+            const gp = getMpGridPose(mpState.course, pl.slot);
+            if (!isWarp && Math.hypot(x - gp.x, z - gp.z) > 6.5) {
+              rl.strikes++;
+              return null;
+            }
           }
+        } else if (isWarp) {
+          rl.lastWarpMs = nowMs;
+          if (rem && rem.snapBuf) rem.snapBuf.length = 0;
         } else if (rl.lastX !== null && (nowMs - (mpState.raceStartMs || 0) > 3500)) {
           const dtS = Math.max(0.02, (nowMs - rl.lastPoseT) * 0.001);
           const dist = Math.hypot(x - rl.lastX, z - rl.lastZ);
@@ -31554,6 +32252,7 @@ g.ShutoRoad={build};
           roll: mpSanitizeNum(pkt.roll, -1.5, 1.5, 0),
           steer: mpSanitizeNum(pkt.steer, -1.2, 1.2, 0),
           brk: !!pkt.brk,
+          warp: isWarp,
           lap, prog, fin, finMs
         };
       }
@@ -31617,14 +32316,25 @@ g.ShutoRoad={build};
 
       function disposeRemoteMesh(rem) {
         if (!rem) return;
+        if (rem.snapBuf) rem.snapBuf.length = 0;
+        if (rem.ghostMats) rem.ghostMats.length = 0;
         if (rem.root && rem.root.parent) rem.root.parent.remove(rem.root);
         if (rem.root) {
           rem.root.traverse((o) => {
+            if (o.geometry && o.userData && o.userData.clonedGeo && typeof o.geometry.dispose === 'function') {
+              o.geometry.dispose();
+            }
             if (o.material) {
-              if (o.material.map && o.isSprite) o.material.map.dispose();
-              if (o.material !== jdmBrakeMat && o.material !== r33BrakeMat && o.material !== streetBrakeMat && o.material !== keiBrakeMat) {
-                // Keep shared base textures, dispose cloned material safely
-                if (typeof o.material.dispose === 'function' && o.userData && o.userData.clonedMat) o.material.dispose();
+              const mats = Array.isArray(o.material) ? o.material : [o.material];
+              for (const m of mats) {
+                if (!m) continue;
+                if (m.map && o.isSprite && typeof m.map.dispose === 'function') {
+                  m.map.dispose();
+                  m.map = null;
+                }
+                if (m !== jdmBrakeMat && m !== r33BrakeMat && m !== streetBrakeMat && m !== keiBrakeMat) {
+                  if (typeof m.dispose === 'function' && ((o.userData && o.userData.clonedMat) || o.isSprite)) m.dispose();
+                }
               }
             }
           });
@@ -31684,15 +32394,41 @@ g.ShutoRoad={build};
           return piv ? { piv, spin: piv.getObjectByName('aiWheelSpin'), isFront: tag[0] === 'F' } : null;
         });
 
+        const ghostMats = [];
+        clone.traverse((o) => {
+          if (o.isMesh && o.material) {
+            const arr = Array.isArray(o.material) ? o.material : [o.material];
+            const clonedArr = arr.map((m) => {
+              if (!m) return m;
+              if (m === brakeMat) {
+                if (m.userData._origOpacity === undefined) {
+                  m.userData._origOpacity = m.opacity;
+                  m.userData._origTransparent = !!m.transparent;
+                  m.userData._origDepthWrite = m.depthWrite !== false;
+                }
+                ghostMats.push(m);
+                return m;
+              }
+              const cm = m.clone();
+              cm.userData._origOpacity = cm.opacity;
+              cm.userData._origTransparent = !!cm.transparent;
+              cm.userData._origDepthWrite = cm.depthWrite !== false;
+              ghostMats.push(cm);
+              return cm;
+            });
+            o.material = Array.isArray(o.material) ? clonedArr : clonedArr[0];
+            o.userData.clonedMat = true;
+          }
+        });
         chassis.add(clone);
         const labelSprite = makeNameplateSprite(player.name, player.slot);
         if (labelSprite) root.add(labelSprite);
         scene.add(root);
 
         return {
-          root, chassis, shadow, brakeMat, wheels, labelSprite,
+          root, chassis, shadow, brakeMat, wheels, labelSprite, ghostMats, isGhostVisual: null,
           car: player.car, color: paintHex, name: player.name, slot: player.slot,
-          snapBuf: [], lastSeq: -1,
+          snapBuf: [], lastSeq: -1, jitterMs: 18, lastArrMs: 0,
           x: 0, y: 0, z: 0, yaw: 0, pitch: 0, roll: 0, vx: 0, vz: 0, speed: 0, wheelSpinAngle: 0
         };
       }
@@ -31855,6 +32591,13 @@ g.ShutoRoad={build};
           { urls: 'stun:stun.cloudflare.com:3478' }
         ]
       };
+      const MP_PEER_OPTIONS = {
+        host: '0.peerjs.com',
+        port: 443,
+        path: '/',
+        secure: true,
+        config: MP_ICE_CONFIG
+      };
       let mpPubBc = null;
       function ensurePubBroadcastListener() {
         if (mpPubBc || typeof BroadcastChannel === 'undefined') return;
@@ -31923,7 +32666,7 @@ g.ShutoRoad={build};
           if (!mpState.active || mpState.role !== 'host' || !mpState.isPublic || slotTry > MP_PUB_SLOTS) return;
           const pubId = MP_PUB_PREFIX + slotTry;
           slotTry++;
-          const bp = new window.Peer(pubId, { host: '0.peerjs.com', port: 443, path: '/', secure: true, config: MP_ICE_CONFIG });
+          const bp = new window.Peer(pubId, MP_PEER_OPTIONS);
           mpState.pubPeer = bp;
           bp.on('disconnected', () => {
             if (mpState.pubPeer === bp && mpState.active && mpState.isPublic && !bp.destroyed) {
@@ -31974,7 +32717,9 @@ g.ShutoRoad={build};
           return;
         }
         if (menuActive && menuSubMode === 'multiplayer' && !mpState.active) renderMpLobbyView();
-        const scanner = new window.Peer(undefined, { host: '0.peerjs.com', port: 443, path: '/', secure: true, config: MP_ICE_CONFIG });
+        if (mpState.pubScanner) { try { mpState.pubScanner.destroy(); } catch (_) {} mpState.pubScanner = null; }
+        const scanner = new window.Peer(undefined, MP_PEER_OPTIONS);
+        mpState.pubScanner = scanner;
         let finished = 0;
         let closed = false;
         const finishScan = () => {
@@ -31982,6 +32727,7 @@ g.ShutoRoad={build};
           closed = true;
           clearTimeout(overallTimer);
           mpState.scanningPublic = false;
+          if (mpState.pubScanner === scanner) mpState.pubScanner = null;
           try { scanner.destroy(); } catch (_) {}
           if (menuActive && menuSubMode === 'multiplayer' && !mpState.active) renderMpLobbyView();
         };
@@ -31989,13 +32735,13 @@ g.ShutoRoad={build};
           finished++;
           if (finished >= MP_PUB_SLOTS) finishScan();
         };
-        const overallTimer = setTimeout(finishScan, 7000);
+        const overallTimer = setTimeout(finishScan, 2500);
         scanner.on('open', () => {
           for (let k = 1; k <= MP_PUB_SLOTS; k++) {
             const c = scanner.connect(MP_PUB_PREFIX + k, { reliable: true, serialization: 'json' });
             let slotDone = false;
             const finSlot = () => { if (!slotDone) { slotDone = true; clearTimeout(tmr); doneOne(); } };
-            const tmr = setTimeout(() => { try { c.close(); } catch (_) {} finSlot(); }, 4500);
+            const tmr = setTimeout(() => { try { c.close(); } catch (_) {} finSlot(); }, 2200);
             c.on('open', () => { try { c.send({ t: 'probe' }); } catch (_) {} });
             c.on('data', (pkt) => {
               if (pkt && pkt.t === 'probe_info' && pkt.code) {
@@ -32035,6 +32781,8 @@ g.ShutoRoad={build};
           } catch (e) {}
           mpState.bc = null;
         }
+        if (mpState.reconnectTimer) { clearTimeout(mpState.reconnectTimer); mpState.reconnectTimer = 0; }
+        mpState.reconnectAttempts = 0;
         if (mpState.heartbeatTimer) { clearInterval(mpState.heartbeatTimer); mpState.heartbeatTimer = 0; }
         if (mpState.role === 'host') {
           mpBroadcast({ t: 'host_closed' });
@@ -32047,13 +32795,21 @@ g.ShutoRoad={build};
         mpState.conns.clear();
         if (mpState.hostConn) { try { mpState.hostConn.close(); } catch (e) {} mpState.hostConn = null; }
         stopPublicBeacon();
+        if (mpState.pubScanner) { try { mpState.pubScanner.destroy(); } catch (e) {} mpState.pubScanner = null; }
         if (mpState.peer) { try { mpState.peer.destroy(); } catch (e) {} mpState.peer = null; }
         for (const rem of mpState.remotes.values()) disposeRemoteMesh(rem);
         mpState.remotes.clear();
         mpState.players.clear();
+        if (mpState.prepareTimer) { clearTimeout(mpState.prepareTimer); mpState.prepareTimer = null; }
+        if (mpState.autoReturnTimer) { clearTimeout(mpState.autoReturnTimer); mpState.autoReturnTimer = null; }
+        mpState.gridReadyPeers.clear();
         mpState.active = false;
         mpState.role = null;
         mpState.phase = 'idle';
+        mpState.myInGame = false;
+        mpState.lapSectors = 0;
+        mpState.raceResultShown = false;
+        mpState.allFinAt = 0;
         mpState.roomCode = '';
         mpState.myReady = false;
         mpState.seqOut = 0;
@@ -32074,10 +32830,11 @@ g.ShutoRoad={build};
         mpState.heartbeatTimer = setInterval(() => {
           if (!mpState.active) return;
           const now = performance.now();
+          const inVisGrace = (now < (mpState.visibilityGraceUntil || 0));
           if (mpState.role === 'host') {
             let changed = false;
             for (const [pid, entry] of mpState.conns.entries()) {
-              if (now - entry.lastSeen > 22000) {
+              if (!inVisGrace && (now - entry.lastSeen > 22000)) {
                 try { entry.conn.close(); } catch (e) {}
                 mpState.conns.delete(pid);
                 mpState.players.delete(pid);
@@ -32092,7 +32849,7 @@ g.ShutoRoad={build};
               mpBroadcast(mpRosterPayload());
             }
           } else if (mpState.role === 'guest') {
-            if (mpState.lastHostSeenMs && now - mpState.lastHostSeenMs > 22000) {
+            if (!inVisGrace && mpState.lastHostSeenMs && (now - mpState.lastHostSeenMs > 22000)) {
               destroyMpSession('ホストとの接続が切断されました');
               menuActive = true;
               menuSubMode = 'multiplayer';
@@ -32107,7 +32864,7 @@ g.ShutoRoad={build};
         }, 1200);
       }
 
-      function beginMpSessionOnClient(course, mode, laps, collision, countdownRemainMs) {
+      function mpPrepareCourseOnClient(course, mode, laps, collision, onLoaded) {
         mpState.course = course;
         mpState.mode = mode;
         mpState.laps = laps;
@@ -32116,9 +32873,15 @@ g.ShutoRoad={build};
         mpState.trafficSeqOut = 0;
         mpState.trafficSnap = null;
         mpState.lastTrafficSentMs = 0;
-        mpState.phase = countdownRemainMs > 100 ? 'countdown' : 'racing';
-        mpState.countdownEndMs = performance.now() + Math.max(0, countdownRemainMs);
-        mpState.raceStartMs = mpState.countdownEndMs;
+        mpState.lapSectors = 0;
+        mpState.myLap = 1;
+        mpState.myProg = 0;
+        mpState.myFin = false;
+        mpState.myFinMs = 0;
+        mpState.prevNodeIdx = 0;
+        mpState.raceResultShown = false;
+        mpState.allFinAt = 0;
+        if (mpState.autoReturnTimer) { clearTimeout(mpState.autoReturnTimer); mpState.autoReturnTimer = null; }
 
         menuActive = false;
         carStudioOpen = false;
@@ -32141,8 +32904,354 @@ g.ShutoRoad={build};
           if (mpHudEl) mpHudEl.classList.remove('hidden');
           const roomEl = document.getElementById('mp-hud-room');
           if (roomEl) roomEl.textContent = `${mpState.roomName || ('ROOM: ' + mpState.roomCode)} (${mpState.roomCode})`;
-          mpToast(mode === 'race' ? `オンラインレース (${laps}周) 開始！` : 'オンラインフリーラン開始！');
+          if (typeof onLoaded === 'function') onLoaded();
         });
+      }
+
+      function beginMpSessionOnClient(course, mode, laps, collision, countdownRemainMs, alreadyPrepared = false) {
+        if (mpState.prepareTimer) { clearTimeout(mpState.prepareTimer); mpState.prepareTimer = null; }
+        mpState.myInGame = true;
+        const me = mpState.players.get(mpState.myId);
+        if (me) {
+          me.inGame = true;
+          me.lap = 1; me.prog = 0; me.fin = false; me.finMs = 0;
+        }
+        const finalizeStart = () => {
+          mpState.phase = countdownRemainMs > 100 ? 'countdown' : 'racing';
+          mpState.countdownEndMs = performance.now() + Math.max(0, countdownRemainMs);
+          mpState.raceStartMs = mpState.countdownEndMs;
+          mpPushProfileUpdate();
+          mpToast(mode === 'race' ? `オンラインレース (${laps}周) 開始！` : 'オンラインフリーラン開始！');
+        };
+        if (alreadyPrepared && mpState.course === course) {
+          applyMpSpawnPose();
+          syncRemoteMeshes();
+          finalizeStart();
+        } else {
+          mpPrepareCourseOnClient(course, mode, laps, collision, finalizeStart);
+        }
+      }
+
+      function mpReturnToLobbyFromRace(silent = false) {
+        if (mpState.prepareTimer) { clearTimeout(mpState.prepareTimer); mpState.prepareTimer = null; }
+        if (mpState.autoReturnTimer) { clearTimeout(mpState.autoReturnTimer); mpState.autoReturnTimer = null; }
+        mpState.phase = 'lobby';
+        mpState.myInGame = false;
+        mpState.lapSectors = 0;
+        mpState.raceResultShown = false;
+        mpState.allFinAt = 0;
+        const me = mpState.players.get(mpState.myId);
+        if (me) {
+          me.inGame = false;
+          me.lap = 1; me.prog = 0; me.fin = false; me.finMs = 0;
+        }
+        if (mpState.role === 'host') {
+          for (const pl of mpState.players.values()) {
+            pl.lap = 1; pl.prog = 0; pl.fin = false; pl.finMs = 0;
+            if (pl.id === mpState.myId) pl.inGame = false;
+          }
+          mpBroadcast(mpRosterPayload());
+        } else {
+          mpPushProfileUpdate();
+        }
+        if (mpHudEl) mpHudEl.classList.add('hidden');
+        if (mpCountdownEl) mpCountdownEl.classList.add('hidden');
+        menuActive = true;
+        menuSubMode = 'multiplayer';
+        syncHudVisibilityForMenu();
+        renderMainMenu();
+        if (!silent) mpToast('ロビーに戻りました');
+      }
+
+      function mpHandleHostPacket(peerId, conn, pkt) {
+        if (!mpIsValidPacket(pkt)) return;
+        const entry = mpState.conns.get(peerId);
+        const nowH = performance.now();
+        if (entry) entry.lastSeen = nowH;
+
+        if (pkt.t === 'hello') {
+          const maxP = mpState.maxPlayers || MP_MAX_PLAYERS;
+          const existingPl = mpState.players.get(peerId);
+          if (existingPl) {
+            if (entry) entry.conn = conn;
+            mpSend(conn, {
+              t: 'welcome',
+              youId: peerId, slot: existingPl.slot,
+              roomName: mpState.roomName, isPublic: !!mpState.isPublic, maxPlayers: maxP,
+              course: mpState.course, mode: mpState.mode, laps: mpState.laps, collision: mpState.collision,
+              physicsMode: mpState.physicsMode || liveSetup.physicsMode || 'real',
+              phase: mpState.phase,
+              countdownRemainMs: Math.max(0, mpState.countdownEndMs - nowH),
+              players: Array.from(mpState.players.values())
+            });
+            syncRemoteMeshes();
+            mpBroadcast(mpRosterPayload());
+            return;
+          }
+          if (mpState.players.size >= maxP) {
+            mpSend(conn, { t: 'room_full', maxPlayers: maxP });
+            setTimeout(() => { try { if (conn && conn.close) conn.close(); } catch (e) {} }, 200);
+            return;
+          }
+          const slot = entry ? entry.slot : 1;
+          const rawCar = String(pkt.car || 'r33');
+          const pObj = {
+            id: peerId, slot,
+            name: mpSanitizeName(pkt.name),
+            car: MP_ALLOWED_CARS.has(rawCar) ? rawCar : 'r33',
+            color: (mpSanitizeNum(pkt.color, 0, 0xffffff, 0xe2e8f0) | 0),
+            ready: false, pingMs: 0, isHost: false,
+            lap: 1, prog: 0, fin: false, finMs: 0
+          };
+          mpState.players.set(peerId, pObj);
+          mpSend(conn, {
+            t: 'welcome',
+            youId: peerId, slot,
+            roomName: mpState.roomName, isPublic: !!mpState.isPublic, maxPlayers: maxP,
+            course: mpState.course, mode: mpState.mode, laps: mpState.laps, collision: mpState.collision,
+            physicsMode: mpState.physicsMode || liveSetup.physicsMode || 'real',
+            phase: mpState.phase,
+            countdownRemainMs: Math.max(0, mpState.countdownEndMs - nowH),
+            players: Array.from(mpState.players.values())
+          });
+          syncRemoteMeshes();
+          mpBroadcast(mpRosterPayload());
+          mpAddChat('SYSTEM', `${pObj.name} が参加しました (${mpState.players.size}/${maxP})`, slot);
+          if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
+        } else if (pkt.t === 'profile') {
+          const pl = mpState.players.get(peerId);
+          if (pl && entry) {
+            if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, lastWarpMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
+            const isInGameTransition = (pkt.inGame !== undefined && !!pkt.inGame !== !!pl.inGame);
+            if (!isInGameTransition && (nowH - entry.rl.lastProfMs < 250)) return;
+            entry.rl.lastProfMs = nowH;
+            if (pkt.name !== undefined) pl.name = mpSanitizeName(pkt.name);
+            if (pkt.car !== undefined) { const c = String(pkt.car); if (MP_ALLOWED_CARS.has(c)) pl.car = c; }
+            if (pkt.color !== undefined) pl.color = (mpSanitizeNum(pkt.color, 0, 0xffffff, pl.color) | 0);
+            if (pkt.ready !== undefined) pl.ready = !!pkt.ready;
+            if (pkt.inGame !== undefined) pl.inGame = !!pkt.inGame;
+            syncRemoteMeshes();
+            mpBroadcast(mpRosterPayload());
+            if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
+          }
+        } else if (pkt.t === 'pose') {
+          let rem = mpState.remotes.get(peerId);
+          if (!rem) { syncRemoteMeshes(); rem = mpState.remotes.get(peerId); }
+          const pl = mpState.players.get(peerId);
+          if (rem && typeof pkt.seq === 'number' && Number.isFinite(pkt.seq) && pkt.seq > rem.lastSeq) {
+            const vPose = mpValidateGuestPose(entry, pl, rem, pkt, nowH);
+            if (!vPose) {
+              if (entry && entry.rl && entry.rl.strikes >= 8) {
+                mpAddChat('ANTI-CHEAT', `${pl ? pl.name : 'Guest'} をチート検知により切断しました`, pl ? pl.slot : 1);
+                try { if (conn && conn.close) conn.close(); } catch (e) {}
+              }
+              return;
+            }
+            rem.lastSeq = pkt.seq;
+            if (vPose.warp) rem.snapBuf.length = 0;
+            if (rem.lastArrMs > 0) {
+              const interMs = nowH - rem.lastArrMs;
+              const jSample = Math.min(100, Math.abs(interMs - 34));
+              rem.jitterMs = (rem.jitterMs || 18) * 0.8 + jSample * 0.2;
+            }
+            rem.lastArrMs = nowH;
+            rem.snapBuf.push({ t: nowH, ...vPose });
+            if (rem.snapBuf.length > 6) rem.snapBuf.shift();
+            if (pl) {
+              pl.lap = vPose.lap;
+              pl.prog = vPose.prog;
+              pl.fin = vPose.fin;
+              pl.finMs = vPose.finMs;
+            }
+          }
+        } else if (pkt.t === 'ping') {
+          if (entry) {
+            if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, lastWarpMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
+            if (nowH - (entry.rl.lastPingInMs || 0) < 200) return;
+            entry.rl.lastPingInMs = nowH;
+          }
+          mpSend(conn, { t: 'pong', ts: mpSanitizeNum(pkt.ts, 0, 1e15, nowH) });
+        } else if (pkt.t === 'chat') {
+          if (entry) {
+            if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, lastWarpMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
+            if (nowH - entry.rl.lastChatMs < 450) return;
+            entry.rl.lastChatMs = nowH;
+          }
+          const pl = mpState.players.get(peerId);
+          const nm = pl ? pl.name : 'Driver';
+          const sl = pl ? pl.slot : 1;
+          const cleanTxt = mpSanitizeChat(pkt.text);
+          if (!cleanTxt) return;
+          mpAddChat(nm, cleanTxt, sl);
+          mpBroadcast({ t: 'chat', name: nm, text: cleanTxt, slot: sl }, peerId);
+        } else if (pkt.t === 'ready_to_grid') {
+          if (mpState.phase === 'loading' && Number(pkt.token) === mpState.loadingToken) {
+            mpState.gridReadyPeers.add(peerId);
+            let allReady = mpState.gridReadyPeers.has(mpState.myId);
+            if (allReady) {
+              for (const pid of mpState.conns.keys()) {
+                if (!mpState.gridReadyPeers.has(pid)) { allReady = false; break; }
+              }
+            }
+            if (allReady) mpCommitCountdownStart(mpState.loadingToken);
+          }
+        } else if (pkt.t === 'leave') {
+          const pl = mpState.players.get(peerId);
+          if (pl) mpAddChat('SYSTEM', `${pl.name} が退出しました`, pl.slot);
+          mpState.conns.delete(peerId);
+          mpState.players.delete(peerId);
+          syncRemoteMeshes();
+          mpBroadcast(mpRosterPayload());
+          if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
+        }
+      }
+
+      function mpHandleGuestPacket(pkt, code, connectTimer) {
+        if (!mpIsValidPacket(pkt)) return;
+        const now = performance.now();
+        mpState.lastHostSeenMs = now;
+
+        if (pkt.t === 'room_full') {
+          if (connectTimer) clearTimeout(connectTimer);
+          const maxP = mpSanitizeNum(pkt.maxPlayers, 2, MP_MAX_PLAYERS, mpState.maxPlayers || MP_MAX_PLAYERS) | 0;
+          destroyMpSession(`このルームは満員 (${maxP}/${maxP}) です`);
+          return;
+        }
+        if (pkt.t === 'welcome') {
+          if (connectTimer) clearTimeout(connectTimer);
+          mpState.reconnectAttempts = 0;
+          mpState.active = true;
+          mpState.myId = pkt.youId;
+          mpState.mySlot = pkt.slot;
+          if (pkt.roomName) mpState.roomName = String(pkt.roomName).slice(0, 20);
+          if (pkt.isPublic !== undefined) mpState.isPublic = !!pkt.isPublic;
+          if (pkt.maxPlayers) mpState.maxPlayers = Math.max(2, Math.min(MP_MAX_PLAYERS, Number(pkt.maxPlayers)));
+          mpState.course = pkt.course;
+          mpState.mode = pkt.mode;
+          mpState.laps = pkt.laps;
+          mpState.collision = !!pkt.collision;
+          if (pkt.physicsMode === 'real' || pkt.physicsMode === 'existing') mpState.physicsMode = pkt.physicsMode;
+          mpState.players.clear();
+          (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
+          startMpHeartbeat();
+          if (pkt.phase === 'racing' || pkt.phase === 'countdown') {
+            if (menuActive || mpState.phase === 'connecting' || mpState.phase === 'lobby') {
+              beginMpSessionOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, pkt.countdownRemainMs || 0);
+            } else {
+              syncRemoteMeshes();
+            }
+          } else {
+            mpState.phase = 'lobby';
+            mpState.statusMsg = `ルーム ${code || mpState.roomCode} に参加しました！`;
+            mpState.statusErr = false;
+            renderMpLobbyView();
+          }
+        } else if (pkt.t === 'roster') {
+          if (pkt.roomName) mpState.roomName = String(pkt.roomName).slice(0, 20);
+          if (pkt.isPublic !== undefined) mpState.isPublic = !!pkt.isPublic;
+          if (pkt.maxPlayers) mpState.maxPlayers = Math.max(2, Math.min(MP_MAX_PLAYERS, Number(pkt.maxPlayers)));
+          mpState.course = pkt.course;
+          mpState.mode = pkt.mode;
+          mpState.laps = pkt.laps;
+          mpState.collision = !!pkt.collision;
+          if (pkt.physicsMode === 'real' || pkt.physicsMode === 'existing') mpState.physicsMode = pkt.physicsMode;
+          mpState.players.clear();
+          (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
+          const me = mpState.players.get(mpState.myId);
+          if (me) {
+            mpState.mySlot = me.slot;
+            mpState.myReady = !!me.ready;
+          }
+          syncRemoteMeshes();
+          if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
+        } else if (pkt.t === 'prepare_start') {
+          if (pkt.physicsMode === 'real' || pkt.physicsMode === 'existing') mpState.physicsMode = pkt.physicsMode;
+          mpState.loadingToken = Number(pkt.token) || 0;
+          mpState.phase = 'loading';
+          mpState.players.clear();
+          (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
+          const me = mpState.players.get(mpState.myId);
+          if (me) mpState.mySlot = me.slot;
+          if (mpCountdownEl) mpCountdownEl.classList.remove('hidden');
+          if (mpCountdownTextEl) mpCountdownTextEl.textContent = 'コース読込中...';
+          const tok = mpState.loadingToken;
+          mpPrepareCourseOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, () => {
+            if (mpState.active && mpState.hostConn && mpState.loadingToken === tok) {
+              mpSend(mpState.hostConn, { t: 'ready_to_grid', token: tok });
+              if (mpCountdownTextEl && mpState.phase === 'loading') mpCountdownTextEl.textContent = '開始待機中...';
+            }
+          });
+        } else if (pkt.t === 'start') {
+          if (pkt.physicsMode === 'real' || pkt.physicsMode === 'existing') mpState.physicsMode = pkt.physicsMode;
+          mpState.players.clear();
+          (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
+          const me = mpState.players.get(mpState.myId);
+          if (me) mpState.mySlot = me.slot;
+          const isPrepMatch = (mpState.phase === 'loading' && Number(pkt.token || 0) === mpState.loadingToken);
+          beginMpSessionOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, pkt.countdownMs || 3200, isPrepMatch);
+        } else if (pkt.t === 'world') {
+          const wList = Array.isArray(pkt.list) ? pkt.list.slice(0, MP_MAX_PLAYERS) : [];
+          for (const item of wList) {
+            if (!item || item.id === mpState.myId) continue;
+            let rem = mpState.remotes.get(item.id);
+            if (!rem) { syncRemoteMeshes(); rem = mpState.remotes.get(item.id); }
+            if (rem && typeof item.seq === 'number' && Number.isFinite(item.seq) && item.seq > rem.lastSeq) {
+              const sx = mpSanitizeNum(item.x, -25000, 25000, NaN);
+              const sy = mpSanitizeNum(item.y, -500, 1500, NaN);
+              const sz = mpSanitizeNum(item.z, -25000, 25000, NaN);
+              if (!Number.isFinite(sx) || !Number.isFinite(sy) || !Number.isFinite(sz)) continue;
+              rem.lastSeq = item.seq;
+              const lastSnap = rem.snapBuf.length ? rem.snapBuf[rem.snapBuf.length - 1] : null;
+              if (item.warp || (lastSnap && Math.hypot(sx - lastSnap.x, sz - lastSnap.z) > 18.0)) {
+                rem.snapBuf.length = 0;
+              }
+              if (rem.lastArrMs > 0) {
+                const interMs = now - rem.lastArrMs;
+                const jSample = Math.min(100, Math.abs(interMs - 40));
+                rem.jitterMs = (rem.jitterMs || 18) * 0.8 + jSample * 0.2;
+              }
+              rem.lastArrMs = now;
+              rem.snapBuf.push({
+                t: now,
+                x: sx, y: sy, z: sz,
+                yaw: mpWrapAnglePi(item.yaw),
+                pitch: mpSanitizeNum(item.pitch, -1.5, 1.5, 0),
+                roll: mpSanitizeNum(item.roll, -1.5, 1.5, 0),
+                vx: mpSanitizeNum(item.vx, -145, 145, 0),
+                vz: mpSanitizeNum(item.vz, -145, 145, 0),
+                steer: mpSanitizeNum(item.steer, -1.2, 1.2, 0),
+                brk: !!item.brk,
+                spd: mpSanitizeNum(item.spd, 0, 145, 0)
+              });
+              if (rem.snapBuf.length > 6) rem.snapBuf.shift();
+            }
+            const pl = mpState.players.get(item.id);
+            if (pl) {
+              pl.lap = item.lap || 1;
+              pl.prog = item.prog || 0;
+              pl.fin = !!item.fin;
+              pl.finMs = item.finMs || 0;
+            }
+          }
+        } else if (pkt.t === 'traffic') {
+          if (typeof pkt.seq === 'number' && Number.isFinite(pkt.seq) && (pkt.seq > (mpState.trafficSeqIn ?? -1) || pkt.seq <= 3 || (mpState.trafficSnap && mpState.trafficSnap.c !== pkt.c))) {
+            mpState.trafficSeqIn = pkt.seq;
+            mpState.trafficSnap = { c: pkt.c, t: now, d: pkt.d, dOpp: pkt.dOpp };
+          }
+        } else if (pkt.t === 'pong') {
+          mpState.pingMs = Math.max(1, Math.round(now - (pkt.ts || now)));
+          const pEl = document.getElementById('mp-hud-ping');
+          if (pEl) pEl.textContent = `${mpState.pingMs}ms`;
+        } else if (pkt.t === 'chat') {
+          mpAddChat(pkt.name, pkt.text, pkt.slot);
+        } else if (pkt.t === 'host_closed') {
+          if (connectTimer) clearTimeout(connectTimer);
+          destroyMpSession('ホストがルームを解散しました');
+          menuActive = true;
+          menuSubMode = 'multiplayer';
+          syncHudVisibilityForMenu();
+          renderMainMenu();
+        }
       }
 
       function mpCreateRoom(retryLeft = 3) {
@@ -32182,22 +33291,7 @@ g.ShutoRoad={build};
         mpState.statusErr = false;
         renderMpLobbyView();
 
-        const peer = new window.Peer(MP_PREFIX + code, {
-          host: '0.peerjs.com',
-          port: 443,
-          path: '/',
-          secure: true,
-          config: {
-            iceCandidatePoolSize: 8,
-            iceServers: [
-              { urls: 'stun:stun.l.google.com:19302' },
-              { urls: 'stun:stun1.l.google.com:19302' },
-              { urls: 'stun:stun2.l.google.com:19302' },
-              { urls: 'stun:stun3.l.google.com:19302' },
-              { urls: 'stun:stun.cloudflare.com:3478' }
-            ]
-          }
-        });
+        const peer = new window.Peer(MP_PREFIX + code, MP_PEER_OPTIONS);
         mpState.peer = peer;
 
         const createTimer = setTimeout(() => {
@@ -32251,17 +33345,24 @@ g.ShutoRoad={build};
         peer.on('connection', (conn) => {
           if (mpState.peer !== peer) return;
           conn.on('open', () => {
-            if (mpState.players.size >= (mpState.maxPlayers || MP_MAX_PLAYERS)) {
-              mpSend(conn, { t: 'room_full' });
+            const existingPl = mpState.players.get(conn.peer);
+            if (existingPl) {
+              const prevEntry = mpState.conns.get(conn.peer);
+              const prevRl = prevEntry && prevEntry.rl ? prevEntry.rl : null;
+              mpState.conns.set(conn.peer, { conn, slot: existingPl.slot, lastSeen: performance.now(), pingMs: existingPl.pingMs || 0, rl: prevRl });
+              return;
+            }
+            const maxP = mpState.maxPlayers || MP_MAX_PLAYERS;
+            if (mpState.players.size >= maxP) {
+              mpSend(conn, { t: 'room_full', maxPlayers: maxP });
               setTimeout(() => { try { conn.close(); } catch (e) {} }, 250);
               return;
             }
             const usedSlots = new Set(Array.from(mpState.players.values()).map(p => p.slot));
             let freeSlot = 0;
-            const maxP = mpState.maxPlayers || MP_MAX_PLAYERS;
             while (usedSlots.has(freeSlot) && freeSlot < maxP) freeSlot++;
             if (freeSlot >= maxP) {
-              mpSend(conn, { t: 'room_full' });
+              mpSend(conn, { t: 'room_full', maxPlayers: maxP });
               setTimeout(() => { try { conn.close(); } catch (e) {} }, 250);
               return;
             }
@@ -32269,108 +33370,7 @@ g.ShutoRoad={build};
           });
 
           conn.on('data', (pkt) => {
-            if (!mpIsValidPacket(pkt)) return;
-            const entry = mpState.conns.get(conn.peer);
-            if (entry) entry.lastSeen = performance.now();
-
-            const nowH = performance.now();
-            if (pkt.t === 'hello') {
-              if (mpState.players.has(conn.peer)) return;
-              if (mpState.players.size >= (mpState.maxPlayers || MP_MAX_PLAYERS)) {
-                mpSend(conn, { t: 'room_full' });
-                setTimeout(() => { try { conn.close(); } catch (e) {} }, 200);
-                return;
-              }
-              const slot = entry ? entry.slot : 1;
-              const rawCar = String(pkt.car || 'r33');
-              const pObj = {
-                id: conn.peer, slot,
-                name: mpSanitizeName(pkt.name),
-                car: MP_ALLOWED_CARS.has(rawCar) ? rawCar : 'r33',
-                color: (mpSanitizeNum(pkt.color, 0, 0xffffff, 0xe2e8f0) | 0),
-                ready: false, pingMs: 0, isHost: false,
-                lap: 1, prog: 0, fin: false, finMs: 0
-              };
-              mpState.players.set(conn.peer, pObj);
-              mpSend(conn, {
-                t: 'welcome',
-                youId: conn.peer, slot,
-                roomName: mpState.roomName, isPublic: !!mpState.isPublic, maxPlayers: mpState.maxPlayers || MP_MAX_PLAYERS,
-                course: mpState.course, mode: mpState.mode, laps: mpState.laps, collision: mpState.collision,
-                phase: mpState.phase,
-                countdownRemainMs: Math.max(0, mpState.countdownEndMs - nowH),
-                players: Array.from(mpState.players.values())
-              });
-              syncRemoteMeshes();
-              mpBroadcast(mpRosterPayload());
-              mpAddChat('SYSTEM', `${pObj.name} が参加しました (${mpState.players.size}/${mpState.maxPlayers || MP_MAX_PLAYERS})`, slot);
-              if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-            } else if (pkt.t === 'profile') {
-              const pl = mpState.players.get(conn.peer);
-              if (pl && entry) {
-                if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
-                if (nowH - entry.rl.lastProfMs < 250) return;
-                entry.rl.lastProfMs = nowH;
-                if (pkt.name !== undefined) pl.name = mpSanitizeName(pkt.name);
-                if (pkt.car !== undefined) { const c = String(pkt.car); if (MP_ALLOWED_CARS.has(c)) pl.car = c; }
-                if (pkt.color !== undefined) pl.color = (mpSanitizeNum(pkt.color, 0, 0xffffff, pl.color) | 0);
-                if (pkt.ready !== undefined) pl.ready = !!pkt.ready;
-                syncRemoteMeshes();
-                mpBroadcast(mpRosterPayload());
-                if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-              }
-            } else if (pkt.t === 'pose') {
-              let rem = mpState.remotes.get(conn.peer);
-              if (!rem) { syncRemoteMeshes(); rem = mpState.remotes.get(conn.peer); }
-              const pl = mpState.players.get(conn.peer);
-              if (rem && typeof pkt.seq === 'number' && Number.isFinite(pkt.seq) && pkt.seq > rem.lastSeq) {
-                const vPose = mpValidateGuestPose(entry, pl, rem, pkt, nowH);
-                if (!vPose) {
-                  if (entry && entry.rl && entry.rl.strikes >= 8) {
-                    mpAddChat('ANTI-CHEAT', `${pl ? pl.name : 'Guest'} をチート検知により切断しました`, pl ? pl.slot : 1);
-                    try { conn.close(); } catch (e) {}
-                  }
-                  return;
-                }
-                rem.lastSeq = pkt.seq;
-                rem.snapBuf.push({ t: nowH, ...vPose });
-                if (rem.snapBuf.length > 6) rem.snapBuf.shift();
-                if (pl) {
-                  pl.lap = vPose.lap;
-                  pl.prog = vPose.prog;
-                  pl.fin = vPose.fin;
-                  pl.finMs = vPose.finMs;
-                }
-              }
-            } else if (pkt.t === 'ping') {
-              if (entry) {
-                if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
-                if (nowH - (entry.rl.lastPingInMs || 0) < 200) return;
-                entry.rl.lastPingInMs = nowH;
-              }
-              mpSend(conn, { t: 'pong', ts: mpSanitizeNum(pkt.ts, 0, 1e15, nowH) });
-            } else if (pkt.t === 'chat') {
-              if (entry) {
-                if (!entry.rl) entry.rl = { lastPoseMs: 0, lastChatMs: 0, lastProfMs: 0, strikes: 0, lastX: null, lastZ: null, lastPoseT: 0, verifiedLap: 1 };
-                if (nowH - entry.rl.lastChatMs < 450) return;
-                entry.rl.lastChatMs = nowH;
-              }
-              const pl = mpState.players.get(conn.peer);
-              const nm = pl ? pl.name : 'Driver';
-              const sl = pl ? pl.slot : 1;
-              const cleanTxt = mpSanitizeChat(pkt.text);
-              if (!cleanTxt) return;
-              mpAddChat(nm, cleanTxt, sl);
-              mpBroadcast({ t: 'chat', name: nm, text: cleanTxt, slot: sl }, conn.peer);
-            } else if (pkt.t === 'leave') {
-              const pl = mpState.players.get(conn.peer);
-              if (pl) mpAddChat('SYSTEM', `${pl.name} が退出しました`, pl.slot);
-              mpState.conns.delete(conn.peer);
-              mpState.players.delete(conn.peer);
-              syncRemoteMeshes();
-              mpBroadcast(mpRosterPayload());
-              if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-            }
+            mpHandleHostPacket(conn.peer, conn, pkt);
           });
 
           conn.on('error', () => {
@@ -32378,6 +33378,8 @@ g.ShutoRoad={build};
           });
 
           conn.on('close', () => {
+            const curEntry = mpState.conns.get(conn.peer);
+            if (curEntry && curEntry.conn !== conn) return;
             const pl = mpState.players.get(conn.peer);
             if (pl) mpAddChat('SYSTEM', `${pl.name} が切断しました`, pl.slot);
             mpState.conns.delete(conn.peer);
@@ -32411,19 +33413,9 @@ g.ShutoRoad={build};
         mpState.statusErr = false;
         renderMpLobbyView();
 
-        const peer = new window.Peer(undefined, {
-          config: {
-            iceCandidatePoolSize: 8,
-            iceServers: [
-              { urls: 'stun:stun.l.google.com:19302' },
-              { urls: 'stun:stun1.l.google.com:19302' },
-              { urls: 'stun:stun2.l.google.com:19302' },
-              { urls: 'stun:stun3.l.google.com:19302' },
-              { urls: 'stun:stun.cloudflare.com:3478' }
-            ]
-          }
-        });
+        const peer = new window.Peer(undefined, MP_PEER_OPTIONS);
         mpState.peer = peer;
+        mpState.reconnectAttempts = 0;
 
         const connectTimer = setTimeout(() => {
           if (mpState.peer === peer && mpState.phase === 'connecting') {
@@ -32431,125 +33423,23 @@ g.ShutoRoad={build};
           }
         }, 10000);
 
-        peer.on('open', (id) => {
-          if (mpState.peer !== peer) return;
-          mpState.myId = id;
-          const conn = peer.connect(MP_PREFIX + code, { reliable: false, serialization: 'json' });
-          mpState.hostConn = conn;
-
+        function attachGuestConnHandlers(conn, isReconnect) {
           conn.on('open', () => {
-            if (mpState.peer !== peer) return;
+            if (mpState.peer !== peer || mpState.hostConn !== conn) return;
             mpState.lastHostSeenMs = performance.now();
+            mpState.reconnectAttempts = 0;
             mpSend(conn, {
               t: 'hello',
               name: mpState.myName,
               car: selectCarEl ? selectCarEl.value : 'r33',
               color: mpState.myColor
             });
+            if (isReconnect) mpToast('ホストへ再接続しました！');
           });
 
           conn.on('data', (pkt) => {
-            if (!mpIsValidPacket(pkt)) return;
-            mpState.lastHostSeenMs = performance.now();
-
-            if (pkt.t === 'room_full') {
-              clearTimeout(connectTimer);
-              destroyMpSession('このルームは満員 (6/6) です');
-              return;
-            }
-            if (pkt.t === 'welcome') {
-              clearTimeout(connectTimer);
-              mpState.active = true;
-              mpState.myId = pkt.youId;
-              mpState.mySlot = pkt.slot;
-              mpState.course = pkt.course;
-              mpState.mode = pkt.mode;
-              mpState.laps = pkt.laps;
-              mpState.collision = !!pkt.collision;
-              mpState.players.clear();
-              (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
-              startMpHeartbeat();
-              if (pkt.phase === 'racing' || pkt.phase === 'countdown') {
-                beginMpSessionOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, pkt.countdownRemainMs || 0);
-              } else {
-                mpState.phase = 'lobby';
-                mpState.statusMsg = `ルーム ${code} に参加しました！`;
-                mpState.statusErr = false;
-                renderMpLobbyView();
-              }
-            } else if (pkt.t === 'roster') {
-              mpState.course = pkt.course;
-              mpState.mode = pkt.mode;
-              mpState.laps = pkt.laps;
-              mpState.collision = !!pkt.collision;
-              mpState.players.clear();
-              (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
-              syncRemoteMeshes();
-              if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-            } else if (pkt.t === 'start') {
-              mpState.players.clear();
-              (Array.isArray(pkt.players) ? pkt.players.slice(0, MP_MAX_PLAYERS) : []).forEach(p => { const sp = mpSanitizePlayer(p); if (sp) mpState.players.set(sp.id, sp); });
-              const me = mpState.players.get(mpState.myId);
-              if (me) mpState.mySlot = me.slot;
-              beginMpSessionOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, pkt.countdownMs || 3200);
-            } else if (pkt.t === 'world') {
-              const now = performance.now();
-              const wList = Array.isArray(pkt.list) ? pkt.list.slice(0, MP_MAX_PLAYERS) : [];
-              for (const item of wList) {
-                if (!item || item.id === mpState.myId) continue;
-                let rem = mpState.remotes.get(item.id);
-                if (!rem) { syncRemoteMeshes(); rem = mpState.remotes.get(item.id); }
-                if (rem && typeof item.seq === 'number' && Number.isFinite(item.seq) && item.seq > rem.lastSeq) {
-                  const sx = mpSanitizeNum(item.x, -25000, 25000, NaN);
-                  const sy = mpSanitizeNum(item.y, -500, 1500, NaN);
-                  const sz = mpSanitizeNum(item.z, -25000, 25000, NaN);
-                  if (!Number.isFinite(sx) || !Number.isFinite(sy) || !Number.isFinite(sz)) continue;
-                  rem.lastSeq = item.seq;
-                  const lastSnap = rem.snapBuf.length ? rem.snapBuf[rem.snapBuf.length - 1] : null;
-                  if (item.warp || (lastSnap && Math.hypot(sx - lastSnap.x, sz - lastSnap.z) > 18.0)) {
-                    rem.snapBuf.length = 0;
-                  }
-                  rem.snapBuf.push({
-                    t: now,
-                    x: sx, y: sy, z: sz,
-                    yaw: mpWrapAnglePi(item.yaw),
-                    pitch: mpSanitizeNum(item.pitch, -1.5, 1.5, 0),
-                    roll: mpSanitizeNum(item.roll, -1.5, 1.5, 0),
-                    vx: mpSanitizeNum(item.vx, -145, 145, 0),
-                    vz: mpSanitizeNum(item.vz, -145, 145, 0),
-                    steer: mpSanitizeNum(item.steer, -1.2, 1.2, 0),
-                    brk: !!item.brk,
-                    spd: mpSanitizeNum(item.spd, 0, 145, 0)
-                  });
-                  if (rem.snapBuf.length > 6) rem.snapBuf.shift();
-                }
-                const pl = mpState.players.get(item.id);
-                if (pl) {
-                  pl.lap = item.lap || 1;
-                  pl.prog = item.prog || 0;
-                  pl.fin = !!item.fin;
-                  pl.finMs = item.finMs || 0;
-                }
-              }
-            } else if (pkt.t === 'traffic') {
-              if (typeof pkt.seq === 'number' && Number.isFinite(pkt.seq) && (pkt.seq > (mpState.trafficSeqIn ?? -1) || pkt.seq <= 3 || (mpState.trafficSnap && mpState.trafficSnap.c !== pkt.c))) {
-                mpState.trafficSeqIn = pkt.seq;
-                mpState.trafficSnap = { c: pkt.c, t: performance.now(), d: pkt.d, dOpp: pkt.dOpp };
-              }
-            } else if (pkt.t === 'pong') {
-              mpState.pingMs = Math.max(1, Math.round(performance.now() - (pkt.ts || performance.now())));
-              const pEl = document.getElementById('mp-hud-ping');
-              if (pEl) pEl.textContent = `${mpState.pingMs}ms`;
-            } else if (pkt.t === 'chat') {
-              mpAddChat(pkt.name, pkt.text, pkt.slot);
-            } else if (pkt.t === 'host_closed') {
-              clearTimeout(connectTimer);
-              destroyMpSession('ホストがルームを解散しました');
-              menuActive = true;
-              menuSubMode = 'multiplayer';
-              syncHudVisibilityForMenu();
-              renderMainMenu();
-            }
+            if (mpState.hostConn !== conn) return;
+            mpHandleGuestPacket(pkt, code, connectTimer);
           });
 
           conn.on('error', () => {
@@ -32557,24 +33447,42 @@ g.ShutoRoad={build};
           });
 
           conn.on('close', () => {
+            if (mpState.hostConn !== conn) return;
             clearTimeout(connectTimer);
             if (mpState.active && mpState.peer && !mpState.peer.destroyed && mpState.roomCode) {
-              mpToast('通信が一時的に途切れました。再接続を試行中...');
-              setTimeout(() => {
-                if (!mpState.active || !mpState.peer || mpState.peer.destroyed) return;
+              const attempt = (mpState.reconnectAttempts || 0) + 1;
+              if (attempt > 4) {
+                destroyMpSession('ホストとの接続が切断されました');
+                menuActive = true;
+                menuSubMode = 'multiplayer';
+                syncHudVisibilityForMenu();
+                renderMainMenu();
+                return;
+              }
+              mpState.reconnectAttempts = attempt;
+              const delayMs = Math.min(5000, 1500 + attempt * 1000);
+              mpToast(`通信が一時的に途切れました。再接続を試行中 (${attempt}/4)...`);
+              if (mpState.reconnectTimer) clearTimeout(mpState.reconnectTimer);
+              mpState.reconnectTimer = setTimeout(() => {
+                mpState.reconnectTimer = 0;
+                if (!mpState.active || mpState.peer !== peer || peer.destroyed) return;
                 if (mpState.hostConn && mpState.hostConn.open) return;
                 try {
-                  const reConn = mpState.peer.connect(MP_PREFIX + mpState.roomCode, { reliable: false, serialization: 'json' });
+                  const reConn = peer.connect(MP_PREFIX + mpState.roomCode, { reliable: true, serialization: 'json' });
                   mpState.hostConn = reConn;
-                  reConn.on('open', () => {
-                    mpState.lastHostSeenMs = performance.now();
-                    reConn.send({ t: 'hello', name: mpState.myName, car: selectCarEl ? selectCarEl.value : 'r33', color: mpState.myColor });
-                    mpToast('ホストへ再接続しました！');
-                  });
+                  attachGuestConnHandlers(reConn, true);
                 } catch (e) {}
-              }, 2000);
+              }, delayMs);
             }
           });
+        }
+
+        peer.on('open', (id) => {
+          if (mpState.peer !== peer) return;
+          mpState.myId = id;
+          const conn = peer.connect(MP_PREFIX + code, { reliable: true, serialization: 'json' });
+          mpState.hostConn = conn;
+          attachGuestConnHandlers(conn, false);
         });
 
         peer.on('disconnected', () => {
@@ -32620,66 +33528,21 @@ g.ShutoRoad={build};
           if (!msg || (msg.to !== 'HOST' && msg.to !== '*') || msg.from === myId) return;
           const from = msg.from;
           const pkt = msg.pkt;
-          if (!pkt) return;
+          if (!mpIsValidPacket(pkt)) return;
           let entry = mpState.conns.get(from);
           if (!entry && pkt.t === 'hello') {
-            if (mpState.players.size >= (mpState.maxPlayers || MP_MAX_PLAYERS)) {
-              bc.postMessage({ to: from, from: myId, pkt: { t: 'room_full' } });
+            const maxP = mpState.maxPlayers || MP_MAX_PLAYERS;
+            if (mpState.players.size >= maxP) {
+              bc.postMessage({ to: from, from: myId, pkt: { t: 'room_full', maxPlayers: maxP } });
               return;
             }
             const used = new Set(Array.from(mpState.players.values()).map(p => p.slot));
-            let sl = 0; while (used.has(sl) && sl < MP_MAX_PLAYERS) sl++;
+            let sl = 0; while (used.has(sl) && sl < maxP) sl++;
             const vConn = { open: true, send: (o) => bc.postMessage({ to: from, from: myId, pkt: o }), close: () => {} };
             entry = { conn: vConn, slot: sl, lastSeen: performance.now(), pingMs: 0 };
             mpState.conns.set(from, entry);
           }
-          if (entry) entry.lastSeen = performance.now();
-          if (pkt.t === 'hello') {
-            const sl = entry ? entry.slot : 1;
-            const pObj = {
-              id: from, slot: sl, name: String(pkt.name || 'Driver').slice(0, 12),
-              car: String(pkt.car || 'r33'), color: Number(pkt.color ?? 0xe2e8f0),
-              ready: false, pingMs: 0, isHost: false, lap: 1, prog: 0, fin: false, finMs: 0
-            };
-            mpState.players.set(from, pObj);
-            entry.conn.send({
-              t: 'welcome', youId: from, slot: sl,
-              course: mpState.course, mode: mpState.mode, laps: mpState.laps, collision: mpState.collision,
-              phase: mpState.phase, countdownRemainMs: Math.max(0, mpState.countdownEndMs - performance.now()),
-              players: Array.from(mpState.players.values())
-            });
-            syncRemoteMeshes();
-            mpBroadcast(mpRosterPayload());
-            if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-          } else if (pkt.t === 'profile') {
-            const pl = mpState.players.get(from);
-            if (pl) {
-              if (pkt.name !== undefined) pl.name = String(pkt.name).slice(0, 12);
-              if (pkt.car !== undefined) pl.car = String(pkt.car);
-              if (pkt.color !== undefined) pl.color = Number(pkt.color);
-              if (pkt.ready !== undefined) pl.ready = !!pkt.ready;
-              syncRemoteMeshes(); mpBroadcast(mpRosterPayload());
-              if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-            }
-          } else if (pkt.t === 'pose') {
-            let rem = mpState.remotes.get(from);
-            if (!rem) { syncRemoteMeshes(); rem = mpState.remotes.get(from); }
-            if (rem && typeof pkt.seq === 'number' && pkt.seq > rem.lastSeq) {
-              rem.lastSeq = pkt.seq;
-              rem.snapBuf.push({ t: performance.now(), x:+pkt.x||0, y:+pkt.y||0, z:+pkt.z||0, yaw:+pkt.yaw||0, pitch:+pkt.pitch||0, roll:+pkt.roll||0, vx:+pkt.vx||0, vz:+pkt.vz||0, steer:+pkt.steer||0, brk:!!pkt.brk, spd:+pkt.spd||0 });
-              if (rem.snapBuf.length > 6) rem.snapBuf.shift();
-            }
-          } else if (pkt.t === 'ping') {
-            if (entry) entry.conn.send({ t: 'pong', ts: pkt.ts });
-          } else if (pkt.t === 'chat') {
-            const pl = mpState.players.get(from);
-            mpAddChat(pl ? pl.name : 'Driver', pkt.text, pl ? pl.slot : 1);
-            mpBroadcast({ t: 'chat', name: pl ? pl.name : 'Driver', text: String(pkt.text || '').slice(0, 80), slot: pl ? pl.slot : 1 }, from);
-          } else if (pkt.t === 'leave') {
-            mpState.conns.delete(from); mpState.players.delete(from);
-            syncRemoteMeshes(); mpBroadcast(mpRosterPayload());
-            if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-          }
+          if (entry) mpHandleHostPacket(from, entry.conn, pkt);
         };
         startMpHeartbeat();
         renderMpLobbyView();
@@ -32713,72 +33576,71 @@ g.ShutoRoad={build};
         bc.onmessage = (ev) => {
           const msg = ev.data;
           if (!msg || (msg.to !== myId && msg.to !== '*') || msg.from === myId) return;
-          const pkt = msg.pkt;
-          if (!pkt) return;
-          mpState.lastHostSeenMs = performance.now();
-          if (pkt.t === 'room_full') { clearTimeout(tmr); destroyMpSession('満員 (6/6) です'); return; }
-          if (pkt.t === 'welcome') {
-            clearTimeout(tmr);
-            mpState.active = true; mpState.myId = pkt.youId; mpState.mySlot = pkt.slot;
-            if (pkt.roomName) mpState.roomName = String(pkt.roomName).slice(0, 20); if (pkt.isPublic !== undefined) mpState.isPublic = !!pkt.isPublic; if (pkt.maxPlayers) mpState.maxPlayers = Math.max(2, Math.min(MP_MAX_PLAYERS, Number(pkt.maxPlayers)));
-              mpState.course = pkt.course; mpState.mode = pkt.mode; mpState.laps = pkt.laps; mpState.collision = !!pkt.collision;
-            mpState.players.clear(); (pkt.players || []).forEach(p => mpState.players.set(p.id, p));
-            startMpHeartbeat();
-            if (pkt.phase === 'racing' || pkt.phase === 'countdown') beginMpSessionOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, pkt.countdownRemainMs || 0);
-            else { mpState.phase = 'lobby'; mpState.statusMsg = '同一端末ルームに参加しました！'; mpState.statusErr = false; renderMpLobbyView(); }
-          } else if (pkt.t === 'roster') {
-            if (pkt.roomName) mpState.roomName = String(pkt.roomName).slice(0, 20); if (pkt.isPublic !== undefined) mpState.isPublic = !!pkt.isPublic; if (pkt.maxPlayers) mpState.maxPlayers = Math.max(2, Math.min(MP_MAX_PLAYERS, Number(pkt.maxPlayers)));
-              mpState.course = pkt.course; mpState.mode = pkt.mode; mpState.laps = pkt.laps; mpState.collision = !!pkt.collision;
-            mpState.players.clear(); (pkt.players || []).forEach(p => mpState.players.set(p.id, p));
-            syncRemoteMeshes(); if (menuActive && menuSubMode === 'multiplayer') renderMpLobbyView();
-          } else if (pkt.t === 'start') {
-            mpState.players.clear(); (pkt.players || []).forEach(p => mpState.players.set(p.id, p));
-            const me = mpState.players.get(mpState.myId); if (me) mpState.mySlot = me.slot;
-            beginMpSessionOnClient(pkt.course, pkt.mode, pkt.laps, !!pkt.collision, pkt.countdownMs || 3200);
-          } else if (pkt.t === 'world') {
-            const now = performance.now();
-            for (const item of (pkt.list || [])) {
-              if (item.id === mpState.myId) continue;
-              let rem = mpState.remotes.get(item.id);
-              if (!rem) { syncRemoteMeshes(); rem = mpState.remotes.get(item.id); }
-              if (rem && typeof item.seq === 'number' && item.seq > rem.lastSeq) {
-                rem.lastSeq = item.seq;
-                rem.snapBuf.push({ t: now, x:+item.x||0, y:+item.y||0, z:+item.z||0, yaw:+item.yaw||0, pitch:+item.pitch||0, roll:+item.roll||0, vx:+item.vx||0, vz:+item.vz||0, steer:+item.steer||0, brk:!!item.brk, spd:+item.spd||0 });
-                if (rem.snapBuf.length > 6) rem.snapBuf.shift();
-              }
-            }
-          } else if (pkt.t === 'traffic') {
-              if (typeof pkt.seq === 'number' && Number.isFinite(pkt.seq) && (pkt.seq > (mpState.trafficSeqIn ?? -1) || pkt.seq <= 3 || (mpState.trafficSnap && mpState.trafficSnap.c !== pkt.c))) {
-                mpState.trafficSeqIn = pkt.seq;
-                mpState.trafficSnap = { c: pkt.c, t: performance.now(), d: pkt.d, dOpp: pkt.dOpp };
-              }
-            } else if (pkt.t === 'pong') {
-            mpState.pingMs = Math.max(1, Math.round(performance.now() - (pkt.ts || performance.now())));
-            const pEl = document.getElementById('mp-hud-ping'); if (pEl) pEl.textContent = `${mpState.pingMs}ms`;
-          } else if (pkt.t === 'chat') {
-            mpAddChat(pkt.name, pkt.text, pkt.slot);
-          } else if (pkt.t === 'host_closed') {
-            clearTimeout(tmr); destroyMpSession('ホストがルームを解散しました');
-            menuActive = true; menuSubMode = 'multiplayer'; syncHudVisibilityForMenu(); renderMainMenu();
-          }
+          mpHandleGuestPacket(msg.pkt, 'LOCAL', tmr);
         };
         vHostConn.send({ t: 'hello', name: mpState.myName, car: selectCarEl ? selectCarEl.value : 'r33', color: mpState.myColor });
       }
 
-      function mpHostStartSession() {
-        if (mpState.role !== 'host' || !mpState.active) return;
+      function mpCommitCountdownStart(token) {
+        if (mpState.role !== 'host' || !mpState.active || mpState.loadingToken !== token) return;
+        if (mpState.prepareTimer) { clearTimeout(mpState.prepareTimer); mpState.prepareTimer = null; }
         const countdownMs = mpState.mode === 'race' ? 3400 : 1200;
+        for (const pl of mpState.players.values()) {
+          pl.lap = 1; pl.prog = 0; pl.fin = false; pl.finMs = 0; pl.inGame = true;
+        }
         const payload = {
           t: 'start',
+          token,
           course: mpState.course,
           mode: mpState.mode,
           laps: mpState.laps,
           collision: mpState.collision,
+          physicsMode: mpState.physicsMode || liveSetup.physicsMode || 'real',
           countdownMs,
           players: Array.from(mpState.players.values())
         };
         mpBroadcast(payload);
-        beginMpSessionOnClient(mpState.course, mpState.mode, mpState.laps, mpState.collision, countdownMs);
+        beginMpSessionOnClient(mpState.course, mpState.mode, mpState.laps, mpState.collision, countdownMs, true);
+      }
+
+      function mpHostStartSession() {
+        if (mpState.role !== 'host' || !mpState.active) return;
+        const token = ++mpState.loadingToken;
+        mpState.gridReadyPeers.clear();
+        if (mpState.prepareTimer) { clearTimeout(mpState.prepareTimer); mpState.prepareTimer = null; }
+        const guestCount = mpState.conns.size;
+        if (guestCount === 0) {
+          mpCommitCountdownStart(token);
+          return;
+        }
+        mpState.phase = 'loading';
+        const prepPayload = {
+          t: 'prepare_start',
+          token,
+          course: mpState.course,
+          mode: mpState.mode,
+          laps: mpState.laps,
+          collision: mpState.collision,
+          physicsMode: mpState.physicsMode || liveSetup.physicsMode || 'real',
+          players: Array.from(mpState.players.values())
+        };
+        mpBroadcast(prepPayload);
+        mpPrepareCourseOnClient(mpState.course, mpState.mode, mpState.laps, mpState.collision, () => {
+          if (mpState.loadingToken !== token) return;
+          mpState.gridReadyPeers.add(mpState.myId);
+          if (mpCountdownEl) mpCountdownEl.classList.remove('hidden');
+          if (mpCountdownTextEl) mpCountdownTextEl.textContent = '全員のコース読込を待機中...';
+          let allReady = true;
+          for (const pid of mpState.conns.keys()) {
+            if (!mpState.gridReadyPeers.has(pid)) { allReady = false; break; }
+          }
+          if (allReady) mpCommitCountdownStart(token);
+        });
+        mpState.prepareTimer = setTimeout(() => {
+          if (mpState.role === 'host' && mpState.phase === 'loading' && mpState.loadingToken === token) {
+            mpCommitCountdownStart(token);
+          }
+        }, 12000);
       }
 
       function renderMpLobbyView() {
@@ -32913,7 +33775,7 @@ g.ShutoRoad={build};
               return `<div class="flex items-center justify-between px-2 py-1 rounded bg-slate-950/50 border border-white/5 text-[10px] mono text-slate-500"><span>#${i + 1} 空き</span><span>---</span></div>`;
             }
             const carLabel = (MENU_REGISTRY.quickOptions[0].options.find(o => o.value === p.car) || { label: p.car }).label;
-            const badge = p.isHost ? '<span class="text-orange-400 font-bold">HOST</span>' : (p.ready ? '<span class="text-emerald-400 font-bold">OK</span>' : '<span class="text-slate-400">WAIT</span>');
+            const badge = p.inGame ? '<span class="text-sky-400 font-bold">走行中</span>' : (p.isHost ? '<span class="text-orange-400 font-bold">HOST</span>' : (p.ready ? '<span class="text-emerald-400 font-bold">OK</span>' : '<span class="text-slate-400">待機</span>'));
             return `<div class="flex items-center justify-between px-2 py-1 rounded bg-slate-900/90 border border-white/10 text-[10px] mono">
               <span class="truncate max-w-[70%]"><span class="font-bold" style="color:${MP_SLOT_COLORS[i % MP_SLOT_COLORS.length]}">#${i + 1}</span> ${escHtml(p.name)} <span class="text-slate-400 text-[9px]">(${escHtml(carLabel)})</span></span>
               <span>${badge}</span>
@@ -33062,14 +33924,22 @@ g.ShutoRoad={build};
           copyBtn.textContent = 'コピー済!';
           setTimeout(() => { copyBtn.textContent = 'コピー'; }, 1400);
         });
+        const mpResetReadyAndBroadcast = () => {
+          let resetAny = false;
+          for (const pl of mpState.players.values()) {
+            if (!pl.isHost && pl.ready) { pl.ready = false; resetAny = true; }
+          }
+          if (resetAny) mpAddChat('SYSTEM', 'ホストがルールを変更したため準備状態をリセットしました');
+          mpBroadcast(mpRosterPayload());
+        };
         const hcEl = document.getElementById('mp-host-course');
-        if (hcEl) hcEl.addEventListener('change', () => { mpState.course = hcEl.value; if (mpState.course === 'drag' || mpState.course === 'touge') mpState.laps = 1; mpBroadcast(mpRosterPayload()); renderMpLobbyView(); });
+        if (hcEl) hcEl.addEventListener('change', () => { mpState.course = hcEl.value; if (mpState.course === 'drag' || mpState.course === 'touge') mpState.laps = 1; mpResetReadyAndBroadcast(); renderMpLobbyView(); });
         const hmEl = document.getElementById('mp-host-mode');
-        if (hmEl) hmEl.addEventListener('change', () => { mpState.mode = hmEl.value; mpBroadcast(mpRosterPayload()); renderMpLobbyView(); });
+        if (hmEl) hmEl.addEventListener('change', () => { mpState.mode = hmEl.value; mpResetReadyAndBroadcast(); renderMpLobbyView(); });
         const hcolEl = document.getElementById('mp-host-collision');
-        if (hcolEl) hcolEl.addEventListener('change', () => { mpState.collision = hcolEl.value === '1'; mpBroadcast(mpRosterPayload()); });
+        if (hcolEl) hcolEl.addEventListener('change', () => { mpState.collision = hcolEl.value === '1'; mpResetReadyAndBroadcast(); renderMpLobbyView(); });
         const hlapEl = document.getElementById('mp-host-laps');
-        if (hlapEl) hlapEl.addEventListener('change', () => { mpState.laps = Number(hlapEl.value) || 1; mpBroadcast(mpRosterPayload()); });
+        if (hlapEl) hlapEl.addEventListener('change', () => { mpState.laps = Number(hlapEl.value) || 1; mpResetReadyAndBroadcast(); renderMpLobbyView(); });
 
         const startBtn = document.getElementById('mp-btn-start');
         if (startBtn) startBtn.addEventListener('click', () => mpHostStartSession());
@@ -33087,10 +33957,10 @@ g.ShutoRoad={build};
         const curCar = selectCarEl ? selectCarEl.value : 'r33';
         if (mpState.role === 'host' && mpState.active) {
           const me = mpState.players.get(mpState.myId);
-          if (me) { me.name = mpState.myName; me.car = curCar; me.color = mpState.myColor; }
+          if (me) { me.name = mpState.myName; me.car = curCar; me.color = mpState.myColor; me.inGame = !!mpState.myInGame; }
           mpBroadcast(mpRosterPayload());
         } else if (mpState.role === 'guest' && mpState.active && mpState.hostConn) {
-          mpSend(mpState.hostConn, { t: 'profile', name: mpState.myName, car: curCar, color: mpState.myColor, ready: mpState.myReady });
+          mpSend(mpState.hostConn, { t: 'profile', name: mpState.myName, car: curCar, color: mpState.myColor, ready: mpState.myReady, inGame: !!mpState.myInGame });
         }
       }
 
@@ -33107,13 +33977,7 @@ g.ShutoRoad={build};
         document.getElementById('mp-hud-room-menu')?.classList.toggle('hidden');
       });
       document.getElementById('mp-hud-lobby')?.addEventListener('click', () => {
-        mpState.phase = 'lobby';
-        if (mpHudEl) mpHudEl.classList.add('hidden');
-        if (mpCountdownEl) mpCountdownEl.classList.add('hidden');
-        menuActive = true;
-        menuSubMode = 'multiplayer';
-        syncHudVisibilityForMenu();
-        renderMainMenu();
+        mpReturnToLobbyFromRace(true);
       });
       document.getElementById('mp-hud-leave')?.addEventListener('click', () => {
         destroyMpSession();
@@ -33128,6 +33992,27 @@ g.ShutoRoad={build};
       document.getElementById('mp-hud-chat-send')?.addEventListener('click', () => {
         const inp = document.getElementById('mp-hud-chat-input');
         if (inp && inp.value.trim()) { sendMpChat(inp.value.trim()); inp.value = ''; }
+      });
+      document.getElementById('mp-hud-chat-input')?.addEventListener('keydown', (e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter' && !e.isComposing) {
+          e.preventDefault();
+          const inp = e.currentTarget;
+          if (inp && inp.value.trim()) { sendMpChat(inp.value.trim()); inp.value = ''; }
+        }
+      });
+      document.addEventListener('visibilitychange', () => {
+        if (!mpState.active) return;
+        const nowV = performance.now();
+        mpState.visibilityGraceUntil = nowV + 12000;
+        if (!document.hidden) {
+          mpState.lastHostSeenMs = nowV;
+          if (mpState.role === 'host') {
+            for (const entry of mpState.conns.values()) entry.lastSeen = nowV;
+          } else if (mpState.hostConn) {
+            mpSend(mpState.hostConn, { t: 'ping', ts: nowV });
+          }
+        }
       });
       function sendMpChat(txt) {
         const clean = String(txt || '').trim().slice(0, 80);
@@ -33163,24 +34048,17 @@ g.ShutoRoad={build};
           }
         }
 
-        // 2. Track lap/progress in MP Race
+        // 2. Track lap/progress in MP Race (4-sector checkpoint gates)
         if (mpState.mode === 'race' && mpState.phase === 'racing' && !mpState.myFin) {
-          if ((mpState.course === 'bayline' && baylineBuilt && baylineNodes.length > 0) || (mpState.course === 'shuto' && shutoBuilt && shutoNodes.length > 0)) {
-            const arrN = mpState.course === 'bayline' ? baylineNodes : shutoNodes;
-            const cur = mpState.course === 'bayline' ? (baylineClosestIdx || 0) : (shutoClosestIdx || 0);
-            const N = arrN.length;
-            if (mpState.prevNodeIdx > N * 0.8 && cur < N * 0.2) mpState.myLap++;
-            mpState.prevNodeIdx = cur;
-            mpState.myProg = (mpState.myLap - 1) * N + cur;
-            if (mpState.myLap > mpState.laps) {
-              mpState.myFin = true;
-              mpState.myFinMs = Math.round(now - mpState.raceStartMs);
-              mpToast('ゴール！');
+          const advanceLoopLap = (cur, N) => {
+            const frac = N > 0 ? (cur / N) : 0;
+            if (frac >= 0.20 && frac < 0.40) mpState.lapSectors |= 1;
+            else if (frac >= 0.45 && frac < 0.65 && (mpState.lapSectors & 1)) mpState.lapSectors |= 2;
+            else if (frac >= 0.70 && frac < 0.90 && (mpState.lapSectors & 2)) mpState.lapSectors |= 4;
+            if (mpState.prevNodeIdx > N * 0.8 && cur < N * 0.2 && (mpState.lapSectors & 7) === 7) {
+              mpState.myLap++;
+              mpState.lapSectors = 0;
             }
-          } else if (mpState.course === 'nring' && nringBuilt && nringNodes.length > 0) {
-            const N = nringNodes.length;
-            const cur = nringClosestIdx || 0;
-            if (mpState.prevNodeIdx > N * 0.8 && cur < N * 0.2) mpState.myLap++;
             mpState.prevNodeIdx = cur;
             mpState.myProg = (mpState.myLap - 1) * N + cur;
             if (mpState.myLap > mpState.laps) {
@@ -33188,6 +34066,13 @@ g.ShutoRoad={build};
               mpState.myFinMs = Math.round(now - mpState.raceStartMs);
               mpToast(`ゴール！ タイム ${(mpState.myFinMs / 1000).toFixed(2)}s`);
             }
+          };
+          if ((mpState.course === 'bayline' && baylineBuilt && baylineNodes.length > 0) || (mpState.course === 'shuto' && shutoBuilt && shutoNodes.length > 0)) {
+            const arrN = mpState.course === 'bayline' ? baylineNodes : shutoNodes;
+            const cur = mpState.course === 'bayline' ? (baylineClosestIdx || 0) : (shutoClosestIdx || 0);
+            advanceLoopLap(cur, arrN.length);
+          } else if (mpState.course === 'nring' && nringBuilt && nringNodes.length > 0) {
+            advanceLoopLap(nringClosestIdx || 0, nringNodes.length);
           } else if (mpState.course === 'touge' && tougeNodes && tougeNodes.length > 0) {
             const N = tougeNodes.length;
             const cur = tougeClosestIdx || 0;
@@ -33205,15 +34090,28 @@ g.ShutoRoad={build};
               mpToast(`ゴール！ タイム ${(mpState.myFinMs / 1000).toFixed(2)}s`);
             }
           } else if (mpState.course === 'circuit' && circuitNodes && circuitNodes.length > 0) {
-            const N = circuitNodes.length;
-            const cur = circuitClosestIdx || 0;
-            if (mpState.prevNodeIdx > N * 0.8 && cur < N * 0.2) mpState.myLap++;
-            mpState.prevNodeIdx = cur;
-            mpState.myProg = (mpState.myLap - 1) * N + cur;
-            if (mpState.myLap > mpState.laps) {
-              mpState.myFin = true;
-              mpState.myFinMs = Math.round(now - mpState.raceStartMs);
-              mpToast(`ゴール！ タイム ${(mpState.myFinMs / 1000).toFixed(2)}s`);
+            advanceLoopLap(circuitClosestIdx || 0, circuitNodes.length);
+          }
+        }
+
+        // 2b. Online race finish result & auto-return to lobby
+        if (mpState.mode === 'race' && mpState.phase === 'racing') {
+          const allPl = Array.from(mpState.players.values());
+          const allFinished = allPl.length > 0 && allPl.every(p => p.fin);
+          if (allFinished && !mpState.allFinAt) mpState.allFinAt = now;
+          if (!mpState.raceResultShown && (allFinished || (mpState.myFin && (now - mpState.raceStartMs) > 0 && allPl.length === 1))) {
+            mpState.raceResultShown = true;
+            const ranked = allPl.slice().sort((a, b) => {
+              if (a.fin && b.fin) return a.finMs - b.finMs;
+              if (a.fin !== b.fin) return a.fin ? -1 : 1;
+              return (b.prog || 0) - (a.prog || 0);
+            });
+            const summary = ranked.map((p, i) => `${i + 1}位:${p.name}`).join(' / ');
+            mpToast(`レース終了！ ${summary}（8秒後にロビーへ戻ります）`);
+            if (!mpState.autoReturnTimer) {
+              mpState.autoReturnTimer = setTimeout(() => {
+                if (mpState.active && mpState.phase === 'racing') mpReturnToLobbyFromRace(false);
+              }, 8000);
             }
           }
         }
@@ -33267,8 +34165,10 @@ g.ShutoRoad={build};
             const last = rem.snapBuf[rem.snapBuf.length - 1];
             const pl = mpState.players.get(pid);
             if (last) {
+              const isRemWarp = !!last.warp;
+              last.warp = false;
               list.push({
-                id: pid, seq: rem.lastSeq,
+                id: pid, seq: rem.lastSeq, warp: isRemWarp,
                 x: +last.x.toFixed(3), y: +last.y.toFixed(3), z: +last.z.toFixed(3),
                 yaw: +last.yaw.toFixed(4), pitch: +last.pitch.toFixed(3), roll: +last.roll.toFixed(3),
                 vx: +last.vx.toFixed(2), vz: +last.vz.toFixed(2),
@@ -33317,22 +34217,37 @@ g.ShutoRoad={build};
           }
         }
 
-        // 4. Interpolate & animate all remote vehicles smoothly (75ms buffer + bounded dead reckoning)
-        const renderT = now - 75;
+        // 4. Interpolate & animate all remote vehicles smoothly (adaptive 60-140ms jitter buffer + bounded 3D extrapolation)
         const lerpAng = (a, b, t) => a + Math.atan2(Math.sin(b - a), Math.cos(b - a)) * t;
+        const isGhostNow = (!mpState.collision || now <= mpState.spawnGhostUntil);
         for (const [pid, rem] of mpState.remotes.entries()) {
           const buf = rem.snapBuf;
           if (buf.length === 0) { rem.root.visible = false; continue; }
           rem.root.visible = true;
+          const bufDelayMs = THREE.MathUtils.clamp(60 + (rem.jitterMs || 18) * 1.15, 60, 140);
+          const renderT = now - bufDelayMs;
           let tx = rem.x, ty = rem.y, tz = rem.z, tyaw = rem.yaw, tp = rem.pitch, tr = rem.roll, tsteer = 0, tbrk = false, tspd = rem.speed;
           if (buf.length === 1 || renderT <= buf[0].t) {
             const s = buf[0];
             tx = s.x; ty = s.y; tz = s.z; tyaw = s.yaw; tp = s.pitch; tr = s.roll; tsteer = s.steer; tbrk = s.brk; tspd = s.spd;
           } else if (renderT >= buf[buf.length - 1].t) {
             const s = buf[buf.length - 1];
+            const sPrev = buf.length >= 2 ? buf[buf.length - 2] : null;
             const extSec = Math.min(0.18, (renderT - s.t) / 1000) * 0.85;
-            tx = s.x + s.vx * extSec; ty = s.y; tz = s.z + s.vz * extSec;
-            tyaw = s.yaw; tp = s.pitch; tr = s.roll; tsteer = s.steer; tbrk = s.brk; tspd = s.spd;
+            tx = s.x + s.vx * extSec; tz = s.z + s.vz * extSec;
+            if (sPrev && (s.t - sPrev.t) > 15 && Math.hypot(s.x - sPrev.x, s.z - sPrev.z) < 20) {
+              const spanS = (s.t - sPrev.t) * 0.001;
+              const vy = THREE.MathUtils.clamp((s.y - sPrev.y) / spanS, -8, 8);
+              const dyaw = Math.atan2(Math.sin(s.yaw - sPrev.yaw), Math.cos(s.yaw - sPrev.yaw));
+              const yawRate = THREE.MathUtils.clamp(dyaw / spanS, -3.5, 3.5);
+              const pitchRate = THREE.MathUtils.clamp((s.pitch - sPrev.pitch) / spanS, -1.5, 1.5);
+              ty = s.y + vy * extSec;
+              tyaw = s.yaw + yawRate * extSec;
+              tp = s.pitch + pitchRate * extSec;
+            } else {
+              ty = s.y; tyaw = s.yaw; tp = s.pitch;
+            }
+            tr = s.roll; tsteer = s.steer; tbrk = s.brk; tspd = s.spd;
           } else {
             let i = 0;
             while (i < buf.length - 2 && buf[i + 1].t < renderT) i++;
@@ -33356,6 +34271,22 @@ g.ShutoRoad={build};
           rem.root.position.set(tx, ty, tz);
           rem.root.rotation.set(0, tyaw, 0);
           rem.chassis.rotation.set(tp, 0, tr);
+          if (rem.ghostMats && rem.isGhostVisual !== isGhostNow) {
+            rem.isGhostVisual = isGhostNow;
+            for (const m of rem.ghostMats) {
+              if (!m) continue;
+              if (isGhostNow) {
+                m.transparent = true;
+                m.opacity = Math.min(m.userData._origOpacity ?? 1, 0.52);
+                m.depthWrite = false;
+              } else {
+                m.opacity = m.userData._origOpacity ?? 1;
+                m.transparent = !!m.userData._origTransparent;
+                m.depthWrite = m.userData._origDepthWrite ?? true;
+              }
+              m.needsUpdate = true;
+            }
+          }
           if (rem.brakeMat) rem.brakeMat.emissiveIntensity = tbrk ? 1.85 : 0.16;
           rem.wheelSpinAngle = (rem.wheelSpinAngle + (tspd / 0.32) * dt) % (Math.PI * 2);
           for (const w of rem.wheels) {
@@ -33372,11 +34303,14 @@ g.ShutoRoad={build};
             if (dist > 0.05 && dist < minSep && Math.abs(state.y - ty) < 1.8) {
               const nx = dx / dist, nz = dz / dist;
               const overlap = minSep - dist;
-              state.x += nx * overlap * 0.55;
-              state.z += nz * overlap * 0.55;
-              const relVn = state.vx * nx + state.vz * nz;
+              state.x += nx * overlap * 0.5;
+              state.z += nz * overlap * 0.5;
+              const lastS = buf[buf.length - 1];
+              const rvx = lastS ? (lastS.vx || 0) : 0;
+              const rvz = lastS ? (lastS.vz || 0) : 0;
+              const relVn = (state.vx - rvx) * nx + (state.vz - rvz) * nz;
               if (relVn < 0) {
-                const imp = Math.min(7.5, -relVn * 0.85);
+                const imp = Math.min(6.5, -relVn * 0.68);
                 state.vx += nx * imp;
                 state.vz += nz * imp;
               }
@@ -33507,6 +34441,7 @@ g.ShutoRoad={build};
         }
         if (typeof stepMultiplayer === 'function') stepMultiplayer(now, clampedDt, simRunning);
         updateNringRacingLine(now, clampedDt);
+        updateShutoRacingLine(now, clampedDt);
         updateProximityRadarAndDelta(clampedDt);
         updateCamera(clampedDt);
         if (activeWorld === 'nring' && typeof updateNringChunks === 'function') updateNringChunks(camera.position.x, camera.position.z, false);
@@ -33562,7 +34497,7 @@ g.ShutoRoad={build};
         if (typeof flowReflUniforms !== 'undefined') {
           const inShowroom = !!(typeof showcaseWorldGroup !== 'undefined' && showcaseWorldGroup.visible);
           flowReflUniforms.uFlowActive.value = (!inShowroom && simRunning) ? 1.0 : 0.0;
-          flowReflUniforms.uFlowNight.value = (typeof timeOfDay !== 'undefined' && timeOfDay === 'night') ? 1.0 : 0.0;
+          flowReflUniforms.uFlowNight.value = (typeof timeOfDay !== 'undefined' && timeOfDay === 'night') ? 1.0 : ((typeof timeOfDay !== 'undefined' && timeOfDay === 'dusk') ? 0.55 : 0.0);
           if (!inShowroom && simRunning && !pauseActive) {
             flowReflUniforms.uFlowDist.value = (flowReflUniforms.uFlowDist.value + state.speed * Math.min(realDt, 0.05)) % 2000.0;
           }
@@ -33603,7 +34538,7 @@ g.ShutoRoad={build};
           const targetAdapt = inTunAdapt ? (timeOfDay === 'night' ? 0.18 : 0.26) : 0.0;
           const adaptRate = inTunAdapt ? 1.45 : 2.35;
           eyeAdaptOffset += (targetAdapt - eyeAdaptOffset) * Math.min(1, clampedDt * adaptRate);
-          const needMobileBloom = (timeOfDay === 'night') || (typeof showcaseWorldGroup !== 'undefined' && showcaseWorldGroup.visible) || inTunAdapt || Math.abs(eyeAdaptOffset) > 0.02;
+          const needMobileBloom = (timeOfDay === 'night' || timeOfDay === 'dusk') || (typeof showcaseWorldGroup !== 'undefined' && showcaseWorldGroup.visible) || inTunAdapt || Math.abs(eyeAdaptOffset) > 0.02;
           const needMobilePostFx = needMobileBloom || (window.__fxSpeedBlurEnabled !== false);
           const usePostFx = postFxReady && powerMode === 'normal' && (!isMobileLike || needMobilePostFx) && sceneRT && brightRT && blurHRT && blurVRT && postQuad;
           if (usePostFx) {
@@ -33664,7 +34599,7 @@ g.ShutoRoad={build};
             compositeMat.uniforms.tDiffuse.value = sceneRT.texture;
             compositeMat.uniforms.tBloom.value = blurVRT.texture;
             compositeMat.uniforms.uExposure.value = Math.max(0.65, (renderer.toneMappingExposure || 1.0) + eyeAdaptOffset);
-            compositeMat.uniforms.uBloomStrength.value = runBloom ? ((timeOfDay === 'night' || inTunAdapt) ? 0.52 : 0.34) : 0.0;
+            compositeMat.uniforms.uBloomStrength.value = runBloom ? ((timeOfDay === 'night' || inTunAdapt) ? 0.52 : (timeOfDay === 'dusk' ? 0.44 : 0.34)) : 0.0;
             compositeMat.uniforms.uSkipFxaa.value = (isMobileLike && !runBloom) ? 1.0 : 0.0;
             compositeMat.uniforms.uSpeedBlur.value = blurOn ? (spdNorm * spdNorm * 0.017) : 0.0;
             compositeMat.uniforms.uTurnBlur.value = blurOn ? animate._turnBlurSmoothed : 0.0;
@@ -33750,6 +34685,85 @@ g.ShutoRoad={build};
         }
 
         let pipCalls = 0, pipTris = 0;
+        if (!skipUltraCoverRender && document.body.classList.contains('hud-non-touch') && !menuActive && powerMode !== 'ultra' && !window.__mirrorCollapsed) {
+          try {
+            const vpEl = document.getElementById('rearview-mirror-viewport');
+            if (vpEl && typeof THREE.WebGLRenderTarget === 'function' && typeof THREE.ShaderMaterial === 'function') {
+              const rect = vpEl.getBoundingClientRect();
+              if (rect.width > 40 && rect.height > 20) {
+                if (!window.__mirrorSys) {
+                  const mRt = new THREE.WebGLRenderTarget(480, 132, { minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: true });
+                  const mCam = new THREE.PerspectiveCamera(46, rect.width / rect.height, 0.4, 720);
+                  const mMat = new THREE.ShaderMaterial({
+                    uniforms: {
+                      tMirror: { value: mRt.texture },
+                      uExposure: { value: 1.0 }
+                    },
+                    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+                    fragmentShader: `
+                      uniform sampler2D tMirror;
+                      uniform float uExposure;
+                      varying vec2 vUv;
+                      void main(){
+                        vec2 uv = vec2(1.0 - vUv.x, vUv.y);
+                        vec3 col = texture2D(tMirror, uv).rgb * uExposure;
+                        col = (col * (2.51 * col + 0.03)) / (col * (2.43 * col + 0.59) + 0.14);
+                        col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+                        float dx = (vUv.x - 0.5) * 1.9;
+                        float dy = (vUv.y - 0.5) * 1.9;
+                        float vig = 1.0 - smoothstep(0.55, 1.25, sqrt(dx * dx + dy * dy)) * 0.24;
+                        gl_FragColor = vec4(col * vig, 1.0);
+                      }
+                    `,
+                    depthTest: false,
+                    depthWrite: false
+                  });
+                  const mScene = new THREE.Scene();
+                  const mOrtho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+                  const mQuad = new THREE.Mesh(new THREE.PlaneBufferGeometry(2, 2), mMat);
+                  mQuad.frustumCulled = false;
+                  mScene.add(mQuad);
+                  window.__mirrorSys = { rt: mRt, cam: mCam, mat: mMat, scene: mScene, ortho: mOrtho };
+                }
+                const ms = window.__mirrorSys;
+                ms.cam.aspect = rect.width / rect.height;
+                ms.cam.updateProjectionMatrix();
+                const fx = Math.sin(state.yaw);
+                const fz = Math.cos(state.yaw);
+                const mBaseY = (typeof carRoot !== 'undefined' && carRoot) ? carRoot.position.y : state.y;
+                const mBaseX = (typeof carRoot !== 'undefined' && carRoot) ? carRoot.position.x : state.x;
+                const mBaseZ = (typeof carRoot !== 'undefined' && carRoot) ? carRoot.position.z : state.z;
+                ms.cam.position.set(mBaseX - fx * 0.65, mBaseY + 1.56, mBaseZ - fz * 0.65);
+                ms.cam.lookAt(mBaseX - fx * 45.0, mBaseY + 1.35, mBaseZ - fz * 45.0);
+                ms.mat.uniforms.uExposure.value = Math.max(0.85, (renderer.toneMappingExposure || 1.0) + (typeof eyeAdaptOffset !== 'undefined' ? eyeAdaptOffset : 0));
+
+                const prevCarVisMir = (typeof carRoot !== 'undefined' && carRoot) ? carRoot.visible : true;
+                if (typeof carRoot !== 'undefined' && carRoot) carRoot.visible = false;
+                renderer.setRenderTarget(ms.rt);
+                renderer.setScissorTest(false);
+                renderer.clear(true, true, true);
+                renderer.render(scene, ms.cam);
+                if (typeof carRoot !== 'undefined' && carRoot) carRoot.visible = prevCarVisMir;
+
+                const cRect = renderer.domElement.getBoundingClientRect();
+                const vx = Math.round(rect.left - cRect.left);
+                const vy = Math.round(cRect.bottom - rect.bottom);
+                const vw = Math.max(1, Math.round(rect.width));
+                const vh = Math.max(1, Math.round(rect.height));
+                const prevAutoClear = renderer.autoClear;
+                renderer.autoClear = false;
+                renderer.setRenderTarget(null);
+                renderer.setScissorTest(true);
+                renderer.setViewport(vx, vy, vw, vh);
+                renderer.setScissor(vx, vy, vw, vh);
+                renderer.render(ms.scene, ms.ortho);
+                renderer.setScissorTest(false);
+                renderer.setViewport(0, 0, window.innerWidth, window.innerHeight);
+                renderer.autoClear = prevAutoClear;
+              }
+            }
+          } catch (_mirErr) {}
+        }
 
         if (verifyOpen) {
           const tEnd = performance.now();
@@ -33964,7 +34978,7 @@ g.ShutoRoad={build};
         panel?.querySelectorAll('[data-dev-warp]').forEach(wb => {
           wb.addEventListener('click', () => {
             const loc = wb.getAttribute('data-dev-warp');
-            if (loc === 'night') { if (typeof setTimeOfDay === 'function') setTimeOfDay(timeOfDay === 'night' ? 'day' : 'night'); return; }
+            if (loc === 'night') { if (typeof setTimeOfDay === 'function') setTimeOfDay(nextTimeOfDay(timeOfDay)); return; }
             if (activeWorld !== 'shuto') {
               menuActive = false;
               if (typeof preDriveStage !== 'undefined') preDriveStage.active = false;

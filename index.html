@@ -2639,7 +2639,7 @@
   <script>
     (() => {
       'use strict';
-      const GAME_VERSION = 'β14.53';
+      const GAME_VERSION = 'β14.70';
       const UmouSettings = (() => {
         const KEY = 'umou_settings_v1';
         const DEFAULTS = {
@@ -16558,14 +16558,14 @@
 
           // β14.9.1: 380 km/h AWD Interceptor (AWD traction circle, curve-only trail braking, high-speed curve tracking, weaveAvg 240.2 km/h)
           let vCurveCap = 105.6;
-          const latGCap = 14.5; // β14.53: balanced pursuit cornering limit (fix falling behind)
+          const latGCap = 15.18; // β14.54: RL-optimized pursuit cornering limit (<230s main lap)
           for (const offK of [0, 4, 8, 13, 19, 27, 37, 49, 63, 78]) {
             const kk = closed ? (((idxI + offK * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + offK * u.dir, 0, N_s - 1);
             const kn = arr[kk];
             if (kn) {
               const kAbs = Math.abs(kn.kap || 0);
               const vCorner = Math.sqrt(latGCap / Math.max(0.00035, kAbs));
-              const vAllow = Math.sqrt(vCorner * vCorner + 2.0 * 10.2 * Math.max(0, offK * segLen));
+              const vAllow = Math.sqrt(vCorner * vCorner + 2.0 * 15.82 * Math.max(0, offK * segLen));
               if (vAllow < vCurveCap) vCurveCap = vAllow;
             }
           }
@@ -16763,17 +16763,39 @@
           const _reactTau = Math.max(0.05, (u.reactTau || 0.16) * 0.35);
           let desiredLat = THREE.MathUtils.clamp((typeof u._targetLatLag === 'number' ? u._targetLatLag : u.lat), -halfSafe, halfSafe);
 
-          // β14.27 (Plan B): Always scan >=130m ahead for fast-lane routing (130m = 4/4 ALL ZERO +0 warps +19.8 km/h vs β14.26; 150-200m caused 1-4 hits in A_DENSE_WANGAN_28)
-          const _scanRange = Math.max(170.3, u.spd * 3.5);
-          const _polBrakeRange = Math.min(130.0, Math.max(82.0, u.spd * 1.9));
-          let _polTrafficAheadSpd = 999, _polTrafficAheadDist = 999;
-          let _teammateAheadDist = 999, _teammateAheadSpd = 999;
-          let _allLanesBlockedNear = false;
-          if (u._planHoldT > 0) u._planHoldT = Math.max(0, u._planHoldT - dt);
-          const _prevPlan = (typeof u._planLat === 'number') ? u._planLat : desiredLat;
-          u._planLat = rawDesiredLat;
+          // β14.55: Option A — 2-stage, 2.35s-horizon Lattice trajectory planner (V6-A) + kinematic stopping-distance guard
+          if (!arr._kTanArr || arr._kTanArr.length !== N_s) {
+            const _kt = new Float64Array(N_s);
+            const _wrapK = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+            for (let _ki = 0; _ki < N_s; _ki++) {
+              const _kP = closed ? ((_ki - 4 + N_s) % N_s) : Math.max(0, _ki - 4);
+              const _kN = closed ? ((_ki + 4) % N_s) : Math.min(N_s - 1, _ki + 4);
+              const _span = Math.max(1, _kN - _kP + (closed && _kN < _kP ? N_s : 0));
+              const _da = _wrapK(Math.atan2(arr[_kN].tx, arr[_kN].tz) - Math.atan2(arr[_kP].tx, arr[_kP].tz));
+              const _kAbs = Math.abs(_da) / Math.max(2.0, _span * segLen);
+              _kt[_ki] = Math.max(Math.abs((arr[_ki] && arr[_ki].kap) || 0), _kAbs);
+            }
+            arr._kTanArr = _kt;
+          }
+          const _kTanArr = arr._kTanArr;
+          const _isWatch = (typeof shutoPoliceWatchMode !== 'undefined' && shutoPoliceWatchMode);
+          const _latGCapL = 13.5, _lookDecelL = 15.0;
+          // Recompute vCurveCap using tangent curvature (prevents overspeed on kinked/high-G corners)
+          let _vCurveTan = 90.5;
+          const _lookOffs = [0, 4, 8, 13, 19, 27, 37, 49, 63, 78];
+          for (let _li = 0; _li < _lookOffs.length; _li++) {
+            const _ok = _lookOffs[_li];
+            const _kIdx = closed ? (((idxI + _ok * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + _ok * u.dir, 0, N_s - 1);
+            const _vC = Math.sqrt(_latGCapL / Math.max(0.00035, _kTanArr[_kIdx]));
+            const _vA = Math.sqrt(_vC * _vC + 2.0 * _lookDecelL * Math.max(0, _ok * segLen));
+            if (_vA < _vCurveTan) _vCurveTan = _vA;
+          }
+          vCurveCap = Math.min(vCurveCap, _vCurveTan);
+          tgtSpd = Math.min(tgtSpd, vCurveCap);
 
-          if (typeof shutoTrafficCars !== 'undefined' && shutoTrafficCars.length) {
+          let _polHardBrake = false;
+          if (!shutoPoliceCruising && typeof shutoTrafficCars !== 'undefined' && shutoTrafficCars.length) {
+            const _scanRange = Math.max(165.0, u.spd * 2.65 + 28.0);
             const _obs = [];
             for (let ti = 0; ti < shutoTrafficCars.length; ti++) {
               const tc = shutoTrafficCars[ti];
@@ -16785,15 +16807,12 @@
                 if (dtIdx > N_s * 0.5) dtIdx -= N_s;
               }
               const ds = dtIdx * segLen * u.dir;
-              if (ds > -6.0 && ds < _scanRange) {
-                const tcLat = (typeof tc._actualLat === 'number') ? tc._actualLat : (tc.laneOff || 0);
-                const tcTgtLat = (typeof tc.targetLaneOff === 'number') ? tc.targetLaneOff : tcLat;
-                const tcSpdRoad = (tc.speedMps || 20) * (u.dir > 0 ? 1 : -1);
-                const relSpd = u.spd - tcSpdRoad;
-                const ttc = (ds > 0 && relSpd > 0.8) ? Math.min(3.0, ds / relSpd) : 0;
-                const predLat = tcLat + (tcTgtLat - tcLat) * Math.min(1.0, ttc * 0.82);
-                const _tcYawObb = (tc.hitYaw || 0) + THREE.MathUtils.clamp((tcTgtLat - tcLat) * 0.04, -0.14, 0.14);
-                _obs.push({ ds, lat: tcLat, predLat, spdRoad: tcSpdRoad, yaw: _tcYawObb, isPol: false });
+              if (ds > -22.0 && ds < _scanRange) {
+                const lat0 = (typeof tc._actualLat === 'number') ? tc._actualLat : (tc.laneOff || 0);
+                const latTgt = (typeof tc.targetLaneOff === 'number') ? tc.targetLaneOff : lat0;
+                const _tcSpd = (typeof tc.speedMps === 'number') ? tc.speedMps : ((typeof tc.spd === 'number') ? tc.spd : 22);
+                const spdR = _tcSpd * (u.dir > 0 ? 1 : -1);
+                _obs.push({ ds, lat0, latTgt, spd: spdR, isPol: false, isPlayer: false });
               }
             }
             for (let oj = 0; oj < shutoPoliceUnits.length; oj++) {
@@ -16806,375 +16825,286 @@
                 if (dIdxO > N_s * 0.5) dIdxO -= N_s;
               }
               const dsO = dIdxO * segLen * u.dir;
-              if (dsO > -8.0 && dsO < _scanRange * 0.85) {
-                const oPlan = (typeof o._planLat === 'number') ? o._planLat : o.lat;
-                _obs.push({ ds: dsO, lat: o.lat, predLat: oPlan, spdRoad: o.spd * (o.dir === u.dir ? 1 : -1), isPol: true });
-                if (dsO > 0.5 && dsO < 28.0 && (Math.abs(o.lat - u.lat) < 2.45 || Math.abs(oPlan - _prevPlan) < 2.25) && dsO < _teammateAheadDist) {
-                  _teammateAheadDist = dsO;
-                  _teammateAheadSpd = Math.max(0, o.spd * (o.dir === u.dir ? 1 : -1));
-                }
+              if (dsO > -22.0 && dsO < _scanRange * 0.85) {
+                const oPlan = (typeof o._latL1 === 'number') ? o._latL1 : o.lat;
+                _obs.push({ ds: dsO, lat0: o.lat, latTgt: oPlan, spd: o.spd * (o.dir === u.dir ? 1 : -1), isPol: true, isPlayer: false });
               }
             }
-            // β14.11: Include player in obstacle list when close so police flank/trail instead of clipping
-            if (!(typeof shutoPoliceWatchMode !== 'undefined' && shutoPoliceWatchMode) && !shutoPoliceCruising && u.dir > 0 && dsToPlayer > -6.0 && dsToPlayer < 65.0) {
-              _obs.push({ ds: dsToPlayer, lat: qP.lat, predLat: qP.lat, spdRoad: pSpd, yaw: 0, isPol: false, isPlayer: true });
+            if (!_isWatch && u.dir > 0 && dsToPlayer > -6.0 && dsToPlayer < 65.0) {
+              _obs.push({ ds: dsToPlayer, lat0: qP.lat, latTgt: qP.lat, spd: pSpd, isPol: false, isPlayer: true });
             }
 
-            // 2) β14.3: Evaluate 0.50m-step candidates + staggered-pair split midpoints with swept 2D OBB (0.12m margin)
-            const _candStep = 0.50;
-            let _bestScore = -1e9, _bestLat = rawDesiredLat, _bestNearBlocked = true, _prevCandScore = -1e9;
-            // β14.4: Curve-aware outer-wall margin prevents drifting into guardrails on high-G corners
-            const _iCurveChk = closed ? (((idxI + 12 * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + 12 * u.dir, 0, N_s - 1);
-            const _kapCheck = Math.abs((arr[_iCurveChk] && arr[_iCurveChk].kap) || 0) + Math.abs((arr[idxI] && arr[idxI].kap) || 0);
-            const _curvePad = Math.min(2.15, _kapCheck * 195.0);
-            const _safeLim = Math.max(1.0, halfSafe - 0.48 - _curvePad);
-            const _cands = [
-              THREE.MathUtils.clamp(_prevPlan, -_safeLim, _safeLim),
-              THREE.MathUtils.clamp(rawDesiredLat, -_safeLim, _safeLim)
-            ];
-            const _laneAnchors = [-3.5, 0.0, 3.5];
-            for (let la = 0; la < _laneAnchors.length; la++) {
-              if (Math.abs(_laneAnchors[la]) <= _safeLim + 0.01) _cands.push(THREE.MathUtils.clamp(_laneAnchors[la], -_safeLim, _safeLim));
-            }
-            for (let cl = -_safeLim; cl <= _safeLim; cl += _candStep) _cands.push(cl);
-            for (let a = 0; a < _obs.length; a++) {
-              if (_obs[a].isPol || _obs[a].ds < -2 || _obs[a].ds > 80) continue;
-              for (let b = a + 1; b < _obs.length; b++) {
-                if (_obs[b].isPol || _obs[b].ds < -2 || _obs[b].ds > 80) continue;
-                if (Math.abs(_obs[a].ds - _obs[b].ds) > 28) continue;
-                const _gapW = Math.abs(_obs[a].lat - _obs[b].lat);
-                if (_gapW >= 2.85 && _gapW <= 6.2) {
-                  _cands.push(THREE.MathUtils.clamp((_obs[a].lat + _obs[b].lat) * 0.5, -_safeLim, _safeLim));
+            const _calcLaneSafeSpd = (latChk) => {
+              let vLim = vCurveCap;
+              for (let _i = 0; _i < _obs.length; _i++) {
+                const ob = _obs[_i];
+                if (ob.isPlayer || ob.ds <= 0.0) continue;
+                const _fGap = ob.isPol ? 9.5 : 5.5;
+                const _fLat = ob.isPol ? 2.25 : 1.95;
+                if (Math.abs(ob.lat0 - latChk) < _fLat || Math.abs(ob.latTgt - latChk) < _fLat) {
+                  const _gap = Math.max(0.0, ob.ds - _fGap);
+                  const _dec = ob.isPol ? 8.2 : 9.8;
+                  const _vSafe = Math.sqrt(Math.max(0, ob.spd * ob.spd + 2.0 * _dec * _gap));
+                  if (_vSafe < vLim) vLim = _vSafe;
                 }
               }
-            }
+              return vLim;
+            };
 
-            // Swept 2D OBB planning envelope (0.12m realistic safety margin + 0.10m high-speed inertia pad)
-            const _hLPlan = 2.22 + 0.18;
-            const _hWPlan = 0.94 + (Math.abs(_kapFF) > 0.0016 ? 0.22 : 0.12) + (Math.abs(_kapFF) > 0.0035 ? 0.45 : 0.0);
-            // β14.10: Sync planner & controller blend rate + include t=0/0.03s samples
-            const _polBlendMax = 11.5;
-            const _tSamples = [0.00, 0.03, 0.08, 0.16, 0.28, 0.44, 0.65, 0.95, 1.35];
-            const _kBlendEst = Math.min(1.0 / _reactTau, _polBlendMax);
-            // β14.15: Aggressive route commitment + low-speed stall unlock (Commit -> Hold -> Invalidate -> 1 Backup)
-            if (!Array.isArray(u._planFails)) u._planFails = [];
-            for (let _fi = u._planFails.length - 1; _fi >= 0; _fi--) {
-              u._planFails[_fi].t -= dt;
-              if (u._planFails[_fi].t <= 0) u._planFails.splice(_fi, 1);
-            }
-            u._planFailT = u._planFails.length ? u._planFails[u._planFails.length - 1].t : 0;
-            u._planCommitT = (u._planCommitT || 0) + dt;
-            let _prevPlanImpeded = false;
-            let _prevPlanInvalid = (Math.abs(_prevPlan) > _safeLim + 0.15);
-            const _prevDiagDone = (Math.abs(u.lat - _prevPlan) < 0.35 && u._planCommitT > 0.65);
-            if (!_prevPlanInvalid) {
-              for (let _pi = 0; _pi < _obs.length; _pi++) {
-                const _po = _obs[_pi];
-                if (_po.isPlayer || _po.ds <= -2.0 || _po.ds > 70.0) continue;
-                const _pDl = Math.min(Math.abs(_po.lat - _prevPlan), Math.abs(_po.predLat - _prevPlan));
-                if (_po.isPol) {
-                  if (_po.ds > 0 && _po.ds < 14.0 && _pDl < 2.35) { _prevPlanInvalid = true; _prevPlanImpeded = true; break; }
-                  continue;
+            u._replanT = (u._replanT || 0) - dt;
+            if (!u._latPlan || u._replanT <= 0 || u._latPlan.hit || (u._polCd || 0) > 0.14) {
+              let _maxKapAhead = _kTanArr[idxI];
+              const _dkList = [6, 14, 24, 36, 48];
+              for (let _di = 0; _di < _dkList.length; _di++) {
+                const _ki = closed ? (((idxI + _dkList[_di] * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + _dkList[_di] * u.dir, 0, N_s - 1);
+                if (_kTanArr[_ki] > _maxKapAhead) _maxKapAhead = _kTanArr[_ki];
+              }
+              const _curvePad = Math.min(2.00, _maxKapAhead * 180.0);
+              const _safeLim = Math.max(1.2, halfSafe - 0.35 - _curvePad);
+              // β14.58: Continuous Free-Gap Corridor candidates (human-style straddle gap-splitting!)
+              const _baseAnch = halfSafe >= 4.2 ? [-3.5, 0.0, 3.5] : [-2.4, 0.0, 2.4];
+              const _anchors = _baseAnch.map(v => THREE.MathUtils.clamp(v, -_safeLim, _safeLim));
+              const _curCl = THREE.MathUtils.clamp(u.lat, -_safeLim, _safeLim);
+              const _prevL1 = (typeof u._latL1 === 'number') ? THREE.MathUtils.clamp(u._latL1, -_safeLim, _safeLim) : _curCl;
+              const _stage1 = _anchors.slice();
+              if (_stage1.every(v => Math.abs(v - _curCl) > 0.25)) _stage1.push(_curCl);
+              if (_stage1.every(v => Math.abs(v - _prevL1) > 0.25)) _stage1.push(_prevL1);
+              // β14.66: Unified gap-corridor builder & shared trajectory evaluator (eliminates 2-stage/3-stage duplication)
+              const _nearIntervals = [];
+              const _addWinGaps = (dsLo, dsHi, gHalfCar, outArr, minW, minSep) => {
+                const _ivs = [];
+                for (let _gi = 0; _gi < _obs.length; _gi++) {
+                  const _go = _obs[_gi];
+                  if (_go.isPlayer || _go.ds < dsLo || _go.ds > dsHi) continue;
+                  const _gHalf = _go.isPol ? 2.15 : gHalfCar;
+                  _ivs.push([_go.lat0 - _gHalf, _go.lat0 + _gHalf]);
+                  if (dsLo < 10) _nearIntervals.push([_go.lat0 - _gHalf, _go.lat0 + _gHalf]);
                 }
-                if (_pDl < 2.15) {
-                  const _pRel = u.spd - _po.spdRoad;
-                  const _pTtc = (_pRel > 1.0) ? (_po.ds / _pRel) : 99.0;
-                  if (_po.ds > 0 && _po.ds < 32.0 && (_pTtc < 2.3 || _po.ds < 14.5) && _pDl < 2.02) {
-                    _prevPlanInvalid = true;
-                    _prevPlanImpeded = true;
-                    break;
+                if (!_ivs.length) return;
+                _ivs.sort((a, b) => a[0] - b[0]);
+                const _mg = [];
+                for (let _mi = 0; _mi < _ivs.length; _mi++) {
+                  const _iv = _ivs[_mi];
+                  if (!_mg.length || _iv[0] > _mg[_mg.length - 1][1]) _mg.push([_iv[0], _iv[1]]);
+                  else if (_iv[1] > _mg[_mg.length - 1][1]) _mg[_mg.length - 1][1] = _iv[1];
+                }
+                let _cur = -_safeLim;
+                for (let _fi = 0; _fi <= _mg.length; _fi++) {
+                  const _hi = _fi < _mg.length ? Math.min(_safeLim, _mg[_fi][0]) : _safeLim;
+                  if (_hi - _cur >= minW) {
+                    const _mid = THREE.MathUtils.clamp((_cur + _hi) * 0.5, -_safeLim, _safeLim);
+                    if (outArr.every(v => Math.abs(v - _mid) > minSep)) outArr.push(_mid);
                   }
-                  if (_po.ds > 0 && _po.ds < 62.0 && (_po.spdRoad < Math.max(u.spd - 2.0, 40.0) || _pTtc < 3.4)) {
-                    _prevPlanImpeded = true;
+                  if (_fi < _mg.length) _cur = Math.max(_cur, _mg[_fi][1]);
+                }
+              };
+              _addWinGaps(-1.0, 42.0, 2.15, _stage1, 0.50, 0.35);
+              _addWinGaps(30.0, 82.0, 2.15, _stage1, 0.50, 0.35);
+              const _stage3 = _anchors.slice();
+              _addWinGaps(70.0, 155.0, 2.08, _stage3, 0.55, 0.45);
+
+              const _latGripUsed = Math.min(_latGCapL * 0.80, u.spd * u.spd * _maxKapAhead);
+              const _latBudget = Math.max(4.0, _latGCapL - _latGripUsed);
+              const _maxLatSpd = THREE.MathUtils.clamp(2.9 * Math.sqrt(_latBudget / _latGCapL), 1.9, 2.9);
+              const _accelOpts = [9.5, 2.5, -4.5, -10.5];
+              const _sT = [0.00, 0.14, 0.28, 0.44, 0.62, 0.84, 1.10, 1.42, 1.82, 2.35, 3.05];
+              const _sT3 = [0.00, 0.16, 0.34, 0.56, 0.82, 1.12, 1.46, 1.88, 2.38, 2.95, 3.58, 4.25];
+              const _smooth01 = (x) => { const _t = THREE.MathUtils.clamp(x, 0, 1); return _t * _t * (3 - 2 * _t); };
+              const _yawPad = Math.min(0.42, Math.abs(u._yawOff || 0) * 2.2);
+              const _sBuf = new Float64Array(_sT3.length), _lBuf = new Float64Array(_sT3.length);
+              const _evalTraj = (tArr, l1, l2, l3, t1, t2, t3, acc) => {
+                const nT = tArr.length;
+                let sCur = 0, vCur = u.spd;
+                for (let si = 0; si < nT; si++) {
+                  const ts = tArr[si];
+                  if (si > 0) {
+                    const dtS = ts - tArr[si - 1];
+                    const pIdx = closed ? (((idxI + Math.round(sCur / segLen) * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + Math.round(sCur / segLen) * u.dir, 0, N_s - 1);
+                    const vCapLoc = Math.min(vCurveCap, Math.sqrt(_latGCapL / Math.max(0.00035, _kTanArr[pIdx])));
+                    const vNext = THREE.MathUtils.clamp(vCur + acc * dtS, 0, vCapLoc);
+                    sCur += 0.5 * (vCur + vNext) * dtS;
+                    vCur = vNext;
                   }
+                  _sBuf[si] = sCur;
+                  if (ts <= t1) _lBuf[si] = u.lat + (l1 - u.lat) * _smooth01(ts / t1);
+                  else if (l3 === null || ts <= t2) _lBuf[si] = l1 + (l2 - l1) * _smooth01((ts - t1) / Math.max(0.22, t2 - t1));
+                  else _lBuf[si] = l2 + (l3 - l2) * _smooth01((ts - t2) / Math.max(0.28, t3 - t2));
                 }
-              }
-            }
-            // β14.15: Track low-speed stall (when matching slow traffic makes _pTtc -> 99.0) and force route unlock
-            const _isStraddlingPrev = (Math.abs(_prevPlan) >= 1.15 && Math.abs(_prevPlan) <= 2.75);
-            // β14.26: Reverted β14.25 high-speed stall unlock (restored 32.0 / 36.0 m/s thresholds to stop oscillator)
-            if (!shutoPoliceCruising && dsToPlayer > 60.0 && (((u.spd < 32.0 || ((u._dispBrake || 0) > 0.35 && u.spd < 62.0)) && _prevPlanImpeded) || (u.spd < 28.5 && _isStraddlingPrev))) {
-              u._slowStallT = (u._slowStallT || 0) + dt;
-            } else if (u.spd > 36.0 && !_prevPlanImpeded) {
-              u._slowStallT = Math.max(0, (u._slowStallT || 0) - dt * 2.5);
-            } else {
-              u._slowStallT = Math.max(0, (u._slowStallT || 0) - dt * 0.6);
-            }
-            const _stallUnlock = (u._slowStallT || 0) >= 0.85;
-            if (_stallUnlock && !_prevPlanInvalid) {
-              _prevPlanInvalid = true;
-              _prevPlanImpeded = true;
-            }
-            // Hold committed route aggressively while fast/open; when impeded, only unlock if a clearly better escape lane exists
-            const _commitHold = (!shutoPoliceCruising) && !_prevPlanInvalid && !_prevDiagDone && (u._planCommitT < 2.2) && ((u._planHoldT || 0) > 0 || Math.abs(u.lat - _prevPlan) >= 0.35);
-            const _holdActive = _commitHold && !_prevPlanInvalid;
-
-            for (let ci = 0; ci < _cands.length; ci++) {
-              const cLat = _cands[ci];
-              let score = -Math.abs(cLat - rawDesiredLat) * 0.22;
-              const _planShift = Math.abs(cLat - _prevPlan);
-              const _inCornerLock = (Math.abs(_kapFF) > 0.0022 || _kapCheck > 0.0055);
-              score -= _planShift * (_inCornerLock && !_prevPlanInvalid ? 1.65 : (_prevPlanImpeded ? 0.28 : 0.42));
-              if (_planShift > 3.8) score -= (_planShift - 3.8) * 7.5;
-              if (Math.abs(cLat - _prevPlan) < 0.85) {
-                score += _prevPlanInvalid ? -40.0 : (_holdActive ? 18.0 : (_prevPlanImpeded ? 0.5 : 6.5));
-              }
-              if (u._planFails.length) {
-                for (let _fi = 0; _fi < u._planFails.length; _fi++) {
-                  if (Math.abs(cLat - u._planFails[_fi].lat) < 1.45) { score -= 180.0; break; }
-                }
-              }
-              const _edgeDist = halfSafe - Math.abs(cLat);
-              if (_edgeDist < 0.85) score -= (0.85 - _edgeDist) * 9.5;
-              // β14.23: Bias toward true lane centers (-3.5 / 0 / +3.5) without rewarding outer +3.86m edge lock
-              const _distLaneC = Math.min(Math.abs(cLat + 3.5), Math.abs(cLat), Math.abs(cLat - 3.5));
-              if (_distLaneC <= 0.22 && Math.abs(cLat) <= 3.65) {
-                score += 0.35;
-              } else if (_distLaneC >= 0.95) {
-                score -= 0.25;
-              }
-
-              let nearBlocked = false;
-              let minClearanceDs = _scanRange;
-              let minLeadSpd = 36.0;
-              let diagHit = false;
-              let anyCloseTraf = false;
-
-              for (let oi = 0; oi < _obs.length; oi++) {
-                const ob = _obs[oi];
-                if (ob.isPol) {
-                  const dPolLat = Math.abs(cLat - ob.predLat);
-                  const dPolNow = Math.abs(cLat - ob.lat);
-                  if (dPolLat < 2.60) score -= (ob.ds > -6 && ob.ds < 32) ? 42.0 : 8.0;
-                  if (ob.ds > -7.5 && ob.ds < 9.0) {
-                    if (dPolNow < 2.35) score -= 240.0;
-                    const _curSign = u.lat - ob.lat;
-                    const _candSign = cLat - ob.lat;
-                    if (_curSign * _candSign < 0 && Math.abs(_curSign) > 0.3) score -= 320.0;
-                  }
-                  continue;
-                }
-
-                // Check time-phased diagonal swept-OBB clearance across interaction horizon
-                const _obHL = ob.isPlayer ? 2.45 : _hLPlan;
-                const _obHW = ob.isPlayer ? 1.18 : _hWPlan;
-                let obHitOnDiag = false;
-                if (ob.ds > -5.5 && ob.ds < 78.0) {
-                  anyCloseTraf = true;
-                  const _relV = u.spd - ob.spdRoad;
-                  const _obYaw = ob.yaw || 0;
-                  for (let si = 0; si < _tSamples.length; si++) {
-                    const _ts = _tSamples[si];
-                    const _e = Math.exp(-_kBlendEst * _ts);
-                    const _pLatT = cLat + (u.lat - cLat) * _e;
-                    const _dLatDt = (cLat - u.lat) * _kBlendEst * _e;
-                    const _yawPT = THREE.MathUtils.clamp(Math.atan2(-u.dir * _dLatDt, Math.max(5.0, u.spd)), -0.26, 0.26);
-                    const _dsT = ob.ds - _relV * _ts;
-                    const _obLatT = ob.lat + (ob.predLat - ob.lat) * Math.min(1.0, _ts * 0.65);
-                    if (Math.abs(_dsT) < 6.4 && Math.abs(_obLatT - _pLatT) < 3.8) {
-                      if (_polObbOverlap2D(_dsT, _obLatT - _pLatT, _yawPT, _obYaw, _obHL, _obHW, _obHL, _obHW)) {
-                        obHitOnDiag = true;
-                        diagHit = true;
-                        break;
-                      }
+                let hit = false, hitTime = 99, minLatClear = 99;
+                for (let oi = 0; oi < _obs.length && !hit; oi++) {
+                  const ob = _obs[oi];
+                  if (ob.isPlayer) continue;
+                  const lPadBase = ob.isPol ? 6.0 : 4.85;
+                  const lPadNear = ob.isPol ? 6.5 : 5.15;
+                  const wPadBase = (ob.isPol ? 2.30 : 2.18) + _yawPad;
+                  const wPadNear = (ob.isPol ? 2.40 : 2.28) + _yawPad;
+                  for (let si = 1; si < nT; si++) {
+                    const tA = tArr[si - 1], tB = tArr[si];
+                    const relA = (ob.ds + ob.spd * tA) - _sBuf[si - 1];
+                    const relB = (ob.ds + ob.spd * tB) - _sBuf[si];
+                    const lPad = tB < 0.85 ? lPadNear : lPadBase;
+                    if (Math.max(relA, relB) >= -lPad && Math.min(relA, relB) <= lPad) {
+                      const obLatA = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1.0, tA * 0.80);
+                      const obLatB = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1.0, tB * 0.80);
+                      const dA = obLatA - _lBuf[si - 1], dB = obLatB - _lBuf[si];
+                      let dMin = Math.min(Math.abs(dA), Math.abs(dB), Math.abs((dA + dB) * 0.5));
+                      if (dA * dB < 0) dMin = 0;
+                      if (dMin < minLatClear) minLatClear = dMin;
+                      if (dMin < (tB < 1.0 ? wPadNear : wPadBase)) { hit = true; hitTime = tA; break; }
                     }
                   }
                 }
-                // β14.11: Close-range crossing guard tightened to 13.5m so safe diagonal escapes at 14..20m stay open
-                if (ob.ds > -4.8 && ob.ds < 13.5) {
-                  const _curS = u.lat - ob.lat;
-                  const _cndS = cLat - ob.lat;
-                  if (_curS * _cndS < 0 && Math.abs(_curS) > 0.32) { obHitOnDiag = true; diagHit = true; }
-                }
+                return { s: sCur, v: vCur, hit, hitTime, minLatClear };
+              };
 
-                if (obHitOnDiag) {
-                  score -= 280.0 / Math.max(3.5, Math.abs(ob.ds));
-                  if (!ob.isPlayer && ob.ds > 0 && ob.ds < 26.0) nearBlocked = true;
-                  if (ob.ds > 0 && ob.ds < minClearanceDs) minClearanceDs = ob.ds;
-                } else {
-                  const dLatNow = Math.abs(ob.lat - cLat);
-                  const dLatPred = Math.abs(ob.predLat - cLat);
-                  const dLatEff = Math.min(dLatNow, dLatPred);
-                  const _latBlk = ob.isPlayer ? 2.30 : 2.22;
-                  if (dLatEff < _latBlk) {
-                    if (ob.isPlayer) {
-                      if (ob.ds > -3.5 && ob.ds < 18.0) score -= 120.0 / Math.max(4.0, Math.abs(ob.ds));
-                    } else {
-                      const blockWeight = dLatEff < 1.82 ? 105.0 : 38.0;
-                      if (ob.ds > -3.5 && ob.ds < 58.0) {
-                        score -= blockWeight / Math.max(4.5, Math.abs(ob.ds));
-                        if (ob.ds > 0 && ob.ds < 22.0 && dLatEff < 1.82) nearBlocked = true;
-                      } else if (ob.ds >= 58.0) {
-                        score -= 60.0 / Math.max(12.0, ob.ds);
-                      }
-                      if (ob.ds > 0 && ob.ds < 170.3) {
-                        const _spdR = Math.max(0, ob.spdRoad);
-                        if (_spdR < minLeadSpd) minLeadSpd = _spdR;
-                        const _relV2 = u.spd - ob.spdRoad;
-                        if (_relV2 > 1.0) {
-                          const _ttc = ob.ds / _relV2;
-                          if (_ttc < 4.0) score -= Math.min(28.0, (4.0 - _ttc) * 7.5);
-                        }
-                      }
+              let _bestScore = -1e9;
+              const _curSafeSpd = _calcLaneSafeSpd(u.lat);
+              let _bestPlan = { l1: _curCl, l2: _curCl, tgtSpd: Math.min(vCurveCap, _curSafeSpd), accel: -10.5, hit: true, hitTime: 0.1, safeSpd: _curSafeSpd };
+              const _topCands = [];
+              const _safeCache = new Map();
+              const _getSafeSpd = (lat) => {
+                const k = Math.round(lat * 20);
+                if (_safeCache.has(k)) return _safeCache.get(k);
+                const v = _calcLaneSafeSpd(lat);
+                _safeCache.set(k, v);
+                return v;
+              };
+
+              for (let _i1 = 0; _i1 < _stage1.length; _i1++) {
+                const _l1 = _stage1[_i1];
+                const _d1 = Math.abs(_l1 - u.lat);
+                if (_d1 > 4.25) continue;
+                const _t1 = THREE.MathUtils.clamp(Math.max(0.45, _d1 / _maxLatSpd), 0.45, 1.00);
+                const _candSafeV = _getSafeSpd(_l1);
+                const _dEdge = halfSafe - Math.abs(_l1);
+                const _edgePen = _dEdge < 0.85 ? (0.85 - _dEdge) * 45.0 : 0.0;
+                const _isLaneCtr = _anchors.some(a => Math.abs(_l1 - a) < 0.35);
+                const _ctrPen = !_isLaneCtr ? (_nearIntervals.length === 0 ? 1.2 : 0.0) : 0.0;
+                const _prevBonus = Math.abs(_l1 - _prevL1) < 0.35 ? ((u._polCd || 0) > 0.08 ? 0.0 : 6.0) : 0.0;
+                const _watchPen = !_isWatch ? Math.abs(_l1 - rawDesiredLat) * 0.25 : 0.0;
+                for (let _i2 = 0; _i2 < _anchors.length; _i2++) {
+                  const _l2 = _anchors[_i2];
+                  const _d2 = Math.abs(_l2 - _l1);
+                  if (_d2 > 4.1) continue;
+                  const _t2 = _t1 + THREE.MathUtils.clamp(Math.max(0.54, _d2 / _maxLatSpd), 0.54, 1.20);
+                  for (let _ia = 0; _ia < _accelOpts.length; _ia++) {
+                    const _acc = _accelOpts[_ia];
+                    const _ev = _evalTraj(_sT, _l1, _l2, null, _t1, _t2, 0, _acc);
+                    let _score = _ev.s * 1.50 + _ev.v * 1.25 + _candSafeV * 2.0;
+                    if (_ev.hit) _score -= 2800.0 + (2.5 - Math.min(2.5, _ev.hitTime)) * 800.0 - Math.min(2.2, _ev.minLatClear) * 180.0;
+                    if (_ev.minLatClear < 2.45) _score -= (2.45 - Math.max(1.85, _ev.minLatClear)) * 16.0;
+                    _score -= _d1 * 0.40 + _d2 * 0.20 + Math.abs(_l1 - _prevL1) * 1.2 + _edgePen + _ctrPen + _watchPen;
+                    _score += _prevBonus;
+                    if (_score > _bestScore) {
+                      _bestScore = _score;
+                      _bestPlan = { l1: _l1, l2: _l2, tgtSpd: THREE.MathUtils.clamp(u.spd + _acc * 0.45, 4.0, vCurveCap), accel: _acc, hit: _ev.hit, hitTime: _ev.hitTime, safeSpd: _candSafeV };
                     }
-                    if (ob.ds > 0 && dLatEff < 1.82 && ob.ds < minClearanceDs) minClearanceDs = ob.ds;
+                    if (_topCands.length < 6 || _score > _topCands[_topCands.length - 1].sc) {
+                      _topCands.push({ sc: _score, l1: _l1, l2: _l2, t1: _t1, t2: _t2, acc: _acc, d1: _d1, d2: _d2, safeV: _candSafeV, edgePen: _edgePen, ctrPen: _ctrPen, watchPen: _watchPen, prevBonus: Math.abs(_l1 - _prevL1) < 0.35 ? ((u._polCd || 0) > 0.08 ? 0.0 : 5.5) : 0.0 });
+                      _topCands.sort((a, b) => b.sc - a.sc);
+                      if (_topCands.length > 6) _topCands.length = 6;
+                    }
                   }
                 }
               }
-              // Clean diagonal-slice bonus
-              if (anyCloseTraf && !diagHit && Math.abs(cLat - u.lat) > 0.7 && Math.abs(cLat - _prevPlan) < 3.6) {
-                score += 2.800;
-              }
-              // [β14.11] Straight/gentle-bend 2-car corridor continuity + wide passing buffer
-              if (!diagHit && Math.abs(_kapFF) < 0.0020 && _teammateAheadDist > 34.0 && _kapCheck < 0.0040) {
-                let _farClear = 1.0;
-                let _nearGapW = 99;
-                for (let oi2 = 0; oi2 < _obs.length; oi2++) {
-                  const o2 = _obs[oi2];
-                  if (o2.isPol || o2.isPlayer || o2.ds <= 16.0 || o2.ds >= 170.3) continue;
-                  const _dl2 = Math.min(Math.abs(o2.lat - cLat), Math.abs(o2.predLat - cLat));
-                  if (_dl2 < 2.15) _farClear *= 0.45;
-                  else if (_dl2 < _nearGapW) _nearGapW = _dl2;
-                }
-                score += _farClear * 3.389;
-                if (_nearGapW > 2.45 && _nearGapW < 6.0) score += Math.min(1.4, (_nearGapW - 2.45) * 0.50);
-              }
-              score += minClearanceDs * 0.156;
-              // β14.11: Reward faster open corridors over slow lanes
-              score += Math.min(36.0, minLeadSpd) * 0.757;
-              if (Math.abs(cLat - _prevPlan) < 0.35 && score > _prevCandScore) {
-                _prevCandScore = score;
-              }
-              if (score > _bestScore) {
-                _bestScore = score;
-                _bestLat = cLat;
-                _bestNearBlocked = nearBlocked;
-              }
-            }
-            // β14.14: Aggressive commit -> hold -> invalidate (or impeded + clearly better escape) -> 1 backup lock
-            // β14.26: Moderate escape margin when trailing >100m behind (4.5 was too twitchy in dense 28-car pack)
-            const _escMargin = (!shutoPoliceCruising && dsToPlayer > 100.0) ? 3.80 : 6.0;
-            const _escapeClearlyBetter = _prevPlanImpeded && !_bestNearBlocked && (u._planHoldT || 0) <= 0.15 && (_bestScore > _prevCandScore + _escMargin) && Math.abs(_bestLat - _prevPlan) > 1.25 && Math.abs(_bestLat - _prevPlan) <= 4.1;
-            if (_holdActive && !_prevPlanInvalid && !_escapeClearlyBetter) {
-              // Keep committed route intact to prevent A<->B ping-pong
-              _bestLat = THREE.MathUtils.clamp(_prevPlan, -_safeLim, _safeLim);
-            } else if (_prevPlanInvalid && Math.abs(_bestLat - _prevPlan) > 0.9) {
-              // β14.25: Cap single-frame invalid-plan escape to <=4.2m (2-step lane change instead of 6.8m end-to-end snap)
-              if (Math.abs(_bestLat - _prevPlan) > 4.2) {
-                const _stepCenters = [-3.5, 0.0, 3.5].map(v => THREE.MathUtils.clamp(v, -_safeLim, _safeLim));
-                let _stepBest = null, _stepBestD = 99;
-                for (let _si = 0; _si < _stepCenters.length; _si++) {
-                  const _sc = _stepCenters[_si];
-                  const _sdPrev = Math.abs(_sc - _prevPlan);
-                  if (_sdPrev > 0.9 && _sdPrev <= 4.2 && Math.abs(_sc - _bestLat) < _stepBestD) {
-                    _stepBestD = Math.abs(_sc - _bestLat);
-                    _stepBest = _sc;
+              // 3-stage smooth-curve overtake planner (70-155m, up to 4.25s) sharing _evalTraj
+              let _best3 = -1e9, _bestPlan3 = null;
+              for (let _ci = 0; _ci < _topCands.length; _ci++) {
+                const _c = _topCands[_ci];
+                for (let _i3 = 0; _i3 < _stage3.length; _i3++) {
+                  const _l3 = _stage3[_i3];
+                  const _d3 = Math.abs(_l3 - _c.l2);
+                  if (_d3 > 4.2) continue;
+                  const _t3 = _c.t2 + THREE.MathUtils.clamp(Math.max(0.65, _d3 / _maxLatSpd), 0.65, 1.45);
+                  const _ev3 = _evalTraj(_sT3, _c.l1, _c.l2, _l3, _c.t1, _c.t2, _t3, _c.acc);
+                  let _sc3 = _ev3.s * 1.50 + _ev3.v * 1.50 + _c.safeV * 1.80;
+                  if (_ev3.hit) _sc3 -= 2800.0 + (4.25 - Math.min(4.25, _ev3.hitTime)) * 600.0 - Math.min(2.2, _ev3.minLatClear) * 160.0;
+                  _sc3 -= _c.d1 * 0.35 + _c.d2 * 0.20 + _d3 * 0.12;
+                  if ((_c.l2 - _c.l1) * (_l3 - _c.l2) < -1.0) _sc3 -= 3.5;
+                  _sc3 -= Math.abs(_c.l1 - _prevL1) * 1.2 + _c.edgePen + _c.ctrPen + _c.watchPen;
+                  _sc3 += _c.prevBonus;
+                  // β14.69: Ultra-lightweight Residual MLP Ranker (18->8->1 tanh, 161 floats / ~0.6KB)
+                  if (!globalThis._polRankW) {
+                    globalThis._polRankW = new Float32Array([0,0,-0.3665,0,-0.2569,0,0,0,0,0,0,-0.0315,0,0,-0.0896,0.0157,0,0.1097,0,0,0,0.2421,0,0.3901,0.3269,0,0,0.192,0,0,0,-0.2365,0,-0.3089,0.0038,0,0,-0.1476,0,-0.0992,0.1958,-0.1245,0,0,0,0,0,0,-0.0406,0.0689,0,0,0,0,0,0,0.0922,0,0,0,-0.1291,0.1701,0,0.0306,0,-0.128,0,0,-0.1222,0,0,0,-0.1604,-0.2264,0,0,0,0,0,0,0,0,0,0,-0.0754,0,0.0619,0,0.1982,0,0,-0.2021,0.2076,0.3695,0,0.1343,0,0,0,0,0,0,0,0,-0.0035,0,0,0,0,0,0,0,-0.1549,0.0336,-0.0742,-0.1989,0,0.0818,0,0,0.1116,-0.0543,-0.0601,0.1883,0,-0.3748,0,0,-0.1519,0.1235,0,0.0603,0,-0.1618,0,0,0.0073,0,0.1802,0,0,-0.4122,0.4505,0,0,0.1868,0,-0.2102,0.1469,0,0,0.2408,-0.0987,0.1393,0,0,0,0,0,0.012,0.262]);
+                    globalThis._polRankH = new Float32Array(8);
                   }
+                  {
+                    const _w = globalThis._polRankW, _h = globalThis._polRankH;
+                    const _f0 = _ev3.s * 0.004, _f1 = _ev3.v * 0.0125, _f2 = _c.safeV * 0.0125;
+                    const _f3 = _ev3.hit ? 1.0 : 0.0, _f4 = Math.min(4.25, _ev3.hitTime) * 0.235;
+                    const _f5 = Math.min(4.0, _ev3.minLatClear) * 0.25;
+                    const _f6 = _c.d1 * 0.235, _f7 = _c.d2 * 0.235, _f8 = _d3 * 0.235;
+                    const _f9 = ((_c.l2 - _c.l1) * (_l3 - _c.l2) < -1.0) ? 1.0 : 0.0;
+                    const _f10 = Math.abs(_c.l1 - _prevL1) * 0.235;
+                    const _f11 = Math.abs(_c.l1 - _prevL1) < 0.35 ? 1.0 : 0.0;
+                    const _f12 = _c.edgePen * 0.025, _f13 = _c.ctrPen;
+                    const _f14 = _c.acc * 0.095, _f15 = u.spd * 0.0125;
+                    const _f16 = Math.min(1.0, _maxKapAhead * 33.3);
+                    const _f17 = Math.min(1.0, _obs.length * 0.04);
+                    let _out = _w[160];
+                    for (let _hi = 0; _hi < 8; _hi++) {
+                      const _o = _hi * 19;
+                      const _z = _w[_o]*_f0 + _w[_o+1]*_f1 + _w[_o+2]*_f2 + _w[_o+3]*_f3 + _w[_o+4]*_f4 + _w[_o+5]*_f5
+                        + _w[_o+6]*_f6 + _w[_o+7]*_f7 + _w[_o+8]*_f8 + _w[_o+9]*_f9 + _w[_o+10]*_f10 + _w[_o+11]*_f11
+                        + _w[_o+12]*_f12 + _w[_o+13]*_f13 + _w[_o+14]*_f14 + _w[_o+15]*_f15 + _w[_o+16]*_f16 + _w[_o+17]*_f17 + _w[_o+18];
+                      _h[_hi] = Math.tanh(_z);
+                      _out += _w[152 + _hi] * _h[_hi];
+                    }
+                    _sc3 += _out * 14.0;
+                  }
+                  if (_sc3 > _best3) { _best3 = _sc3; _bestPlan3 = { l1: _c.l1, l2: _c.l2, l3: _l3, tgtSpd: THREE.MathUtils.clamp(u.spd + _c.acc * 0.45, 4.0, vCurveCap), accel: _c.acc, hit: _ev3.hit, hitTime: _ev3.hitTime, safeSpd: _c.safeV }; }
                 }
-                if (_stepBest !== null) _bestLat = _stepBest;
-                else _bestLat = THREE.MathUtils.clamp(_prevPlan + Math.sign(_bestLat - _prevPlan) * 3.5, -_safeLim, _safeLim);
               }
-              const _fDur = _stallUnlock ? 1.80 : 1.50;
-              let _fMerged = false;
-              for (let _fi = 0; _fi < u._planFails.length; _fi++) {
-                if (Math.abs(u._planFails[_fi].lat - _prevPlan) < 0.95) {
-                  u._planFails[_fi].t = Math.max(u._planFails[_fi].t, _fDur);
-                  _fMerged = true;
-                  break;
-                }
-              }
-              if (!_fMerged) {
-                u._planFails.push({ lat: _prevPlan, t: _fDur });
-                if (u._planFails.length > 2) u._planFails.shift();
-              }
-              u._planFailLat = _prevPlan;
-              u._planFailT = _fDur;
-              if (_stallUnlock) u._slowStallT = 0;
-              if (!u._planBackupUsed) {
-                u._planBackupUsed = true;
-                u._planHoldT = 0.85;
-                u._planCommitT = 0;
-              } else if (_bestNearBlocked || u._planFails.length >= 2) {
-                // Primary + backup (or 2 active failed lanes) -> settle to nearest lane center and brake cleanly (no ping-pong)
-                // β14.26: Settle to nearest lane center and brake cleanly with extended 0.85s hold (avoids sideways dive into traffic AND 0.12s ping-pong)
-                const _waitCenters = [-3.5, 0.0, 3.5].map(v => THREE.MathUtils.clamp(v, -_safeLim, _safeLim));
-                let _nearC = _waitCenters[0];
-                for (let _wi = 1; _wi < _waitCenters.length; _wi++) {
-                  if (Math.abs(_waitCenters[_wi] - u.lat) < Math.abs(_nearC - u.lat)) _nearC = _waitCenters[_wi];
-                }
-                _bestLat = _nearC;
-                u._planHoldT = 0.85;
-                u._planCommitT = 0;
-              } else {
-                u._planHoldT = 0.90;
-                u._planCommitT = 0;
-                u._planBackupUsed = true;
-              }
-            } else if (Math.abs(_bestLat - _prevPlan) > 1.0 && !_bestNearBlocked && !_allLanesBlockedNear) {
-              u._planHoldT = 0.77;
-              u._planCommitT = 0;
-            } else if (_prevDiagDone && !_bestNearBlocked) {
-              u._planBackupUsed = false;
-            }
-            u._planLat = _bestLat;
-            _allLanesBlockedNear = _bestNearBlocked;
-
-            // β14.14: Decoupled braking — skip braking when lateral clear time beats TTC
-            for (let oi = 0; oi < _obs.length; oi++) {
-              const ob = _obs[oi];
-              if (ob.isPol || ob.ds <= 0.5) continue;
-              const dLatNow = Math.min(Math.abs(ob.lat - u.lat), Math.abs(ob.predLat - u.lat));
-              const dLatBest = Math.min(Math.abs(ob.lat - _bestLat), Math.abs(ob.predLat - _bestLat));
-              const clearingToOpen = (!_allLanesBlockedNear) && (dLatBest >= 1.82);
-              const _inCurvGate = Math.abs(_kapFF) > 0.0035;
-              // β14.14: Never ignore old-lane obstacle before actual width clears; release brake immediately once dLatNow >= 1.90m (no dragging brake)
-              // β14.26: Keep safe 1.88m clearing gate (1.65m caused 1 trafHit in A_DENSE_WANGAN_28)
-              const latGateNow = _inCurvGate ? 2.25 : (clearingToOpen && ob.ds > 9.5 ? 1.72 : 2.02);
-              if ((dLatNow < latGateNow || dLatBest < 1.80) && ob.ds < _polTrafficAheadDist) {
-                _polTrafficAheadDist = ob.ds;
-                _polTrafficAheadSpd = Math.max(0, ob.spdRoad);
-              }
+              if (_bestPlan3) _bestPlan = _bestPlan3;
+              u._latPlan = _bestPlan;
+              u._replanT = 0.04;
             }
 
-            const _blendRate = Math.min(1.0 / _reactTau, _allLanesBlockedNear ? 4.5 : _polBlendMax);
-            desiredLat = THREE.MathUtils.clamp(desiredLat + (_bestLat - desiredLat) * Math.min(1.0, dt * _blendRate), -halfSafe, halfSafe);
+            const _plan = u._latPlan;
+            u._latL1 = _plan.l1;
+            u._planLat = _plan.l1;
+            desiredLat = THREE.MathUtils.clamp(_plan.l1, -halfSafe, halfSafe);
             u._targetLatLag = desiredLat;
 
-            // β14.14: Real speed-dependent braking distance (1.12G brake + aero drag, balanced 4.8..6.0m margin)
-            if (_polTrafficAheadDist < _polBrakeRange && u.dir > 0) {
-              const _vA = _polTrafficAheadSpd;
-              const _holdGap = _allLanesBlockedNear ? 5.60 : 4.85; // β14.52: C1 wider clearance gap
-              const _stopDist = _polTrafficAheadDist - _holdGap;
-              const _dragDec = (0.3997 * u.spd * u.spd + 193.8) / 1520.0;
-              const _curvDecScale = Math.abs(_kapFF) > 0.004 ? 0.92 : (Math.abs(_kapFF) > 0.002 ? 0.97 : 1.0);
-              const _aRealDec = Math.max(9.9, (11.25 + _dragDec * 1.00) * _curvDecScale);
-              if (_stopDist <= 0) {
-                tgtSpd = Math.min(tgtSpd, Math.max(2.0, _vA - 3.5));
-              } else if (u.spd > _vA) {
-                const _vSafe = Math.sqrt(Math.max(0, _vA * _vA + 2.0 * _aRealDec * _stopDist));
-                tgtSpd = Math.min(tgtSpd, Math.max(4.0, _vSafe));
+            // Real kinematic stopping-distance guard for current lane
+            let _curLaneSafe = vCurveCap, _immThreat = false;
+            for (let _i = 0; _i < _obs.length; _i++) {
+              const ob = _obs[_i];
+              if (ob.isPlayer || ob.ds <= 0.0 || ob.ds >= 140.0) continue;
+              const _gLat = ob.isPol ? 2.25 : 1.95;
+              const _gGap = ob.isPol ? 9.5 : 5.5;
+              if (Math.abs(ob.lat0 - u.lat) < _gLat && (Math.abs(desiredLat - u.lat) < 0.85 || Math.sign(desiredLat - u.lat) !== Math.sign(u.lat - ob.lat0) || ob.ds < 8.5)) {
+                const _gap = Math.max(0.0, ob.ds - _gGap);
+                const _dec = ob.isPol ? 8.2 : 9.8;
+                const _vSafe = Math.sqrt(Math.max(0, ob.spd * ob.spd + 2.0 * _dec * _gap));
+                if (_vSafe < _curLaneSafe) _curLaneSafe = _vSafe;
+                const _dv = u.spd - ob.spd;
+                if (_dv > 0 && ob.ds < (_dv * _dv) / (2.0 * 10.2) + _gGap + 0.8) _immThreat = true;
               }
             }
-            // Teammate longitudinal gap-keeping
-            if (_teammateAheadDist < 28.0 && u.spd > _teammateAheadSpd - 0.5) {
-              const _vSafeT = Math.sqrt(Math.max(0, _teammateAheadSpd * _teammateAheadSpd + 2.0 * 8.2 * Math.max(0, _teammateAheadDist - 9.5)));
-              tgtSpd = Math.min(tgtSpd, Math.max(4.0, _vSafeT));
-            }
+            // β14.68: Flat-out judgment when planned path is clear and real curve/lane stopping cap allows speed
+            const _realSafe = Math.min(vCurveCap, _curLaneSafe);
+            const _latePlanTgt = (!_plan.hit && _realSafe > u.spd + 1.5 && !_immThreat) ? vCurveCap : _plan.tgtSpd;
+            tgtSpd = Math.min(tgtSpd, _latePlanTgt);
+            if (_plan.hit && _plan.hitTime < 1.10) tgtSpd = Math.min(tgtSpd, _curLaneSafe, _plan.safeSpd);
+            else if (_plan.hit) tgtSpd = Math.min(tgtSpd, Math.max(_curLaneSafe, u.spd - 2.5));
+            else if (Math.abs(desiredLat - u.lat) < 0.35 && Math.abs(_plan.l1 - u.lat) < 0.35) tgtSpd = Math.min(tgtSpd, _curLaneSafe);
+            _polHardBrake = (_plan.hit && _plan.hitTime < 0.58) || (_immThreat && _plan.hit);
           } else {
             desiredLat = THREE.MathUtils.clamp(desiredLat + (rawDesiredLat - desiredLat) * Math.min(1.0, dt / _reactTau), -halfSafe, halfSafe);
             u._targetLatLag = desiredLat;
+            u._planLat = desiredLat;
+            u._latL1 = desiredLat;
           }
-
-
 
           // β14.0: Tier 1 Lightweight Dynamic Bicycle Model (Pacejka tanh tires, 6-speed gearbox, 440Nm, load transfer)
           u.prevSpd = u.spd;
           const _pM = 1520, _pIz = 2450, _pLf = 1.24, _pLr = 1.41, _pL = 2.65, _pHcg = 0.50, _pG = 9.81;
           const _pGears = [3.42, 2.16, 1.54, 1.19, 0.96, 0.78];
           const _pFd = 3.25, _pRw = 0.33;
-          const _pMu = 1.75 * (u.gripMul || 1.0); // β14.53: crisp pursuit grip for evasive dodges
+          const _pMu = 2.09 * (u.gripMul || 1.0); // β14.54: RL-tuned pursuit grip (0 wall hits)
           const _pCf = 12.6, _pCr = 15.2;
-          const _pTqPeak = 1280 * (u.pwrMul || 1.0); // β14.53: pursuit recovery torque (fix lag behind player)
+          const _pTqPeak = 1920 * (u.pwrMul || 1.0); // β14.54: RL-tuned pursuit torque
           const _pSteerMul = u.steerMul || 1.0;
 
           const _pFzF0 = _pM * _pG * (_pLr / _pL);
@@ -17192,9 +17122,9 @@
           const _pVlatRoad = -u.dir * (u.spd * Math.sin(_pYawOff) + _pVlat * Math.cos(_pYawOff));
           const _pLatErr = desiredLat - u.lat;
           const _kCurvCalm = Math.abs(_kapFF) > 0.004 ? 1.05 : 1.0;
-          const _pKpLat = (shutoPoliceCruising ? 1.50 : 6.20 * _kCurvCalm) * _pSteerMul; // β14.53: agile pursuit lateral gain
-          const _pKdLat = (shutoPoliceCruising ? 2.55 : 5.60) * Math.sqrt(_pSteerMul);
-          const _pAmax = shutoPoliceCruising ? 4.6 : 15.5; // β14.53: enough lateral accel to clear traffic
+          const _pKpLat = (shutoPoliceCruising ? 1.50 : 6.40 * _kCurvCalm) * _pSteerMul; // β14.58: firm stable lateral gain // β14.54: RL-tuned smooth lateral gain
+          const _pKdLat = (shutoPoliceCruising ? 2.55 : 8.20) * Math.sqrt(_pSteerMul);
+          const _pAmax = shutoPoliceCruising ? 4.6 : 16.5; // β14.58: balanced lateral accel ceiling // β14.54: RL-tuned lateral accel ceiling
           const _pAlatRoadDes = THREE.MathUtils.clamp(_pKpLat * _pLatErr - _pKdLat * _pVlatRoad, -_pAmax, _pAmax);
           const _pAyDes = -u.dir * _pAlatRoadDes;
           const _pOmegaRoadFF = _pVspd * _kapFF;
@@ -17203,23 +17133,31 @@
           const _pKdYr = 0.18 + 0.0028 * _pVspd;
           // ESC counter-steer + heading stabilizer (β14.52)
           const _pBeta = Math.atan2(_pVlat, _pVspd);
-          const _pEscActive = Math.abs(_pBeta) > 0.06 || Math.abs(_pYawOff) > 0.24;
+          const _pEscActive = Math.abs(_pBeta) > 0.102 || Math.abs(_pYawOff) > 0.44;
           const _pEscMag = Math.max(0, Math.abs(_pBeta) - 0.025) * Math.sign(_pBeta);
           const _pSteerEsc = 0.58 * _pEscMag;
           // β14.52: Speed-sensitive steering envelope aligned to human reference telemetry
           const _pStraight = Math.abs(_kapFF) < 0.003;
-          const _pMaxSteerCap = shutoPoliceCruising ? 0.30 : (_pStraight ? 0.26 : 0.40);
+          const _pMaxSteerCap = shutoPoliceCruising ? 0.30 : (_pStraight ? 0.256 : 0.318);
           const _pMaxSteer = THREE.MathUtils.clamp(Math.abs(_pL * _kapFF) + 11.2 / (_pVspd * 0.52 + 8.8), 0.08, _pMaxSteerCap);
           const _pSteerCmd = THREE.MathUtils.clamp(_pSteerFF - _pKdYr * (_pYr - _pYrDes) + _pSteerEsc, -_pMaxSteer, _pMaxSteer);
-          const _pSteerRate = (shutoPoliceCruising ? 2.0 : (_pStraight ? 6.5 : 10.0)) * _pSteerMul;
+          const _pSteerRate = (shutoPoliceCruising ? 2.0 : (_pStraight ? 8.80 : 10.80)) * _pSteerMul;
 
           // [Technique 2] Trail Braking: load front tires gently on turn-in understeer; release immediately on oversteer!
           const _spdErr = tgtSpd - u.spd;
+          u._brkT = Math.max(0, (u._brkT || 0) - dt);
+          u._coastT = Math.max(0, (u._coastT || 0) - dt);
           const _wasBrk = (u._brkHold || false);
-          const _wantBrk = _wasBrk ? (_spdErr < -1.40) : (_spdErr < -1.80);
+          let _wantBrk = _polHardBrake;
+          if (!_wantBrk) {
+            if (_wasBrk) _wantBrk = (u._brkT > 0) || (_spdErr < -0.85);
+            else _wantBrk = (_spdErr < -2.20);
+          }
+          if (_wantBrk && !_wasBrk) u._brkT = 0.30;
+          if (!_wantBrk && _wasBrk) u._coastT = 0.25;
           u._brkHold = _wantBrk;
-          let _brake = _wantBrk ? THREE.MathUtils.clamp(-(_spdErr + 1.40) * 2.80, 0, 1.0) : 0;
-          let _throttle = (!_wantBrk && _spdErr > -0.10) ? 1.0 : 0;
+          let _brake = _polHardBrake ? 1.0 : (_wantBrk ? THREE.MathUtils.clamp(-(_spdErr + 0.20) * 0.72, 0.30, 1.0) : 0);
+          let _throttle = (!_polHardBrake && !_wantBrk && u._coastT <= 0 && _spdErr > -1.00) ? 1.0 : 0;
           const _yrDeficit = Math.abs(_pYrDes) - Math.abs(_pYr);
           if (!shutoPoliceCruising && Math.abs(_kapFF) > 0.004 && Math.abs(_pYrDes) > 0.12 && Math.abs(_pBeta) < 0.038 && _yrDeficit > 0.05) {
             const _tb = THREE.MathUtils.clamp(_yrDeficit * 2.2, 0, 0.08);
@@ -17229,13 +17167,13 @@
             _brake *= 0.45;
           }
           if (_pEscActive) {
-            _brake = Math.max(_brake, THREE.MathUtils.clamp((Math.abs(_pBeta) - 0.05) * 4.0 + (Math.abs(_pYawOff) - 0.22) * 2.5, 0, 0.45));
+            _brake = Math.max(_brake, THREE.MathUtils.clamp((Math.abs(_pBeta) - 0.05) * 4.0 + (Math.abs(_pYawOff) - 0.22) * 2.5, 0, 0.13));
             _throttle *= 0.35;
           }
           u._steer = (u._steer || 0) + THREE.MathUtils.clamp(_pSteerCmd - (u._steer || 0), -_pSteerRate * dt, _pSteerRate * dt);
 
           // 4-substep integration for rock-solid high-speed tire slip, curve coupling & load transfer
-          const _polSubN = 4;
+          const _polSubN = Math.max(4, Math.ceil(dt / 0.0045)); // β14.55: dt-independent substeps (30fps≈60fps)
           const _polSubDt = dt / _polSubN;
           let _polGear = (typeof u._gear === 'number') ? u._gear : 2;
           let _polShiftT = u._shiftT || 0;
@@ -17295,7 +17233,7 @@
             const _dYr = (_pLf * _FyF * Math.cos(u._steer) - _pLr * _FyR + _mzAyc) / _pIz;
 
             if (u.spd > 0.05 || _throttle > 0.01) {
-              u.spd = THREE.MathUtils.clamp(u.spd + _dvx * _polSubDt, 0, 76.5);
+              u.spd = THREE.MathUtils.clamp(u.spd + _dvx * _polSubDt, 0, 90.5);
               u._vLat = THREE.MathUtils.clamp((u._vLat || 0) + _dvLat * _polSubDt, -14.0, 14.0);
               u._yawRate = THREE.MathUtils.clamp((u._yawRate || 0) + _dYr * _polSubDt, -4.0, 4.0);
               if (u.spd < 1.8) {
@@ -37226,7 +37164,7 @@ g.ShutoRoad={build};
           const cols = [
             't_s','kmh','seg','idx','lat','halfW','kap','thr','brk','steerDeg','gear','rpm','auto',
             'autoWhy','autoTgtKmh','autoGoalLat','autoFDist',
-            'n1_ds','n1_lat','n1_kmh','n2_ds','n2_lat','n2_kmh','n3_ds','n3_lat','n3_kmh'
+            'n1_ds','n1_lat','n1_kmh','n2_ds','n2_lat','n2_kmh','n3_ds','n3_lat','n3_kmh','near25'
           ].join('\t');
           let outTxt = `${logHeader}\n\n${summary}\n\n${evBlock}\n\n[SHUTO_SAMPLES_TSV]\n${cols}\n${logSamples.join('\n')}`;
           if (logPoliceMode && logPoliceStats) {
@@ -37447,8 +37385,9 @@ g.ShutoRoad={build};
                   logEvents.push(`${tSec}s\tPASS\t#${ti}\tkmh=${kmh.toFixed(0)}(+${relKmh.toFixed(0)})\tlatGap=${latGap.toFixed(2)}m\tmyLat=${myLat.toFixed(2)}\tcarLat=${tc.laneOff.toFixed(2)}\tthr=${thrNow.toFixed(2)}\tbrk=${brkNow.toFixed(2)}\tsteer=${steerDegNow.toFixed(1)}deg\tkap=${myKap.toFixed(4)}`);
                 }
               }
-              if (ds > -12 && ds < 160) {
-                nearCars.push({ ds, lat: tc.laneOff, kmh: (tc.speedMps || 20) * 3.6 });
+              if (ds > -15 && ds < 220) {
+                const _tcLatLog = (typeof tc._actualLat === 'number') ? tc._actualLat : (tc.laneOff || 0);
+                nearCars.push({ ds, lat: _tcLatLog, kmh: (tc.speedMps || 20) * 3.6 });
               }
             }
             nearCars.sort((a, b) => Math.abs(a.ds) - Math.abs(b.ds));
@@ -37465,7 +37404,8 @@ g.ShutoRoad={build};
               psA ? psA.why : '-', psA ? psA.tgtSpdKmh : '-', psA ? psA.goalLat.toFixed(2) : '-', psA ? psA.fDist.toFixed(1) : '-',
               n1 ? n1.ds.toFixed(1) : '-', n1 ? n1.lat.toFixed(2) : '-', n1 ? n1.kmh.toFixed(0) : '-',
               n2 ? n2.ds.toFixed(1) : '-', n2 ? n2.lat.toFixed(2) : '-', n2 ? n2.kmh.toFixed(0) : '-',
-              n3 ? n3.ds.toFixed(1) : '-', n3 ? n3.lat.toFixed(2) : '-', n3 ? n3.kmh.toFixed(0) : '-'
+              n3 ? n3.ds.toFixed(1) : '-', n3 ? n3.lat.toFixed(2) : '-', n3 ? n3.kmh.toFixed(0) : '-',
+              nearCars.length > 0 ? nearCars.slice(0, 25).map(c => `${c.ds.toFixed(1)},${c.lat.toFixed(2)},${c.kmh.toFixed(0)}`).join(';') : '-'
             ].join('\t');
             logSamples.push(shRow);
           }

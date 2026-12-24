@@ -1,0 +1,779 @@
+diff --git a/index.html b/index.html
+index 28308da..73fd0c8 100644
+--- a/index.html
++++ b/index.html
+@@ -2639,7 +2639,7 @@
+   <script>
+     (() => {
+       'use strict';
+-      const GAME_VERSION = 'β14.70';
++      const GAME_VERSION = 'β14.80-rc1';
+       const UmouSettings = (() => {
+         const KEY = 'umou_settings_v1';
+         const DEFAULTS = {
+@@ -16402,7 +16402,10 @@
+           if (hud) hud.classList.add('hidden');
+           return;
+         }
+-        const qP = shutoRoadObj.query(state.x, state.z, shutoQueryHint, state.y);
++        const lapLeader = shutoPoliceWatchMode && shutoPoliceUnits[0];
++        const qP = lapLeader && lapLeader._lap
++          ? { seg: 'main', i: Math.floor(lapLeader.idxF), lat: lapLeader.lat, half: 6 }
++          : shutoRoadObj.query(state.x, state.z, shutoQueryHint, state.y);
+         if (!qP || !shutoRoadObj.nodes[qP.seg]) return;
+ 
+         if (shutoPoliceWatchMode) {
+@@ -16737,7 +16740,7 @@
+           const _kStep = 5;
+           const _iPrevK = closed ? (((idxI - _kStep * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI - _kStep * u.dir, 0, N_s - 1);
+           const _iNextK = closed ? (((idxI + _kStep * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + _kStep * u.dir, 0, N_s - 1);
+-          const _iLookOff = Math.round(THREE.MathUtils.clamp(u.spd * 0.55, 10, 30));
++          const _iLookOff = Math.round(THREE.MathUtils.clamp(u.spd * (shutoPoliceWatchMode ? 0.21 : 0.55), shutoPoliceWatchMode ? 3 : 10, 30));
+           const _iLookA = closed ? (((idxI + _iLookOff * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + _iLookOff * u.dir, 0, N_s - 1);
+           const _iLookB = closed ? (((_iLookA + _kStep * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(_iLookA + _kStep * u.dir, 0, N_s - 1);
+           const _wrapAng = (a) => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+@@ -16793,13 +16796,20 @@
+           vCurveCap = Math.min(vCurveCap, _vCurveTan);
+           tgtSpd = Math.min(tgtSpd, vCurveCap);
+ 
++          // Match stepShutoTraffic's population mask: parked data slots have no
++          // simulated vehicle. Network guests receive their own active snapshot.
++          const localWatch = _isWatch && typeof shutoBuilt !== 'undefined' && shutoBuilt &&
++            !(typeof mpState !== 'undefined' && mpState.active && mpState.role === 'guest');
++          const maskedRoad = localWatch && (u.seg === 'main' || u.seg === 'main_in');
++          const nightTraffic = typeof timeOfDay !== 'undefined' && timeOfDay === 'night';
++          const inactiveSlot = i => maskedRoad && (nightTraffic ? i % 9 >= 4 : i % 3 === 2);
+           let _polHardBrake = false;
+           if (!shutoPoliceCruising && typeof shutoTrafficCars !== 'undefined' && shutoTrafficCars.length) {
+             const _scanRange = Math.max(165.0, u.spd * 2.65 + 28.0);
+             const _obs = [];
+             for (let ti = 0; ti < shutoTrafficCars.length; ti++) {
+               const tc = shutoTrafficCars[ti];
+-              if (tc.seg !== u.seg) continue;
++              if (tc.seg !== u.seg || inactiveSlot(ti)) continue;
+               const tcNodeF = (typeof tc.nodeF === 'number') ? tc.nodeF : 0;
+               let dtIdx = tcNodeF - u.idxF;
+               if (closed) {
+@@ -16834,262 +16844,313 @@
+               _obs.push({ ds: dsToPlayer, lat0: qP.lat, latTgt: qP.lat, spd: pSpd, isPol: false, isPlayer: true });
+             }
+ 
+-            const _calcLaneSafeSpd = (latChk) => {
+-              let vLim = vCurveCap;
+-              for (let _i = 0; _i < _obs.length; _i++) {
+-                const ob = _obs[_i];
+-                if (ob.isPlayer || ob.ds <= 0.0) continue;
+-                const _fGap = ob.isPol ? 9.5 : 5.5;
+-                const _fLat = ob.isPol ? 2.25 : 1.95;
+-                if (Math.abs(ob.lat0 - latChk) < _fLat || Math.abs(ob.latTgt - latChk) < _fLat) {
+-                  const _gap = Math.max(0.0, ob.ds - _fGap);
+-                  const _dec = ob.isPol ? 8.2 : 9.8;
+-                  const _vSafe = Math.sqrt(Math.max(0, ob.spd * ob.spd + 2.0 * _dec * _gap));
+-                  if (_vSafe < vLim) vLim = _vSafe;
+-                }
+-              }
+-              return vLim;
+-            };
+-
+-            u._replanT = (u._replanT || 0) - dt;
+-            if (!u._latPlan || u._replanT <= 0 || u._latPlan.hit || (u._polCd || 0) > 0.14) {
+-              let _maxKapAhead = _kTanArr[idxI];
+-              const _dkList = [6, 14, 24, 36, 48];
+-              for (let _di = 0; _di < _dkList.length; _di++) {
+-                const _ki = closed ? (((idxI + _dkList[_di] * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + _dkList[_di] * u.dir, 0, N_s - 1);
+-                if (_kTanArr[_ki] > _maxKapAhead) _maxKapAhead = _kTanArr[_ki];
++            if (_isWatch && u.dir > 0) {
++              // Evaluate the whole lane change, including the longitudinal exit gap.
++              const edge = Math.max(1, halfSafe - 1.45);
++              const lane = Math.min(edge, halfSafe < 4 ? 2.1 : 3.5);
++              const prev = THREE.MathUtils.clamp(u._latL1 ?? u.lat, -lane, lane);
++              const vy = -(u.spd * Math.sin(u._yawOff || 0) + (u._vLat || 0) * Math.cos(u._yawOff || 0));
++              for (let off = 0; off <= 125; off += 3) {
++                const j = closed ? (idxI + off) % N_s : Math.min(N_s - 1, idxI + off);
++                const bend = 10.2 / Math.max(0.00035, _kTanArr[j]);
++                vCurveCap = Math.min(vCurveCap, Math.sqrt(bend + 21 * off * segLen));
+               }
+-              const _curvePad = Math.min(2.00, _maxKapAhead * 180.0);
+-              const _safeLim = Math.max(1.2, halfSafe - 0.35 - _curvePad);
+-              // β14.58: Continuous Free-Gap Corridor candidates (human-style straddle gap-splitting!)
+-              const _baseAnch = halfSafe >= 4.2 ? [-3.5, 0.0, 3.5] : [-2.4, 0.0, 2.4];
+-              const _anchors = _baseAnch.map(v => THREE.MathUtils.clamp(v, -_safeLim, _safeLim));
+-              const _curCl = THREE.MathUtils.clamp(u.lat, -_safeLim, _safeLim);
+-              const _prevL1 = (typeof u._latL1 === 'number') ? THREE.MathUtils.clamp(u._latL1, -_safeLim, _safeLim) : _curCl;
+-              const _stage1 = _anchors.slice();
+-              if (_stage1.every(v => Math.abs(v - _curCl) > 0.25)) _stage1.push(_curCl);
+-              if (_stage1.every(v => Math.abs(v - _prevL1) > 0.25)) _stage1.push(_prevL1);
+-              // β14.66: Unified gap-corridor builder & shared trajectory evaluator (eliminates 2-stage/3-stage duplication)
+-              const _nearIntervals = [];
+-              const _addWinGaps = (dsLo, dsHi, gHalfCar, outArr, minW, minSep) => {
+-                const _ivs = [];
+-                for (let _gi = 0; _gi < _obs.length; _gi++) {
+-                  const _go = _obs[_gi];
+-                  if (_go.isPlayer || _go.ds < dsLo || _go.ds > dsHi) continue;
+-                  const _gHalf = _go.isPol ? 2.15 : gHalfCar;
+-                  _ivs.push([_go.lat0 - _gHalf, _go.lat0 + _gHalf]);
+-                  if (dsLo < 10) _nearIntervals.push([_go.lat0 - _gHalf, _go.lat0 + _gHalf]);
+-                }
+-                if (!_ivs.length) return;
+-                _ivs.sort((a, b) => a[0] - b[0]);
+-                const _mg = [];
+-                for (let _mi = 0; _mi < _ivs.length; _mi++) {
+-                  const _iv = _ivs[_mi];
+-                  if (!_mg.length || _iv[0] > _mg[_mg.length - 1][1]) _mg.push([_iv[0], _iv[1]]);
+-                  else if (_iv[1] > _mg[_mg.length - 1][1]) _mg[_mg.length - 1][1] = _iv[1];
++              let best = -Infinity, bestCap = 0;
++              for (const goal of [prev, lane, 0, -lane]) {
++                const change = Math.abs(goal - prev);
++                if (change > 0.7 && _obs.some(ob => {
++                  const side = (ob.lat0 - u.lat) * Math.sign(goal - u.lat);
++                  return side > 0 && side < Math.abs(goal - u.lat) + 2.15 && Math.abs(ob.ds) < 6.0;
++                })) continue;
++                if (Math.abs(goal - u.lat) > 4.8 && change > 0.1) continue;
++                let cap = vCurveCap, risk = 0, exit = 85;
++                let y = u.lat, dy = vy;
++                for (let k = 1; k <= 22; k++) {
++                  const t = k * 0.1, oldY = y;
++                  dy += THREE.MathUtils.clamp(13 * (goal - y) - 7 * dy, -11, 11) * 0.1;
++                  y += dy * 0.1;
++                  for (const ob of _obs) {
++                    const other = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1, t * 0.75);
++                    if (other < Math.min(oldY,y) - 2.28 || other > Math.max(oldY,y) + 2.28) continue;
++                    const closing = u.spd - ob.spd;
++                    const gap = ob.ds - closing * t;
++                    if (Math.abs(gap) < 5.5 + Math.abs(closing) * 0.05) {
++                      risk = Math.max(risk, 58 * Math.max(0, 1.65 - t));
++                    }
++                    if (ob.ds <= 0) continue;
++                    const room = ob.ds - 7 - Math.max(0, closing) * 0.18;
++                    if (k === 22 || gap < 6.2 + 2.8 * t * t) {
++                      const safe = ob.spd + (room > 0 ? Math.sqrt(18 * room) : room * 1.2);
++                      cap = Math.min(cap, safe);
++                      if (k === 22) exit = Math.min(exit, safe);
++                    }
++                  }
+                 }
+-                let _cur = -_safeLim;
+-                for (let _fi = 0; _fi <= _mg.length; _fi++) {
+-                  const _hi = _fi < _mg.length ? Math.min(_safeLim, _mg[_fi][0]) : _safeLim;
+-                  if (_hi - _cur >= minW) {
+-                    const _mid = THREE.MathUtils.clamp((_cur + _hi) * 0.5, -_safeLim, _safeLim);
+-                    if (outArr.every(v => Math.abs(v - _mid) > minSep)) outArr.push(_mid);
++                const commitment = Math.abs(prev - u.lat) > 0.9 ? 3.5 : 0.5;
++                const score = cap + Math.min(exit, u.spd + 18) * 0.4 + goal * 1.0 - risk - change * commitment - Math.abs(goal - u.lat) * 0.18;
++                if (score > best) { best = score; desiredLat = goal; bestCap = cap; }
++              }
++              u._latL1 = u._targetLatLag = u._planLat = desiredLat;
++              tgtSpd = Math.min(vCurveCap, bestCap);
++              _polHardBrake = bestCap < u.spd - 4;
++            } else {
++              const _calcLaneSafeSpd = (latChk) => {
++                let vLim = vCurveCap;
++                for (let _i = 0; _i < _obs.length; _i++) {
++                  const ob = _obs[_i];
++                  if (ob.isPlayer || ob.ds <= 0.0) continue;
++                  const _fGap = ob.isPol ? 9.5 : 5.5;
++                  const _fLat = ob.isPol ? 2.25 : 1.95;
++                  if (Math.abs(ob.lat0 - latChk) < _fLat || Math.abs(ob.latTgt - latChk) < _fLat) {
++                    const _gap = Math.max(0.0, ob.ds - _fGap);
++                    const _dec = ob.isPol ? 8.2 : 9.8;
++                    const _vSafe = Math.sqrt(Math.max(0, ob.spd * ob.spd + 2.0 * _dec * _gap));
++                    if (_vSafe < vLim) vLim = _vSafe;
+                   }
+-                  if (_fi < _mg.length) _cur = Math.max(_cur, _mg[_fi][1]);
+                 }
++                return vLim;
+               };
+-              _addWinGaps(-1.0, 42.0, 2.15, _stage1, 0.50, 0.35);
+-              _addWinGaps(30.0, 82.0, 2.15, _stage1, 0.50, 0.35);
+-              const _stage3 = _anchors.slice();
+-              _addWinGaps(70.0, 155.0, 2.08, _stage3, 0.55, 0.45);
+-
+-              const _latGripUsed = Math.min(_latGCapL * 0.80, u.spd * u.spd * _maxKapAhead);
+-              const _latBudget = Math.max(4.0, _latGCapL - _latGripUsed);
+-              const _maxLatSpd = THREE.MathUtils.clamp(2.9 * Math.sqrt(_latBudget / _latGCapL), 1.9, 2.9);
+-              const _accelOpts = [9.5, 2.5, -4.5, -10.5];
+-              const _sT = [0.00, 0.14, 0.28, 0.44, 0.62, 0.84, 1.10, 1.42, 1.82, 2.35, 3.05];
+-              const _sT3 = [0.00, 0.16, 0.34, 0.56, 0.82, 1.12, 1.46, 1.88, 2.38, 2.95, 3.58, 4.25];
+-              const _smooth01 = (x) => { const _t = THREE.MathUtils.clamp(x, 0, 1); return _t * _t * (3 - 2 * _t); };
+-              const _yawPad = Math.min(0.42, Math.abs(u._yawOff || 0) * 2.2);
+-              const _sBuf = new Float64Array(_sT3.length), _lBuf = new Float64Array(_sT3.length);
+-              const _evalTraj = (tArr, l1, l2, l3, t1, t2, t3, acc) => {
+-                const nT = tArr.length;
+-                let sCur = 0, vCur = u.spd;
+-                for (let si = 0; si < nT; si++) {
+-                  const ts = tArr[si];
+-                  if (si > 0) {
+-                    const dtS = ts - tArr[si - 1];
+-                    const pIdx = closed ? (((idxI + Math.round(sCur / segLen) * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + Math.round(sCur / segLen) * u.dir, 0, N_s - 1);
+-                    const vCapLoc = Math.min(vCurveCap, Math.sqrt(_latGCapL / Math.max(0.00035, _kTanArr[pIdx])));
+-                    const vNext = THREE.MathUtils.clamp(vCur + acc * dtS, 0, vCapLoc);
+-                    sCur += 0.5 * (vCur + vNext) * dtS;
+-                    vCur = vNext;
+-                  }
+-                  _sBuf[si] = sCur;
+-                  if (ts <= t1) _lBuf[si] = u.lat + (l1 - u.lat) * _smooth01(ts / t1);
+-                  else if (l3 === null || ts <= t2) _lBuf[si] = l1 + (l2 - l1) * _smooth01((ts - t1) / Math.max(0.22, t2 - t1));
+-                  else _lBuf[si] = l2 + (l3 - l2) * _smooth01((ts - t2) / Math.max(0.28, t3 - t2));
++
++              u._replanT = (u._replanT || 0) - dt;
++              if (!u._latPlan || u._replanT <= 0 || u._latPlan.hit || (u._polCd || 0) > 0.14) {
++                let _maxKapAhead = _kTanArr[idxI];
++                const _dkList = [6, 14, 24, 36, 48];
++                for (let _di = 0; _di < _dkList.length; _di++) {
++                  const _ki = closed ? (((idxI + _dkList[_di] * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + _dkList[_di] * u.dir, 0, N_s - 1);
++                  if (_kTanArr[_ki] > _maxKapAhead) _maxKapAhead = _kTanArr[_ki];
+                 }
+-                let hit = false, hitTime = 99, minLatClear = 99;
+-                for (let oi = 0; oi < _obs.length && !hit; oi++) {
+-                  const ob = _obs[oi];
+-                  if (ob.isPlayer) continue;
+-                  const lPadBase = ob.isPol ? 6.0 : 4.85;
+-                  const lPadNear = ob.isPol ? 6.5 : 5.15;
+-                  const wPadBase = (ob.isPol ? 2.30 : 2.18) + _yawPad;
+-                  const wPadNear = (ob.isPol ? 2.40 : 2.28) + _yawPad;
+-                  for (let si = 1; si < nT; si++) {
+-                    const tA = tArr[si - 1], tB = tArr[si];
+-                    const relA = (ob.ds + ob.spd * tA) - _sBuf[si - 1];
+-                    const relB = (ob.ds + ob.spd * tB) - _sBuf[si];
+-                    const lPad = tB < 0.85 ? lPadNear : lPadBase;
+-                    if (Math.max(relA, relB) >= -lPad && Math.min(relA, relB) <= lPad) {
+-                      const obLatA = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1.0, tA * 0.80);
+-                      const obLatB = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1.0, tB * 0.80);
+-                      const dA = obLatA - _lBuf[si - 1], dB = obLatB - _lBuf[si];
+-                      let dMin = Math.min(Math.abs(dA), Math.abs(dB), Math.abs((dA + dB) * 0.5));
+-                      if (dA * dB < 0) dMin = 0;
+-                      if (dMin < minLatClear) minLatClear = dMin;
+-                      if (dMin < (tB < 1.0 ? wPadNear : wPadBase)) { hit = true; hitTime = tA; break; }
++                const _curvePad = Math.min(2.00, _maxKapAhead * 180.0);
++                const _safeLim = Math.max(1.2, halfSafe - 0.35 - _curvePad);
++                // β14.58: Continuous Free-Gap Corridor candidates (human-style straddle gap-splitting!)
++                const _baseAnch = halfSafe >= 4.2 ? [-3.5, 0.0, 3.5] : [-2.4, 0.0, 2.4];
++                const _anchors = _baseAnch.map(v => THREE.MathUtils.clamp(v, -_safeLim, _safeLim));
++                const _curCl = THREE.MathUtils.clamp(u.lat, -_safeLim, _safeLim);
++                const _prevL1 = (typeof u._latL1 === 'number') ? THREE.MathUtils.clamp(u._latL1, -_safeLim, _safeLim) : _curCl;
++                const _stage1 = _anchors.slice();
++                if (_stage1.every(v => Math.abs(v - _curCl) > 0.25)) _stage1.push(_curCl);
++                if (_stage1.every(v => Math.abs(v - _prevL1) > 0.25)) _stage1.push(_prevL1);
++                // β14.66: Unified gap-corridor builder & shared trajectory evaluator (eliminates 2-stage/3-stage duplication)
++                const _nearIntervals = [];
++                const _addWinGaps = (dsLo, dsHi, gHalfCar, outArr, minW, minSep) => {
++                  const _ivs = [];
++                  for (let _gi = 0; _gi < _obs.length; _gi++) {
++                    const _go = _obs[_gi];
++                    if (_go.isPlayer || _go.ds < dsLo || _go.ds > dsHi) continue;
++                    const _gHalf = _go.isPol ? 2.15 : gHalfCar;
++                    _ivs.push([_go.lat0 - _gHalf, _go.lat0 + _gHalf]);
++                    if (dsLo < 10) _nearIntervals.push([_go.lat0 - _gHalf, _go.lat0 + _gHalf]);
++                  }
++                  if (!_ivs.length) return;
++                  _ivs.sort((a, b) => a[0] - b[0]);
++                  const _mg = [];
++                  for (let _mi = 0; _mi < _ivs.length; _mi++) {
++                    const _iv = _ivs[_mi];
++                    if (!_mg.length || _iv[0] > _mg[_mg.length - 1][1]) _mg.push([_iv[0], _iv[1]]);
++                    else if (_iv[1] > _mg[_mg.length - 1][1]) _mg[_mg.length - 1][1] = _iv[1];
++                  }
++                  let _cur = -_safeLim;
++                  for (let _fi = 0; _fi <= _mg.length; _fi++) {
++                    const _hi = _fi < _mg.length ? Math.min(_safeLim, _mg[_fi][0]) : _safeLim;
++                    if (_hi - _cur >= minW) {
++                      const _mid = THREE.MathUtils.clamp((_cur + _hi) * 0.5, -_safeLim, _safeLim);
++                      if (outArr.every(v => Math.abs(v - _mid) > minSep)) outArr.push(_mid);
+                     }
++                    if (_fi < _mg.length) _cur = Math.max(_cur, _mg[_fi][1]);
+                   }
+-                }
+-                return { s: sCur, v: vCur, hit, hitTime, minLatClear };
+-              };
++                };
++                _addWinGaps(-1.0, 42.0, 2.15, _stage1, 0.50, 0.35);
++                _addWinGaps(30.0, 82.0, 2.15, _stage1, 0.50, 0.35);
++                const _stage3 = _anchors.slice();
++                _addWinGaps(70.0, 155.0, 2.08, _stage3, 0.55, 0.45);
++
++                const _latGripUsed = Math.min(_latGCapL * 0.80, u.spd * u.spd * _maxKapAhead);
++                const _latBudget = Math.max(4.0, _latGCapL - _latGripUsed);
++                const _maxLatSpd = THREE.MathUtils.clamp(2.9 * Math.sqrt(_latBudget / _latGCapL), 1.9, 2.9);
++                const _accelOpts = [9.5, 2.5, -4.5, -10.5];
++                const _sT = [0.00, 0.14, 0.28, 0.44, 0.62, 0.84, 1.10, 1.42, 1.82, 2.35, 3.05];
++                const _sT3 = [0.00, 0.16, 0.34, 0.56, 0.82, 1.12, 1.46, 1.88, 2.38, 2.95, 3.58, 4.25];
++                const _smooth01 = (x) => { const _t = THREE.MathUtils.clamp(x, 0, 1); return _t * _t * (3 - 2 * _t); };
++                const _yawPad = Math.min(0.42, Math.abs(u._yawOff || 0) * 2.2);
++                const _sBuf = new Float64Array(_sT3.length), _lBuf = new Float64Array(_sT3.length);
++                const _evalTraj = (tArr, l1, l2, l3, t1, t2, t3, acc) => {
++                  const nT = tArr.length;
++                  let sCur = 0, vCur = u.spd;
++                  for (let si = 0; si < nT; si++) {
++                    const ts = tArr[si];
++                    if (si > 0) {
++                      const dtS = ts - tArr[si - 1];
++                      const pIdx = closed ? (((idxI + Math.round(sCur / segLen) * u.dir) % N_s) + N_s) % N_s : THREE.MathUtils.clamp(idxI + Math.round(sCur / segLen) * u.dir, 0, N_s - 1);
++                      const vCapLoc = Math.min(vCurveCap, Math.sqrt(_latGCapL / Math.max(0.00035, _kTanArr[pIdx])));
++                      const vNext = THREE.MathUtils.clamp(vCur + acc * dtS, 0, vCapLoc);
++                      sCur += 0.5 * (vCur + vNext) * dtS;
++                      vCur = vNext;
++                    }
++                    _sBuf[si] = sCur;
++                    if (ts <= t1) _lBuf[si] = u.lat + (l1 - u.lat) * _smooth01(ts / t1);
++                    else if (l3 === null || ts <= t2) _lBuf[si] = l1 + (l2 - l1) * _smooth01((ts - t1) / Math.max(0.22, t2 - t1));
++                    else _lBuf[si] = l2 + (l3 - l2) * _smooth01((ts - t2) / Math.max(0.28, t3 - t2));
++                  }
++                  let hit = false, hitTime = 99, minLatClear = 99;
++                  for (let oi = 0; oi < _obs.length && !hit; oi++) {
++                    const ob = _obs[oi];
++                    if (ob.isPlayer) continue;
++                    const lPadBase = ob.isPol ? 6.0 : 4.85;
++                    const lPadNear = ob.isPol ? 6.5 : 5.15;
++                    const wPadBase = (ob.isPol ? 2.30 : 2.18) + _yawPad;
++                    const wPadNear = (ob.isPol ? 2.40 : 2.28) + _yawPad;
++                    for (let si = 1; si < nT; si++) {
++                      const tA = tArr[si - 1], tB = tArr[si];
++                      const relA = (ob.ds + ob.spd * tA) - _sBuf[si - 1];
++                      const relB = (ob.ds + ob.spd * tB) - _sBuf[si];
++                      const lPad = tB < 0.85 ? lPadNear : lPadBase;
++                      if (Math.max(relA, relB) >= -lPad && Math.min(relA, relB) <= lPad) {
++                        const obLatA = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1.0, tA * 0.80);
++                        const obLatB = ob.lat0 + (ob.latTgt - ob.lat0) * Math.min(1.0, tB * 0.80);
++                        const dA = obLatA - _lBuf[si - 1], dB = obLatB - _lBuf[si];
++                        let dMin = Math.min(Math.abs(dA), Math.abs(dB), Math.abs((dA + dB) * 0.5));
++                        if (dA * dB < 0) dMin = 0;
++                        if (dMin < minLatClear) minLatClear = dMin;
++                        if (dMin < (tB < 1.0 ? wPadNear : wPadBase)) { hit = true; hitTime = tA; break; }
++                      }
++                    }
++                  }
++                  return { s: sCur, v: vCur, hit, hitTime, minLatClear };
++                };
+ 
+-              let _bestScore = -1e9;
+-              const _curSafeSpd = _calcLaneSafeSpd(u.lat);
+-              let _bestPlan = { l1: _curCl, l2: _curCl, tgtSpd: Math.min(vCurveCap, _curSafeSpd), accel: -10.5, hit: true, hitTime: 0.1, safeSpd: _curSafeSpd };
+-              const _topCands = [];
+-              const _safeCache = new Map();
+-              const _getSafeSpd = (lat) => {
+-                const k = Math.round(lat * 20);
+-                if (_safeCache.has(k)) return _safeCache.get(k);
+-                const v = _calcLaneSafeSpd(lat);
+-                _safeCache.set(k, v);
+-                return v;
+-              };
++                let _bestScore = -1e9;
++                const _curSafeSpd = _calcLaneSafeSpd(u.lat);
++                let _bestPlan = { l1: _curCl, l2: _curCl, tgtSpd: Math.min(vCurveCap, _curSafeSpd), accel: -10.5, hit: true, hitTime: 0.1, safeSpd: _curSafeSpd };
++                const _topCands = [];
++                const _safeCache = new Map();
++                const _getSafeSpd = (lat) => {
++                  const k = Math.round(lat * 20);
++                  if (_safeCache.has(k)) return _safeCache.get(k);
++                  const v = _calcLaneSafeSpd(lat);
++                  _safeCache.set(k, v);
++                  return v;
++                };
+ 
+-              for (let _i1 = 0; _i1 < _stage1.length; _i1++) {
+-                const _l1 = _stage1[_i1];
+-                const _d1 = Math.abs(_l1 - u.lat);
+-                if (_d1 > 4.25) continue;
+-                const _t1 = THREE.MathUtils.clamp(Math.max(0.45, _d1 / _maxLatSpd), 0.45, 1.00);
+-                const _candSafeV = _getSafeSpd(_l1);
+-                const _dEdge = halfSafe - Math.abs(_l1);
+-                const _edgePen = _dEdge < 0.85 ? (0.85 - _dEdge) * 45.0 : 0.0;
+-                const _isLaneCtr = _anchors.some(a => Math.abs(_l1 - a) < 0.35);
+-                const _ctrPen = !_isLaneCtr ? (_nearIntervals.length === 0 ? 1.2 : 0.0) : 0.0;
+-                const _prevBonus = Math.abs(_l1 - _prevL1) < 0.35 ? ((u._polCd || 0) > 0.08 ? 0.0 : 6.0) : 0.0;
+-                const _watchPen = !_isWatch ? Math.abs(_l1 - rawDesiredLat) * 0.25 : 0.0;
+-                for (let _i2 = 0; _i2 < _anchors.length; _i2++) {
+-                  const _l2 = _anchors[_i2];
+-                  const _d2 = Math.abs(_l2 - _l1);
+-                  if (_d2 > 4.1) continue;
+-                  const _t2 = _t1 + THREE.MathUtils.clamp(Math.max(0.54, _d2 / _maxLatSpd), 0.54, 1.20);
+-                  for (let _ia = 0; _ia < _accelOpts.length; _ia++) {
+-                    const _acc = _accelOpts[_ia];
+-                    const _ev = _evalTraj(_sT, _l1, _l2, null, _t1, _t2, 0, _acc);
+-                    let _score = _ev.s * 1.50 + _ev.v * 1.25 + _candSafeV * 2.0;
+-                    if (_ev.hit) _score -= 2800.0 + (2.5 - Math.min(2.5, _ev.hitTime)) * 800.0 - Math.min(2.2, _ev.minLatClear) * 180.0;
+-                    if (_ev.minLatClear < 2.45) _score -= (2.45 - Math.max(1.85, _ev.minLatClear)) * 16.0;
+-                    _score -= _d1 * 0.40 + _d2 * 0.20 + Math.abs(_l1 - _prevL1) * 1.2 + _edgePen + _ctrPen + _watchPen;
+-                    _score += _prevBonus;
+-                    if (_score > _bestScore) {
+-                      _bestScore = _score;
+-                      _bestPlan = { l1: _l1, l2: _l2, tgtSpd: THREE.MathUtils.clamp(u.spd + _acc * 0.45, 4.0, vCurveCap), accel: _acc, hit: _ev.hit, hitTime: _ev.hitTime, safeSpd: _candSafeV };
+-                    }
+-                    if (_topCands.length < 6 || _score > _topCands[_topCands.length - 1].sc) {
+-                      _topCands.push({ sc: _score, l1: _l1, l2: _l2, t1: _t1, t2: _t2, acc: _acc, d1: _d1, d2: _d2, safeV: _candSafeV, edgePen: _edgePen, ctrPen: _ctrPen, watchPen: _watchPen, prevBonus: Math.abs(_l1 - _prevL1) < 0.35 ? ((u._polCd || 0) > 0.08 ? 0.0 : 5.5) : 0.0 });
+-                      _topCands.sort((a, b) => b.sc - a.sc);
+-                      if (_topCands.length > 6) _topCands.length = 6;
++                for (let _i1 = 0; _i1 < _stage1.length; _i1++) {
++                  const _l1 = _stage1[_i1];
++                  const _d1 = Math.abs(_l1 - u.lat);
++                  if (_d1 > 4.25) continue;
++                  const _t1 = THREE.MathUtils.clamp(Math.max(0.45, _d1 / _maxLatSpd), 0.45, 1.00);
++                  const _candSafeV = _getSafeSpd(_l1);
++                  const _dEdge = halfSafe - Math.abs(_l1);
++                  const _edgePen = _dEdge < 0.85 ? (0.85 - _dEdge) * 45.0 : 0.0;
++                  const _isLaneCtr = _anchors.some(a => Math.abs(_l1 - a) < 0.35);
++                  const _ctrPen = !_isLaneCtr ? (_nearIntervals.length === 0 ? 1.2 : 0.0) : 0.0;
++                  const _prevBonus = Math.abs(_l1 - _prevL1) < 0.35 ? ((u._polCd || 0) > 0.08 ? 0.0 : 6.0) : 0.0;
++                  const _watchPen = !_isWatch ? Math.abs(_l1 - rawDesiredLat) * 0.25 : 0.0;
++                  for (let _i2 = 0; _i2 < _anchors.length; _i2++) {
++                    const _l2 = _anchors[_i2];
++                    const _d2 = Math.abs(_l2 - _l1);
++                    if (_d2 > 4.1) continue;
++                    const _t2 = _t1 + THREE.MathUtils.clamp(Math.max(0.54, _d2 / _maxLatSpd), 0.54, 1.20);
++                    for (let _ia = 0; _ia < _accelOpts.length; _ia++) {
++                      const _acc = _accelOpts[_ia];
++                      const _ev = _evalTraj(_sT, _l1, _l2, null, _t1, _t2, 0, _acc);
++                      let _score = _ev.s * 1.50 + _ev.v * 1.25 + _candSafeV * 2.0;
++                      if (_ev.hit) _score -= 2800.0 + (2.5 - Math.min(2.5, _ev.hitTime)) * 800.0 - Math.min(2.2, _ev.minLatClear) * 180.0;
++                      if (_ev.minLatClear < 2.45) _score -= (2.45 - Math.max(1.85, _ev.minLatClear)) * 16.0;
++                      _score -= _d1 * 0.40 + _d2 * 0.20 + Math.abs(_l1 - _prevL1) * 1.2 + _edgePen + _ctrPen + _watchPen;
++                      _score += _prevBonus;
++                      if (_score > _bestScore) {
++                        _bestScore = _score;
++                        _bestPlan = { l1: _l1, l2: _l2, tgtSpd: THREE.MathUtils.clamp(u.spd + _acc * 0.45, 4.0, vCurveCap), accel: _acc, hit: _ev.hit, hitTime: _ev.hitTime, safeSpd: _candSafeV };
++                      }
++                      if (_topCands.length < 6 || _score > _topCands[_topCands.length - 1].sc) {
++                        _topCands.push({ sc: _score, l1: _l1, l2: _l2, t1: _t1, t2: _t2, acc: _acc, d1: _d1, d2: _d2, safeV: _candSafeV, edgePen: _edgePen, ctrPen: _ctrPen, watchPen: _watchPen, prevBonus: Math.abs(_l1 - _prevL1) < 0.35 ? ((u._polCd || 0) > 0.08 ? 0.0 : 5.5) : 0.0 });
++                        _topCands.sort((a, b) => b.sc - a.sc);
++                        if (_topCands.length > 6) _topCands.length = 6;
++                      }
+                     }
+                   }
+                 }
+-              }
+-              // 3-stage smooth-curve overtake planner (70-155m, up to 4.25s) sharing _evalTraj
+-              let _best3 = -1e9, _bestPlan3 = null;
+-              for (let _ci = 0; _ci < _topCands.length; _ci++) {
+-                const _c = _topCands[_ci];
+-                for (let _i3 = 0; _i3 < _stage3.length; _i3++) {
+-                  const _l3 = _stage3[_i3];
+-                  const _d3 = Math.abs(_l3 - _c.l2);
+-                  if (_d3 > 4.2) continue;
+-                  const _t3 = _c.t2 + THREE.MathUtils.clamp(Math.max(0.65, _d3 / _maxLatSpd), 0.65, 1.45);
+-                  const _ev3 = _evalTraj(_sT3, _c.l1, _c.l2, _l3, _c.t1, _c.t2, _t3, _c.acc);
+-                  let _sc3 = _ev3.s * 1.50 + _ev3.v * 1.50 + _c.safeV * 1.80;
+-                  if (_ev3.hit) _sc3 -= 2800.0 + (4.25 - Math.min(4.25, _ev3.hitTime)) * 600.0 - Math.min(2.2, _ev3.minLatClear) * 160.0;
+-                  _sc3 -= _c.d1 * 0.35 + _c.d2 * 0.20 + _d3 * 0.12;
+-                  if ((_c.l2 - _c.l1) * (_l3 - _c.l2) < -1.0) _sc3 -= 3.5;
+-                  _sc3 -= Math.abs(_c.l1 - _prevL1) * 1.2 + _c.edgePen + _c.ctrPen + _c.watchPen;
+-                  _sc3 += _c.prevBonus;
+-                  // β14.69: Ultra-lightweight Residual MLP Ranker (18->8->1 tanh, 161 floats / ~0.6KB)
+-                  if (!globalThis._polRankW) {
+-                    globalThis._polRankW = new Float32Array([0,0,-0.3665,0,-0.2569,0,0,0,0,0,0,-0.0315,0,0,-0.0896,0.0157,0,0.1097,0,0,0,0.2421,0,0.3901,0.3269,0,0,0.192,0,0,0,-0.2365,0,-0.3089,0.0038,0,0,-0.1476,0,-0.0992,0.1958,-0.1245,0,0,0,0,0,0,-0.0406,0.0689,0,0,0,0,0,0,0.0922,0,0,0,-0.1291,0.1701,0,0.0306,0,-0.128,0,0,-0.1222,0,0,0,-0.1604,-0.2264,0,0,0,0,0,0,0,0,0,0,-0.0754,0,0.0619,0,0.1982,0,0,-0.2021,0.2076,0.3695,0,0.1343,0,0,0,0,0,0,0,0,-0.0035,0,0,0,0,0,0,0,-0.1549,0.0336,-0.0742,-0.1989,0,0.0818,0,0,0.1116,-0.0543,-0.0601,0.1883,0,-0.3748,0,0,-0.1519,0.1235,0,0.0603,0,-0.1618,0,0,0.0073,0,0.1802,0,0,-0.4122,0.4505,0,0,0.1868,0,-0.2102,0.1469,0,0,0.2408,-0.0987,0.1393,0,0,0,0,0,0.012,0.262]);
+-                    globalThis._polRankH = new Float32Array(8);
+-                  }
+-                  {
+-                    const _w = globalThis._polRankW, _h = globalThis._polRankH;
+-                    const _f0 = _ev3.s * 0.004, _f1 = _ev3.v * 0.0125, _f2 = _c.safeV * 0.0125;
+-                    const _f3 = _ev3.hit ? 1.0 : 0.0, _f4 = Math.min(4.25, _ev3.hitTime) * 0.235;
+-                    const _f5 = Math.min(4.0, _ev3.minLatClear) * 0.25;
+-                    const _f6 = _c.d1 * 0.235, _f7 = _c.d2 * 0.235, _f8 = _d3 * 0.235;
+-                    const _f9 = ((_c.l2 - _c.l1) * (_l3 - _c.l2) < -1.0) ? 1.0 : 0.0;
+-                    const _f10 = Math.abs(_c.l1 - _prevL1) * 0.235;
+-                    const _f11 = Math.abs(_c.l1 - _prevL1) < 0.35 ? 1.0 : 0.0;
+-                    const _f12 = _c.edgePen * 0.025, _f13 = _c.ctrPen;
+-                    const _f14 = _c.acc * 0.095, _f15 = u.spd * 0.0125;
+-                    const _f16 = Math.min(1.0, _maxKapAhead * 33.3);
+-                    const _f17 = Math.min(1.0, _obs.length * 0.04);
+-                    let _out = _w[160];
+-                    for (let _hi = 0; _hi < 8; _hi++) {
+-                      const _o = _hi * 19;
+-                      const _z = _w[_o]*_f0 + _w[_o+1]*_f1 + _w[_o+2]*_f2 + _w[_o+3]*_f3 + _w[_o+4]*_f4 + _w[_o+5]*_f5
+-                        + _w[_o+6]*_f6 + _w[_o+7]*_f7 + _w[_o+8]*_f8 + _w[_o+9]*_f9 + _w[_o+10]*_f10 + _w[_o+11]*_f11
+-                        + _w[_o+12]*_f12 + _w[_o+13]*_f13 + _w[_o+14]*_f14 + _w[_o+15]*_f15 + _w[_o+16]*_f16 + _w[_o+17]*_f17 + _w[_o+18];
+-                      _h[_hi] = Math.tanh(_z);
+-                      _out += _w[152 + _hi] * _h[_hi];
++                // 3-stage smooth-curve overtake planner (70-155m, up to 4.25s) sharing _evalTraj
++                let _best3 = -1e9, _bestPlan3 = null;
++                for (let _ci = 0; _ci < _topCands.length; _ci++) {
++                  const _c = _topCands[_ci];
++                  for (let _i3 = 0; _i3 < _stage3.length; _i3++) {
++                    const _l3 = _stage3[_i3];
++                    const _d3 = Math.abs(_l3 - _c.l2);
++                    if (_d3 > 4.2) continue;
++                    const _t3 = _c.t2 + THREE.MathUtils.clamp(Math.max(0.65, _d3 / _maxLatSpd), 0.65, 1.45);
++                    const _ev3 = _evalTraj(_sT3, _c.l1, _c.l2, _l3, _c.t1, _c.t2, _t3, _c.acc);
++                    let _sc3 = _ev3.s * 1.50 + _ev3.v * 1.50 + _c.safeV * 1.80;
++                    if (_ev3.hit) _sc3 -= 2800.0 + (4.25 - Math.min(4.25, _ev3.hitTime)) * 600.0 - Math.min(2.2, _ev3.minLatClear) * 160.0;
++                    _sc3 -= _c.d1 * 0.35 + _c.d2 * 0.20 + _d3 * 0.12;
++                    if ((_c.l2 - _c.l1) * (_l3 - _c.l2) < -1.0) _sc3 -= 3.5;
++                    _sc3 -= Math.abs(_c.l1 - _prevL1) * 1.2 + _c.edgePen + _c.ctrPen + _c.watchPen;
++                    _sc3 += _c.prevBonus;
++                    // β14.69: Ultra-lightweight Residual MLP Ranker (18->8->1 tanh, 161 floats / ~0.6KB)
++                    if (!globalThis._polRankW) {
++                      globalThis._polRankW = new Float32Array([0,0,-0.3665,0,-0.2569,0,0,0,0,0,0,-0.0315,0,0,-0.0896,0.0157,0,0.1097,0,0,0,0.2421,0,0.3901,0.3269,0,0,0.192,0,0,0,-0.2365,0,-0.3089,0.0038,0,0,-0.1476,0,-0.0992,0.1958,-0.1245,0,0,0,0,0,0,-0.0406,0.0689,0,0,0,0,0,0,0.0922,0,0,0,-0.1291,0.1701,0,0.0306,0,-0.128,0,0,-0.1222,0,0,0,-0.1604,-0.2264,0,0,0,0,0,0,0,0,0,0,-0.0754,0,0.0619,0,0.1982,0,0,-0.2021,0.2076,0.3695,0,0.1343,0,0,0,0,0,0,0,0,-0.0035,0,0,0,0,0,0,0,-0.1549,0.0336,-0.0742,-0.1989,0,0.0818,0,0,0.1116,-0.0543,-0.0601,0.1883,0,-0.3748,0,0,-0.1519,0.1235,0,0.0603,0,-0.1618,0,0,0.0073,0,0.1802,0,0,-0.4122,0.4505,0,0,0.1868,0,-0.2102,0.1469,0,0,0.2408,-0.0987,0.1393,0,0,0,0,0,0.012,0.262]);
++                      globalThis._polRankH = new Float32Array(8);
+                     }
+-                    _sc3 += _out * 14.0;
++                    {
++                      const _w = globalThis._polRankW, _h = globalThis._polRankH;
++                      const _f0 = _ev3.s * 0.004, _f1 = _ev3.v * 0.0125, _f2 = _c.safeV * 0.0125;
++                      const _f3 = _ev3.hit ? 1.0 : 0.0, _f4 = Math.min(4.25, _ev3.hitTime) * 0.235;
++                      const _f5 = Math.min(4.0, _ev3.minLatClear) * 0.25;
++                      const _f6 = _c.d1 * 0.235, _f7 = _c.d2 * 0.235, _f8 = _d3 * 0.235;
++                      const _f9 = ((_c.l2 - _c.l1) * (_l3 - _c.l2) < -1.0) ? 1.0 : 0.0;
++                      const _f10 = Math.abs(_c.l1 - _prevL1) * 0.235;
++                      const _f11 = Math.abs(_c.l1 - _prevL1) < 0.35 ? 1.0 : 0.0;
++                      const _f12 = _c.edgePen * 0.025, _f13 = _c.ctrPen;
++                      const _f14 = _c.acc * 0.095, _f15 = u.spd * 0.0125;
++                      const _f16 = Math.min(1.0, _maxKapAhead * 33.3);
++                      const _f17 = Math.min(1.0, _obs.length * 0.04);
++                      let _out = _w[160];
++                      for (let _hi = 0; _hi < 8; _hi++) {
++                        const _o = _hi * 19;
++                        const _z = _w[_o]*_f0 + _w[_o+1]*_f1 + _w[_o+2]*_f2 + _w[_o+3]*_f3 + _w[_o+4]*_f4 + _w[_o+5]*_f5
++                          + _w[_o+6]*_f6 + _w[_o+7]*_f7 + _w[_o+8]*_f8 + _w[_o+9]*_f9 + _w[_o+10]*_f10 + _w[_o+11]*_f11
++                          + _w[_o+12]*_f12 + _w[_o+13]*_f13 + _w[_o+14]*_f14 + _w[_o+15]*_f15 + _w[_o+16]*_f16 + _w[_o+17]*_f17 + _w[_o+18];
++                        _h[_hi] = Math.tanh(_z);
++                        _out += _w[152 + _hi] * _h[_hi];
++                      }
++                      _sc3 += _out * 14.0;
++                    }
++                    if (_sc3 > _best3) { _best3 = _sc3; _bestPlan3 = { l1: _c.l1, l2: _c.l2, l3: _l3, tgtSpd: THREE.MathUtils.clamp(u.spd + _c.acc * 0.45, 4.0, vCurveCap), accel: _c.acc, hit: _ev3.hit, hitTime: _ev3.hitTime, safeSpd: _c.safeV }; }
+                   }
+-                  if (_sc3 > _best3) { _best3 = _sc3; _bestPlan3 = { l1: _c.l1, l2: _c.l2, l3: _l3, tgtSpd: THREE.MathUtils.clamp(u.spd + _c.acc * 0.45, 4.0, vCurveCap), accel: _c.acc, hit: _ev3.hit, hitTime: _ev3.hitTime, safeSpd: _c.safeV }; }
+                 }
++                if (_bestPlan3) _bestPlan = _bestPlan3;
++                u._latPlan = _bestPlan;
++                u._replanT = 0.04;
+               }
+-              if (_bestPlan3) _bestPlan = _bestPlan3;
+-              u._latPlan = _bestPlan;
+-              u._replanT = 0.04;
+-            }
+ 
+-            const _plan = u._latPlan;
+-            u._latL1 = _plan.l1;
+-            u._planLat = _plan.l1;
+-            desiredLat = THREE.MathUtils.clamp(_plan.l1, -halfSafe, halfSafe);
+-            u._targetLatLag = desiredLat;
++              const _plan = u._latPlan;
++              u._latL1 = _plan.l1;
++              u._planLat = _plan.l1;
++              desiredLat = THREE.MathUtils.clamp(_plan.l1, -halfSafe, halfSafe);
++              u._targetLatLag = desiredLat;
+ 
+-            // Real kinematic stopping-distance guard for current lane
+-            let _curLaneSafe = vCurveCap, _immThreat = false;
+-            for (let _i = 0; _i < _obs.length; _i++) {
+-              const ob = _obs[_i];
+-              if (ob.isPlayer || ob.ds <= 0.0 || ob.ds >= 140.0) continue;
+-              const _gLat = ob.isPol ? 2.25 : 1.95;
+-              const _gGap = ob.isPol ? 9.5 : 5.5;
+-              if (Math.abs(ob.lat0 - u.lat) < _gLat && (Math.abs(desiredLat - u.lat) < 0.85 || Math.sign(desiredLat - u.lat) !== Math.sign(u.lat - ob.lat0) || ob.ds < 8.5)) {
+-                const _gap = Math.max(0.0, ob.ds - _gGap);
+-                const _dec = ob.isPol ? 8.2 : 9.8;
+-                const _vSafe = Math.sqrt(Math.max(0, ob.spd * ob.spd + 2.0 * _dec * _gap));
+-                if (_vSafe < _curLaneSafe) _curLaneSafe = _vSafe;
+-                const _dv = u.spd - ob.spd;
+-                if (_dv > 0 && ob.ds < (_dv * _dv) / (2.0 * 10.2) + _gGap + 0.8) _immThreat = true;
++              // Real kinematic stopping-distance guard for current lane
++              let _curLaneSafe = vCurveCap, _immThreat = false;
++              for (let _i = 0; _i < _obs.length; _i++) {
++                const ob = _obs[_i];
++                if (ob.isPlayer || ob.ds <= 0.0 || ob.ds >= 140.0) continue;
++                const _gLat = ob.isPol ? 2.25 : 1.95;
++                const _gGap = ob.isPol ? 9.5 : 5.5;
++                if (Math.abs(ob.lat0 - u.lat) < _gLat && (Math.abs(desiredLat - u.lat) < 0.85 || Math.sign(desiredLat - u.lat) !== Math.sign(u.lat - ob.lat0) || ob.ds < 8.5)) {
++                  const _gap = Math.max(0.0, ob.ds - _gGap);
++                  const _dec = ob.isPol ? 8.2 : 9.8;
++                  const _vSafe = Math.sqrt(Math.max(0, ob.spd * ob.spd + 2.0 * _dec * _gap));
++                  if (_vSafe < _curLaneSafe) _curLaneSafe = _vSafe;
++                  const _dv = u.spd - ob.spd;
++                  if (_dv > 0 && ob.ds < (_dv * _dv) / (2.0 * 10.2) + _gGap + 0.8) _immThreat = true;
++                }
+               }
++              // β14.68: Flat-out judgment when planned path is clear and real curve/lane stopping cap allows speed
++              const _realSafe = Math.min(vCurveCap, _curLaneSafe);
++              const _latePlanTgt = (!_plan.hit && _realSafe > u.spd + 1.5 && !_immThreat) ? vCurveCap : _plan.tgtSpd;
++              tgtSpd = Math.min(tgtSpd, _latePlanTgt);
++              if (_plan.hit && _plan.hitTime < 1.10) tgtSpd = Math.min(tgtSpd, _curLaneSafe, _plan.safeSpd);
++              else if (_plan.hit) tgtSpd = Math.min(tgtSpd, Math.max(_curLaneSafe, u.spd - 2.5));
++              else if (Math.abs(desiredLat - u.lat) < 0.35 && Math.abs(_plan.l1 - u.lat) < 0.35) tgtSpd = Math.min(tgtSpd, _curLaneSafe);
++              _polHardBrake = (_plan.hit && _plan.hitTime < 0.58) || (_immThreat && _plan.hit);
+             }
+-            // β14.68: Flat-out judgment when planned path is clear and real curve/lane stopping cap allows speed
+-            const _realSafe = Math.min(vCurveCap, _curLaneSafe);
+-            const _latePlanTgt = (!_plan.hit && _realSafe > u.spd + 1.5 && !_immThreat) ? vCurveCap : _plan.tgtSpd;
+-            tgtSpd = Math.min(tgtSpd, _latePlanTgt);
+-            if (_plan.hit && _plan.hitTime < 1.10) tgtSpd = Math.min(tgtSpd, _curLaneSafe, _plan.safeSpd);
+-            else if (_plan.hit) tgtSpd = Math.min(tgtSpd, Math.max(_curLaneSafe, u.spd - 2.5));
+-            else if (Math.abs(desiredLat - u.lat) < 0.35 && Math.abs(_plan.l1 - u.lat) < 0.35) tgtSpd = Math.min(tgtSpd, _curLaneSafe);
+-            _polHardBrake = (_plan.hit && _plan.hitTime < 0.58) || (_immThreat && _plan.hit);
+           } else {
+             desiredLat = THREE.MathUtils.clamp(desiredLat + (rawDesiredLat - desiredLat) * Math.min(1.0, dt / _reactTau), -halfSafe, halfSafe);
+             u._targetLatLag = desiredLat;
+@@ -17122,8 +17183,8 @@
+           const _pVlatRoad = -u.dir * (u.spd * Math.sin(_pYawOff) + _pVlat * Math.cos(_pYawOff));
+           const _pLatErr = desiredLat - u.lat;
+           const _kCurvCalm = Math.abs(_kapFF) > 0.004 ? 1.05 : 1.0;
+-          const _pKpLat = (shutoPoliceCruising ? 1.50 : 6.40 * _kCurvCalm) * _pSteerMul; // β14.58: firm stable lateral gain // β14.54: RL-tuned smooth lateral gain
+-          const _pKdLat = (shutoPoliceCruising ? 2.55 : 8.20) * Math.sqrt(_pSteerMul);
++          const _pKpLat = (shutoPoliceCruising ? 1.50 : (_isWatch ? 13 : 6.40) * _kCurvCalm) * _pSteerMul;
++          const _pKdLat = (shutoPoliceCruising ? 2.55 : (_isWatch ? 7 : 8.20)) * Math.sqrt(_pSteerMul);
+           const _pAmax = shutoPoliceCruising ? 4.6 : 16.5; // β14.58: balanced lateral accel ceiling // β14.54: RL-tuned lateral accel ceiling
+           const _pAlatRoadDes = THREE.MathUtils.clamp(_pKpLat * _pLatErr - _pKdLat * _pVlatRoad, -_pAmax, _pAmax);
+           const _pAyDes = -u.dir * _pAlatRoadDes;
+@@ -17153,11 +17214,12 @@
+             if (_wasBrk) _wantBrk = (u._brkT > 0) || (_spdErr < -0.85);
+             else _wantBrk = (_spdErr < -2.20);
+           }
+-          if (_wantBrk && !_wasBrk) u._brkT = 0.30;
++          if (_wantBrk && !_wasBrk) u._brkT = _isWatch ? 0.16 : 0.30;
+           if (!_wantBrk && _wasBrk) u._coastT = 0.25;
+           u._brkHold = _wantBrk;
+           let _brake = _polHardBrake ? 1.0 : (_wantBrk ? THREE.MathUtils.clamp(-(_spdErr + 0.20) * 0.72, 0.30, 1.0) : 0);
+           let _throttle = (!_polHardBrake && !_wantBrk && u._coastT <= 0 && _spdErr > -1.00) ? 1.0 : 0;
++          if (_isWatch && !_wantBrk && _spdErr > 1.5) _throttle = 1;
+           const _yrDeficit = Math.abs(_pYrDes) - Math.abs(_pYr);
+           if (!shutoPoliceCruising && Math.abs(_kapFF) > 0.004 && Math.abs(_pYrDes) > 0.12 && Math.abs(_pBeta) < 0.038 && _yrDeficit > 0.05) {
+             const _tb = THREE.MathUtils.clamp(_yrDeficit * 2.2, 0, 0.08);
+@@ -17274,7 +17336,7 @@
+             if (u._polCd > 0) u._polCd = Math.max(0, u._polCd - dt);
+             for (let ti = 0; ti < shutoTrafficCars.length; ti++) {
+               const tc = shutoTrafficCars[ti];
+-              if (tc.seg !== u.seg) continue;
++              if (tc.seg !== u.seg || inactiveSlot(ti)) continue;
+               const tcNodeF = (typeof tc.nodeF === 'number') ? tc.nodeF : 0;
+               let dtIdx = tcNodeF - u.idxF;
+               if (closed) {
+@@ -17529,6 +17591,22 @@
+               shutoQueryHint.i = Math.floor(_u0.idxF || 0);
+             }
+           }
++          const lap = _u0._lap;
++          if (lap) {
++            const length = shutoRoadObj.nodes.main.length;
++            const advance = (_u0.idxF - lap.last + 1.5 * length) % length - 0.5 * length;
++            lap.distance += advance;
++            lap.last = _u0.idxF;
++            lap.time += dt;
++            if (lap.distance >= length) {
++              lap.distance -= length;
++              const remainder = dt * lap.distance / Math.max(advance, 1e-6);
++              lap.previous = lap.time - remainder;
++              lap.best = Math.min(lap.best, lap.previous);
++              lap.time = remainder;
++              lap.count++;
++            }
++          }
+           const _pwEl = document.getElementById('hud-police-watch');
+           if (_pwEl) {
+             _pwEl.classList.toggle('hidden', menuActive);
+@@ -17539,7 +17617,9 @@
+             if (_kEl) _kEl.textContent = Math.round((_u0.spd || 0) * 3.6);
+             if (_gEl) _gEl.textContent = (typeof _u0._dispGear === 'number' ? _u0._dispGear : ((_u0._gear || 0) + 1)) + '速';
+             if (_lEl) _lEl.textContent = 'lat ' + ((_u0.lat || 0) >= 0 ? '+' : '') + (_u0.lat || 0).toFixed(2) + 'm';
+-            if (_tEl) _tEl.textContent = shutoPoliceWatchTime.toFixed(1) + 's';
++            if (_tEl) _tEl.textContent = lap && lap.count ? 'BEST ' + lap.best.toFixed(2) + 's' : shutoPoliceWatchTime.toFixed(1) + 's';
++            const badge = document.getElementById('pw-label');
++            if (badge) badge.textContent = lap ? (lap.previous && lap.time < 8 ? 'LAST ' + lap.previous.toFixed(2) + 's' : 'L' + (lap.count + 1) + ' ' + lap.time.toFixed(1) + 's') : 'POLICE WATCH';
+           }
+         }
+         // Arrest / BUSTED gauge based on closest patrol unit
+@@ -24398,6 +24478,7 @@ g.ShutoRoad={build};
+           const p = arr[Math.max(0, Math.min(arr.length - 1, idx))];
+           return { x: p.x + p.nx * latOff, z: p.z + p.nz * latOff, y: p.y + (p.e || 0) * latOff, yaw: Math.atan2(p.tx, p.tz), seg: segId, k: idx };
+         };
++        if (spawnId === 'policeLap') return mk('main', 0, 0);
+         if (spawnId === 'main_in') return mk('main_in', 5400, -3.5);
+         if (spawnId === 'wangan_in') return mk('wangan_in', 1800, 0.0);
+         if (spawnId === 'oval_pa') return mk('oval_pa', 180, -3.5) || mk('oval_pa', 90, -3.5);
+@@ -34395,7 +34476,7 @@ g.ShutoRoad={build};
+       document.getElementById('btn-pw-hud')?.addEventListener('click', () => toggleShutoPoliceWatchMeter());
+       document.getElementById('btn-pw-menu')?.addEventListener('click', () => exitShutoPoliceWatchToMenu());
+ 
+-      function launchShutoPoliceWatch(chosenTod) {
++      function launchShutoPoliceWatch(chosenTod, lap = false) {
+         shutoPoliceModeGoalSec = 0;
+         shutoPoliceWatchMode = true;
+         shutoPoliceWatchTime = 0;
+@@ -34411,17 +34492,19 @@ g.ShutoRoad={build};
+         if (menuOverlayEl) menuOverlayEl.classList.add('hidden');
+         runWithLoadingScreen(
+           'POLICE WATCH // LIVE',
+-          '羽毛高速・湾岸線を準備中...',
++          lap ? '羽毛高速・12km周回を準備中...' : '羽毛高速・湾岸線を準備中...',
+           '高速隊パトカーを展開中（プレイヤーなし）...',
+           async (onStep) => {
+-            await warpToShutoAsync('wangan', onStep);
++            const previousSpawn = lastShutoSpawnId;
++            await warpToShutoAsync(lap ? 'policeLap' : 'wangan', onStep);
++            if (lap) lastShutoSpawnId = previousSpawn;
+             if (typeof setTimeOfDay === 'function') setTimeOfDay(chosenTod);
+             menuActive = false;
+             shutoPoliceWatchMode = true;
+             if (typeof carRoot !== 'undefined' && carRoot) carRoot.visible = false;
+             if (typeof syncHudVisibilityForMenu === 'function') syncHudVisibilityForMenu();
+             try {
+-              if (typeof shutoTrafficCars !== 'undefined' && shutoTrafficCars.length && typeof shutoRoadObj !== 'undefined' && shutoRoadObj) {
++              if (!lap && typeof shutoTrafficCars !== 'undefined' && shutoTrafficCars.length && typeof shutoRoadObj !== 'undefined' && shutoRoadObj) {
+                 const qP = shutoRoadObj.query(state.x, state.z, shutoQueryHint, state.y);
+                 const segName = (qP && qP.seg) ? qP.seg : 'wangan';
+                 const arr = shutoRoadObj.nodes[segName];
+@@ -34451,6 +34534,11 @@ g.ShutoRoad={build};
+               if (q0) {
+                 const _uW0 = shutoPoliceUnits[0];
+                 _uW0.idxF = q0.i;
++                if (lap) {
++                  _uW0.seg = 'main';
++                  _uW0.idxF = 0;
++                  _uW0._lap = { last: 0, distance: 0, time: 0, best: Infinity, previous: 0, count: 0 };
++                }
+                 _uW0.lat = 0;
+                 _uW0._planLat = 0;
+                 _uW0._targetLatLag = 0;
+@@ -34463,7 +34551,7 @@ g.ShutoRoad={build};
+                 _uW0.latVel = 0;
+                 _uW0._planHoldT = 0;
+                 const _arrW0 = shutoRoadObj.nodes[_uW0.seg];
+-                if (_arrW0 && _arrW0[q0.i]) _uW0.yaw = Math.atan2(_arrW0[q0.i].tx * _uW0.dir, _arrW0[q0.i].tz * _uW0.dir);
++                if (_arrW0 && _arrW0[_uW0.idxF]) _uW0.yaw = Math.atan2(_arrW0[_uW0.idxF].tx * _uW0.dir, _arrW0[_uW0.idxF].tz * _uW0.dir);
+               }
+             }
+             const _cbInit = document.getElementById('btn-pw-cam');
+@@ -34514,6 +34602,7 @@ g.ShutoRoad={build};
+             { sec: 120, title: '120秒 逃げ切り',  sub: 'ミドル耐久 / 増援3〜4台体制を突破', tag: '120s',     cls: 'text-orange-300' },
+             { sec: 180, title: '180秒 逃げ切り',  sub: 'ロング耐久 / 4台包囲網との死闘',    tag: '180s',     cls: 'text-red-400' },
+             { sec: 0,   title: 'エンドレス逃走',   sub: '確保されるまで逃走継続（' + bestTxt + '）', tag: 'ENDLESS', cls: 'text-sky-300' },
++            { sec: -2,  title: '羽毛高速 12kmラップ', sub: '一般車あり・高速隊の周回タイムを計測', tag: 'LAP', cls: 'text-cyan-300' },
+             { sec: -1,  title: 'パトカー観戦（見るだけ）', sub: 'プレイヤー無しで高速隊の走行を追従カメラで鑑賞', tag: 'WATCH', cls: 'text-emerald-300' }
+           ];
+           menuCourseEl.innerHTML = `
+@@ -34570,7 +34659,7 @@ g.ShutoRoad={build};
+             btn.addEventListener('click', () => {
+               const goalSec = parseInt(btn.getAttribute('data-police-goal') || '0', 10) || 0;
+               const chosenTod = (typeof timeOfDay !== 'undefined') ? timeOfDay : 'night';
+-              if (goalSec === -1) launchShutoPoliceWatch(chosenTod);
++              if (goalSec === -1 || goalSec === -2) launchShutoPoliceWatch(chosenTod, goalSec === -2);
+               else launchShutoPoliceChase(goalSec, chosenTod);
+             });
+           });
+@@ -34887,7 +34976,8 @@ g.ShutoRoad={build};
+             { sec: 120, jp: '120秒 逃げ切り',  spec: 'ミドル耐久 • 増援3〜4台体制を突破', tag: '120s',    cls: 'text-orange-300' },
+             { sec: 180, jp: '180秒 逃げ切り',  spec: 'ロング耐久 • 4台包囲網との死闘',    tag: '180s',    cls: 'text-red-400' },
+             { sec: 0,   jp: 'エンドレス逃走',  spec: '確保されるまで継続 • ' + bestTxt,   tag: 'ENDLESS', cls: 'text-sky-300' },
+-            { sec: -1,  jp: 'パトカー観戦（見るだけ）', spec: 'プレイヤー無しで高速隊を追従カメラで鑑賞', tag: 'WATCH', cls: 'text-emerald-300', full: true }
++            { sec: -2,  jp: '羽毛高速 12kmラップ', spec: '一般車あり・高速隊の周回タイムを計測', tag: 'LAP', cls: 'text-cyan-300' },
++            { sec: -1,  jp: 'パトカー観戦（見るだけ）', spec: 'プレイヤー無しで高速隊を追従カメラで鑑賞', tag: 'WATCH', cls: 'text-emerald-300' }
+           ];
+           const curGoal = (preDriveStage.pendingLaunch && preDriveStage.pendingLaunch.kind === 'police') ? preDriveStage.pendingLaunch.goalSec : 60;
+           box.innerHTML = `
+@@ -35047,7 +35137,7 @@ g.ShutoRoad={build};
+         menuActive = false;
+         if (typeof setTimeOfDay === 'function') setTimeOfDay(tod);
+         if (job && job.kind === 'police') {
+-          if (job.goalSec === -1 && typeof launchShutoPoliceWatch === 'function') launchShutoPoliceWatch(tod);
++          if ((job.goalSec === -1 || job.goalSec === -2) && typeof launchShutoPoliceWatch === 'function') launchShutoPoliceWatch(tod, job.goalSec === -2);
+           else if (typeof launchShutoPoliceChase === 'function') launchShutoPoliceChase(job.goalSec || 0, tod);
+           return;
+         }
+@@ -41080,7 +41170,7 @@ g.ShutoRoad={build};
+   <div id="hud-police-watch" class="hidden fixed top-3 left-1/2 -translate-x-1/2 z-40 flex flex-wrap items-center justify-center gap-2 sm:gap-3 px-3 sm:px-4 py-1.5 rounded-xl bg-slate-950/80 border border-emerald-400/40 backdrop-blur-md shadow-2xl text-slate-100 select-none max-w-[96vw]">
+     <div class="flex items-center gap-1.5 pr-2 border-r border-white/15">
+       <span class="w-2 h-2 rounded-full bg-red-500 animate-pulse"></span>
+-      <span class="mono text-[10px] font-black tracking-wider text-emerald-300 whitespace-nowrap">POLICE WATCH</span>
++      <span id="pw-label" class="mono text-[10px] font-black tracking-wider text-emerald-300 whitespace-nowrap">POLICE WATCH</span>
+     </div>
+     <div class="flex items-baseline gap-1">
+       <span id="pw-kmh" class="mono text-base sm:text-lg font-black tabular-nums text-white">0</span>

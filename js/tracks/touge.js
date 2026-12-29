@@ -1,3 +1,4 @@
+import { pines } from "./forest.js";
 import { detailRoute } from "./details.js";
 import "./circuit.js";
 import { tougeWorldGroup } from "../graphics/renderer.js";
@@ -343,11 +344,12 @@ const TOUGE_CTRL = [
           const ty = side > 0 ? nd.y + 5.5 + (t % 5) * 2.0 : nd.y - 5.0 - (t % 4) * 2.2;
           treePts.push({ x: tx, y: ty, z: tz, sc: 0.8 + (t % 4) * 0.25 });
         }
-        const treeInst = new THREE.InstancedMesh(new THREE.ConeGeometry(3.0, 14, 6), new THREE.MeshStandardMaterial({ color: 0x142217, roughness: 0.93 }), treePts.length);
+        const treeInst = pines(treePts.length);
         const tDummy = new THREE.Object3D();
         for (let t = 0; t < treePts.length; t++) {
           tDummy.position.set(treePts[t].x, treePts[t].y, treePts[t].z);
           tDummy.scale.set(treePts[t].sc, treePts[t].sc, treePts[t].sc);
+          tDummy.rotation.y=t*2.39996;
           tDummy.updateMatrix();
           treeInst.setMatrixAt(t, tDummy.matrix);
         }

@@ -1,3 +1,4 @@
+import { pines, foothills } from "./forest.js";
 import { detailRoute } from "./details.js";
 import "./yard.js";
 import { circuitWorldGroup } from "../graphics/renderer.js";
@@ -185,9 +186,27 @@ const CIRCUIT_CTRL = [
         makeRibbon(curbRPos, curbIdx, curbMat, curbUv, true);
         makeRibbon(grassPos, grassIdx, new THREE.MeshStandardMaterial({ color: 0x1d2b1e, roughness: 0.95, side: THREE.DoubleSide }), null, true);
 
-        const armcoMat = new THREE.MeshStandardMaterial({ color: 0xdbeafe, metalness: 0.7, roughness: 0.3, side: THREE.DoubleSide });
-        makeRibbon(railLPos, railIdx, armcoMat);
-        makeRibbon(railRPos, railIdx, armcoMat);
+        // Corrugated steel, overlapping sections and paired fixing bolts.
+        const panel = document.createElement('canvas');
+        panel.width=512; panel.height=128;
+        const steel=panel.getContext('2d');
+        const rib=steel.createLinearGradient(0,0,0,128);
+        ['#71797e','#dce1e2','#82888a','#4a5358','#929da4','#e1e6e7','#858e91','#4c555b','#939b9c']
+          .forEach((color,i)=>rib.addColorStop(i/8,color));
+        steel.fillStyle=rib; steel.fillRect(0,0,512,128);
+        steel.fillStyle='#505b60';steel.fillRect(4,0,3,128);
+        for(const x of [15,27,271])for(const y of [24,91]){
+          steel.beginPath();steel.arc(x,y,3,0,Math.PI*2);steel.fill();
+        }
+        const panelTex=new THREE.CanvasTexture(panel);
+        panelTex.wrapS=THREE.RepeatWrapping;
+        panelTex.encoding=THREE.sRGBEncoding;
+        panelTex.anisotropy=4;
+        const railUV=[];
+        for(let i=0;i<=N;i++)railUV.push(i/3,0,i/3,1);
+        const armcoMat = new THREE.MeshStandardMaterial({ map:panelTex, metalness:.34, roughness:.58, side:THREE.DoubleSide });
+        makeRibbon(railLPos, railIdx, armcoMat,railUV);
+        makeRibbon(railRPos, railIdx, armcoMat,railUV);
 
         // Large Base Ground Plane below circuit so there's never any void gap
         const basePlane = new THREE.Mesh(
@@ -239,16 +258,20 @@ const CIRCUIT_CTRL = [
         }
 
         // Visual Polish 5: Cypress / Pine Trees & Trackside Floodlights (InstancedMesh)
-        const treeCount = 320;
-        const treeInst = new THREE.InstancedMesh(new THREE.ConeGeometry(2.8, 12, 7), new THREE.MeshStandardMaterial({ color: 0x152418, roughness: 0.92 }), treeCount);
+        foothills(circuitWorldGroup);
+        const treeCount = 640;
+        const treeInst = pines(treeCount);
         const tDummy = new THREE.Object3D();
         for (let t = 0; t < treeCount; t++) {
           const nd = circuitNodes[Math.floor((t / treeCount) * N)];
           const side = (t % 2 === 0) ? 1 : -1;
           const off = (nd.w * 0.5 + 10 + (t % 6) * 4.2) * side;
-          tDummy.position.set(nd.x + nd.nx * off, nd.y + 5.0, nd.z + nd.nz * off);
-          const sc = 0.75 + (t % 4) * 0.25;
-          tDummy.scale.set(sc, sc, sc);
+          tDummy.position.set(nd.x + nd.nx * off, nd.y + 4.6, nd.z + nd.nz * off);
+          const sc = 0.84 + .58*Math.abs(Math.sin(t*5.4));
+          // Keep the canopy clear of neighbouring switchbacks.
+          const nearRoad = circuitNodes.some(n=> (n.x-tDummy.position.x)**2+(n.z-tDummy.position.z)**2 < (n.w/2+6)**2);
+          tDummy.scale.setScalar(nearRoad?0:sc);
+          tDummy.rotation.y=t*2.39996;
           tDummy.updateMatrix();
           treeInst.setMatrixAt(t, tDummy.matrix);
         }

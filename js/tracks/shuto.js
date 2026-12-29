@@ -6,6 +6,11 @@ import { r33Group } from "../vehicles/compact.js";
 import { buildTrafficCarRig } from "../ai/traffic.js";
 import { SHUTO_MAP } from "./expressway.js";
 
+export const shutoState = {
+  get shutoQueryHint() { return shutoQueryHint; }, set shutoQueryHint(value) { shutoQueryHint = value; },
+  get shutoClosestIdx() { return shutoClosestIdx; }, set shutoClosestIdx(value) { shutoClosestIdx = value; },
+};
+
 const shutoWorldGroup = new THREE.Group();
       shutoWorldGroup.visible = false;
       scene.add(shutoWorldGroup);
@@ -1351,8 +1356,3 @@ const shutoWorldGroup = new THREE.Group();
       }
 
 export { shutoWorldGroup, shutoBuilt, shutoRoadObj, shutoNodes, shutoQueryHint, shutoClosestIdx, shutoTrafficCars, buildShutoWorld, buildShutoWorldAsync };
-
-export const shutoState = {
-  get shutoQueryHint() { return shutoQueryHint; }, set shutoQueryHint(value) { shutoQueryHint = value; },
-  get shutoClosestIdx() { return shutoClosestIdx; }, set shutoClosestIdx(value) { shutoClosestIdx = value; },
-};

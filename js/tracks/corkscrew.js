@@ -1,10 +1,10 @@
 import "./wip.js";
 import { corkscrewWorldGroup } from "../graphics/renderer.js";
-import { corkscrewNodes, corkscrewBuilt, corkscrewStateState } from "./corkscrewState.js";
+import { corkscrewNodes, corkscrewBuilt, corkscrewProgress } from "./corkscrewState.js";
 
 function buildCorkscrewWorld() {
         if (corkscrewBuilt) return;
-        corkscrewStateState.corkscrewBuilt = true;
+        corkscrewProgress.corkscrewBuilt = true;
         corkscrewNodes.length = 0;
 
         // 27 periodic Catmull-Rom control points (x, z, y, w, bank) scaled 1.04x -> 3,600m closed loop

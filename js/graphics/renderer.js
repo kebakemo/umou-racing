@@ -2,6 +2,15 @@ import "../physics/tire.js";
 import { showBootError } from "../config.js";
 import { resizePostFX } from "../tracks/yard.js";
 
+export const rendererState = {
+  get powerMode() { return powerMode; }, set powerMode(value) { powerMode = value; },
+  get timeOfDay() { return timeOfDay; }, set timeOfDay(value) { timeOfDay = value; },
+  get dynEnvTex() { return dynEnvTex; }, set dynEnvTex(value) { dynEnvTex = value; },
+  get dynEnvFrame() { return dynEnvFrame; }, set dynEnvFrame(value) { dynEnvFrame = value; },
+  get activeWorld() { return activeWorld; }, set activeWorld(value) { activeWorld = value; },
+  get eyeAdaptOffset() { return eyeAdaptOffset; }, set eyeAdaptOffset(value) { eyeAdaptOffset = value; },
+};
+
 let powerMode = 'normal'; // 'normal' | 'eco' | 'ultra' (early-declared to prevent TDZ)
       const canvas = document.getElementById('game-canvas');
       const wrap = document.getElementById('canvas-wrap');
@@ -834,12 +843,3 @@ let powerMode = 'normal'; // 'normal' | 'eco' | 'ultra' (early-declared to preve
       initPostFX();
 
 export { powerMode, canvas, renderer, isMobileLike, getNormalPixelRatio, scene, timeOfDay, sunOffsetVec, sunDirNorm, atmosUniforms, skyUniforms, skyDomeMesh, currentEnvTex, dynCubeRT, dynCubeCam, dynPmrem, dynEnvTex, dynEnvFrame, rebuildEnvMap, flowReflUniforms, attachFlowingReflection, valleyMistMesh, patchSceneMaterialsForAtmos, camera, freezeStaticGroup, docksWorldGroup, circuitWorldGroup, tougeWorldGroup, corkscrewWorldGroup, showcaseWorldGroup, showcaseTurntable, activeWorld, handleResize, postFxReady, postFxUseHalfFloat, sceneRT, brightRT, blurHRT, blurVRT, postScene, postCamera, postQuad, brightMat, blurMat, compositeMat, eyeAdaptOffset, _postDrawSize };
-
-export const rendererState = {
-  get powerMode() { return powerMode; }, set powerMode(value) { powerMode = value; },
-  get timeOfDay() { return timeOfDay; }, set timeOfDay(value) { timeOfDay = value; },
-  get dynEnvTex() { return dynEnvTex; }, set dynEnvTex(value) { dynEnvTex = value; },
-  get dynEnvFrame() { return dynEnvFrame; }, set dynEnvFrame(value) { dynEnvFrame = value; },
-  get activeWorld() { return activeWorld; }, set activeWorld(value) { activeWorld = value; },
-  get eyeAdaptOffset() { return eyeAdaptOffset; }, set eyeAdaptOffset(value) { eyeAdaptOffset = value; },
-};

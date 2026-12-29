@@ -3,6 +3,23 @@ import { liveSetup, resetLiveSetupForCar } from "../physics/tire.js";
 import { settingsPanel, syncLeftPanelsVisibility } from "../core/input.js";
 import { syncHudVisibilityForMenu, renderMainMenu } from "./menu.js";
 
+export const settingsState = {
+  get camChaseYaw() { return camChaseYaw; }, set camChaseYaw(value) { camChaseYaw = value; },
+  get camChaseY() { return camChaseY; }, set camChaseY(value) { camChaseY = value; },
+  get camChaseDist() { return camChaseDist; }, set camChaseDist(value) { camChaseDist = value; },
+  get camChaseRoadPitch() { return camChaseRoadPitch; }, set camChaseRoadPitch(value) { camChaseRoadPitch = value; },
+  get camChaseInit() { return camChaseInit; }, set camChaseInit(value) { camChaseInit = value; },
+  get camOrbitY() { return camOrbitY; }, set camOrbitY(value) { camOrbitY = value; },
+  get camOrbitInit() { return camOrbitInit; }, set camOrbitInit(value) { camOrbitInit = value; },
+  get camBumperY() { return camBumperY; }, set camBumperY(value) { camBumperY = value; },
+  get camBumperPitch() { return camBumperPitch; }, set camBumperPitch(value) { camBumperPitch = value; },
+  get camBumperInit() { return camBumperInit; }, set camBumperInit(value) { camBumperInit = value; },
+  get camHoodInit() { return camHoodInit; }, set camHoodInit(value) { camHoodInit = value; },
+  get prevCamRx() { return prevCamRx; }, set prevCamRx(value) { prevCamRx = value; },
+  get prevCamRz() { return prevCamRz; }, set prevCamRz(value) { prevCamRz = value; },
+  get menuCamInit() { return menuCamInit; }, set menuCamInit(value) { menuCamInit = value; },
+};
+
 let activeTuningTab = 'behavior';
       const TUNING_SCHEMA = [
         {
@@ -239,20 +256,3 @@ let activeTuningTab = 'behavior';
       };
 
 export { renderTuningDrawer, openTuningDrawer, CAR_CAM_SPECS, camChaseYaw, camChaseY, camChaseDist, camChaseRoadPitch, camChaseInit, camOrbitY, camOrbitInit, camBumperY, camBumperPitch, camBumperInit, camHoodInit, prevCamRx, prevCamRz, menuCamInit, menuCamPos, menuCamLook, menuTgtPos, menuTgtLook, devState };
-
-export const settingsState = {
-  get camChaseYaw() { return camChaseYaw; }, set camChaseYaw(value) { camChaseYaw = value; },
-  get camChaseY() { return camChaseY; }, set camChaseY(value) { camChaseY = value; },
-  get camChaseDist() { return camChaseDist; }, set camChaseDist(value) { camChaseDist = value; },
-  get camChaseRoadPitch() { return camChaseRoadPitch; }, set camChaseRoadPitch(value) { camChaseRoadPitch = value; },
-  get camChaseInit() { return camChaseInit; }, set camChaseInit(value) { camChaseInit = value; },
-  get camOrbitY() { return camOrbitY; }, set camOrbitY(value) { camOrbitY = value; },
-  get camOrbitInit() { return camOrbitInit; }, set camOrbitInit(value) { camOrbitInit = value; },
-  get camBumperY() { return camBumperY; }, set camBumperY(value) { camBumperY = value; },
-  get camBumperPitch() { return camBumperPitch; }, set camBumperPitch(value) { camBumperPitch = value; },
-  get camBumperInit() { return camBumperInit; }, set camBumperInit(value) { camBumperInit = value; },
-  get camHoodInit() { return camHoodInit; }, set camHoodInit(value) { camHoodInit = value; },
-  get prevCamRx() { return prevCamRx; }, set prevCamRx(value) { prevCamRx = value; },
-  get prevCamRz() { return prevCamRz; }, set prevCamRz(value) { prevCamRz = value; },
-  get menuCamInit() { return menuCamInit; }, set menuCamInit(value) { menuCamInit = value; },
-};

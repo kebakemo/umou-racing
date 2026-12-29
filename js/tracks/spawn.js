@@ -16,6 +16,10 @@ import { activeGameMode, menuState } from "../ui/menu.js";
 import { getEffectiveCameraFar } from "../core/telemetry.js";
 import { mpState } from "../network/multiplayer.js";
 
+export const spawnState = {
+  get lastShutoSpawnId() { return lastShutoSpawnId; }, set lastShutoSpawnId(value) { lastShutoSpawnId = value; },
+};
+
 let lastShutoSpawnId = 'pa1';
       function getShutoSpawnPoint(spawnId) {
         const nd = shutoRoadObj && shutoRoadObj.nodes ? shutoRoadObj.nodes : {};
@@ -115,7 +119,3 @@ let lastShutoSpawnId = 'pa1';
       // === BEAMNG-STYLE PHYSICS TEST GRIDMAP ===
 
 export { lastShutoSpawnId, warpToShutoAsync, warpToShuto, hideNring, switchToDocks };
-
-export const spawnState = {
-  get lastShutoSpawnId() { return lastShutoSpawnId; }, set lastShutoSpawnId(value) { lastShutoSpawnId = value; },
-};

@@ -3,7 +3,7 @@ import { activeWorld, rendererState } from "./renderer.js";
 import { colliders } from "../tracks/yard.js";
 import { circuitNodes, circuitClosestIdx, circuitState } from "../tracks/circuit.js";
 import { tougeNodes, tougeClosestIdx, tougeState } from "../tracks/touge.js";
-import { corkscrewNodes, corkscrewClosestIdx, corkscrewStateState } from "../tracks/corkscrewState.js";
+import { corkscrewNodes, corkscrewClosestIdx, corkscrewProgress } from "../tracks/corkscrewState.js";
 import { wipCircuitNodes, wipCircuitClosestIdx, wipState } from "../tracks/wip.js";
 import { nringNodes, nringClosestIdx, nringState } from "../tracks/nring.js";
 import { selectCarEl } from "../vehicles/cad.js";

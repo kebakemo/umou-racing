@@ -1,6 +1,10 @@
 import "../vehicles/cad.js";
 import { scene } from "./renderer.js";
 
+export const effectsState = {
+  get smokeTime() { return smokeTime; }, set smokeTime(value) { smokeTime = value; },
+};
+
 function createSmokeAtlasTexture() {
         const size = 256;
         const half = 128;
@@ -284,7 +288,3 @@ function createSmokeAtlasTexture() {
       // ============================================================
 
 export { MAX_SMOKE, smokePool, smokeTime, smokeInstGeo, smOffsets, smScales, smRots, smAlphas, smAges, smSeeds, smGroundYs, smAttrOffset, smAttrScale, smAttrRot, smAttrAlpha, smAttrAge, smAttrSeed, smAttrGroundY, smokeMesh, spawnSmoke, skidPrevPos, addSkidMark, clearTireEffects };
-
-export const effectsState = {
-  get smokeTime() { return smokeTime; }, set smokeTime(value) { smokeTime = value; },
-};

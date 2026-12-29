@@ -18,6 +18,11 @@ import { nringRaceClass, initNringAiCars, syncAiPhysFromCourse, spawnNringAiBatt
 import { spatialWarpPending, hudState } from "../ui/hud.js";
 import { menuActive, openMainMenu, menuState } from "../ui/menu.js";
 
+export const raceState = {
+  get raceTotalLaps() { return raceTotalLaps; }, set raceTotalLaps(value) { raceTotalLaps = value; },
+  get spectateMode() { return spectateMode; }, set spectateMode(value) { spectateMode = value; },
+};
+
 var activeRaceCourse = 'nring'; // 'nring' | 'shuto_loop' | 'shuto_wangan' | 'shuto_short' | 'shuto_full'
       var shutoRaceNodes = [];
       var shutoRaceMaxSpeed = null;
@@ -1045,8 +1050,3 @@ var activeRaceCourse = 'nring'; // 'nring' | 'shuto_loop' | 'shuto_wangan' | 'sh
       });
 
 export { activeRaceCourse, shutoRaceNodes, shutoRaceMaxSpeed, shutoRaceIdealOffset, shutoRaceClosestIdx, SHUTO_RACE_ROUTES, getActiveRaceNodes, getActiveRaceMaxSpeed, getActiveRaceIdealOffset, getActiveRaceClosestIdx, isActiveRaceClosed, updateShutoRacePlayerClosest, startShutoRace, nringRaceMode, racePhase, racePhaseTimer, raceTotalLaps, spectateMode, spectateCarIdx, spectateAngleIdx, exitNringSpecialModes, startNringRace, startNringWatch, cycleSpectateTarget, updateNringRaceAndSpectate };
-
-export const raceState = {
-  get raceTotalLaps() { return raceTotalLaps; }, set raceTotalLaps(value) { raceTotalLaps = value; },
-  get spectateMode() { return spectateMode; }, set spectateMode(value) { spectateMode = value; },
-};

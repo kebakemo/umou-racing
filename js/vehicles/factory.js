@@ -1,6 +1,13 @@
 import "../tracks/nring.js";
 import { powerMode, scene, rendererState } from "../graphics/renderer.js";
 
+export const factoryState = {
+  get jdmPaintMatRef() { return jdmPaintMatRef; }, set jdmPaintMatRef(value) { jdmPaintMatRef = value; },
+  get keiPaintMatRef() { return keiPaintMatRef; }, set keiPaintMatRef(value) { keiPaintMatRef = value; },
+  get r33PaintMatRef() { return r33PaintMatRef; }, set r33PaintMatRef(value) { r33PaintMatRef = value; },
+  get jdmBrakeMat() { return jdmBrakeMat; }, set jdmBrakeMat(value) { jdmBrakeMat = value; },
+};
+
 const AUTO_PART_TEX = (() => {
         // 1. 2x2 Twill Carbon Fiber Weave
         const cc = document.createElement('canvas'); cc.width = 64; cc.height = 64;
@@ -405,10 +412,3 @@ const AUTO_PART_TEX = (() => {
       let jdmBrakeMat = null;
 
 export { AUTO_PART_TEX, carRoot, chassisGroup, carContactShadowMesh, exhaustFlameMat, exhaustFlameMesh, emitSparks, updateSparks, headLightRig, syncCarRigOffsets, jdmGroup, jdmPaintMatRef, keiPaintMatRef, r33PaintMatRef, jdmWheels, jdmBrakeMat };
-
-export const factoryState = {
-  get jdmPaintMatRef() { return jdmPaintMatRef; }, set jdmPaintMatRef(value) { jdmPaintMatRef = value; },
-  get keiPaintMatRef() { return keiPaintMatRef; }, set keiPaintMatRef(value) { keiPaintMatRef = value; },
-  get r33PaintMatRef() { return r33PaintMatRef; }, set r33PaintMatRef(value) { r33PaintMatRef = value; },
-  get jdmBrakeMat() { return jdmBrakeMat; }, set jdmBrakeMat(value) { jdmBrakeMat = value; },
-};

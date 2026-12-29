@@ -23,6 +23,14 @@ import { menuActive, menuState } from "../ui/menu.js";
 import { renderTuningDrawer } from "../ui/settings.js";
 import { mpState } from "../network/multiplayer.js";
 
+export const customState = {
+  get customClosestIdx() { return customClosestIdx; }, set customClosestIdx(value) { customClosestIdx = value; },
+  get customStartTime() { return customStartTime; }, set customStartTime(value) { customStartTime = value; },
+  get customLastIdx() { return customLastIdx; }, set customLastIdx(value) { customLastIdx = value; },
+  get customBestSec() { return customBestSec; }, set customBestSec(value) { customBestSec = value; },
+  get setupCacheVersion() { return setupCacheVersion; }, set setupCacheVersion(value) { setupCacheVersion = value; },
+};
+
 const customWorldGroup = new THREE.Group();
       customWorldGroup.visible = false;
       scene.add(customWorldGroup);
@@ -762,11 +770,3 @@ const customWorldGroup = new THREE.Group();
       const _pSatAxesZ = new Float64Array(4);
 
 export { customWorldGroup, customNodes, customClosestIdx, customClosed, customStartTime, customLastIdx, customBestSec, builderActive, builderCam, hideCustom, openCourseBuilder, clearDragTreeTimers, resetCar, WHEEL_OFFSETS, camPos, camLook, _droneRawPos, _droneDesLook, _droneFwd, _droneRight, _worldUpVec, selectTireEl, liveSettings, userManualTire, setupCacheVersion, _pRawFz, _pFz, _pDriveW, _pWWFree, _pIWheel, _pWheelSpins, _pLsdBiasTorque, _pCollideCircles, _pSatAxesX, _pSatAxesZ };
-
-export const customState = {
-  get customClosestIdx() { return customClosestIdx; }, set customClosestIdx(value) { customClosestIdx = value; },
-  get customStartTime() { return customStartTime; }, set customStartTime(value) { customStartTime = value; },
-  get customLastIdx() { return customLastIdx; }, set customLastIdx(value) { customLastIdx = value; },
-  get customBestSec() { return customBestSec; }, set customBestSec(value) { customBestSec = value; },
-  get setupCacheVersion() { return setupCacheVersion; }, set setupCacheVersion(value) { setupCacheVersion = value; },
-};

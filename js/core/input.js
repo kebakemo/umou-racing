@@ -18,6 +18,32 @@ import { spatialWarpPending, hudState } from "../ui/hud.js";
 import { menuActive, cycleShutoPoliceWatchCam, preDriveStage, triggerPreDriveCarSwitch, menuState } from "../ui/menu.js";
 import { padPendingImpact, telemetryState } from "./telemetry.js";
 
+export const inputState = {
+  get tcsEnabled() { return tcsEnabled; }, set tcsEnabled(value) { tcsEnabled = value; },
+  get sliderThrottle() { return sliderThrottle; }, set sliderThrottle(value) { sliderThrottle = value; },
+  get touchGasAnalog() { return touchGasAnalog; }, set touchGasAnalog(value) { touchGasAnalog = value; },
+  get manualTrans() { return manualTrans; }, set manualTrans(value) { manualTrans = value; },
+  get mobileManualOverride() { return mobileManualOverride; }, set mobileManualOverride(value) { mobileManualOverride = value; },
+  get mobileUiEnabled() { return mobileUiEnabled; }, set mobileUiEnabled(value) { mobileUiEnabled = value; },
+  get pauseActive() { return pauseActive; }, set pauseActive(value) { pauseActive = value; },
+  get pauseStartedAt() { return pauseStartedAt; }, set pauseStartedAt(value) { pauseStartedAt = value; },
+  get builderStartedAt() { return builderStartedAt; }, set builderStartedAt(value) { builderStartedAt = value; },
+  get shutoAutoMode() { return shutoAutoMode; }, set shutoAutoMode(value) { shutoAutoMode = value; },
+  get shutoAutoPolState() { return shutoAutoPolState; }, set shutoAutoPolState(value) { shutoAutoPolState = value; },
+  get shutoAutoTargetLat() { return shutoAutoTargetLat; }, set shutoAutoTargetLat(value) { shutoAutoTargetLat = value; },
+  get shutoAutoWasActive() { return shutoAutoWasActive; }, set shutoAutoWasActive(value) { shutoAutoWasActive = value; },
+  get shutoAutoThrSmooth() { return shutoAutoThrSmooth; }, set shutoAutoThrSmooth(value) { shutoAutoThrSmooth = value; },
+  get shutoAutoSpdSmooth() { return shutoAutoSpdSmooth; }, set shutoAutoSpdSmooth(value) { shutoAutoSpdSmooth = value; },
+  get shutoAutoPrevLat() { return shutoAutoPrevLat; }, set shutoAutoPrevLat(value) { shutoAutoPrevLat = value; },
+  get shutoAutoGoalLane() { return shutoAutoGoalLane; }, set shutoAutoGoalLane(value) { shutoAutoGoalLane = value; },
+  get shutoAutoLaneStartLat() { return shutoAutoLaneStartLat; }, set shutoAutoLaneStartLat(value) { shutoAutoLaneStartLat = value; },
+  get shutoAutoLaneProg() { return shutoAutoLaneProg; }, set shutoAutoLaneProg(value) { shutoAutoLaneProg = value; },
+  get shutoAutoLastDir() { return shutoAutoLastDir; }, set shutoAutoLastDir(value) { shutoAutoLastDir = value; },
+  get shutoAutoLastSwitchMs() { return shutoAutoLastSwitchMs; }, set shutoAutoLastSwitchMs(value) { shutoAutoLastSwitchMs = value; },
+  get shutoAutoLaneCooldown() { return shutoAutoLaneCooldown; }, set shutoAutoLaneCooldown(value) { shutoAutoLaneCooldown = value; },
+  get shutoAutoPlanState() { return shutoAutoPlanState; }, set shutoAutoPlanState(value) { shutoAutoPlanState = value; },
+};
+
 const keys = { up: false, down: false, left: false, right: false, space: false, clutch: false };
       let cameraMode = 'chase'; // 'chase' | 'hood' | 'bumper' | 'drone' | 'orbit'
       let userCamFovBase = Number(UmouSettings.get('fov', 68));
@@ -1621,29 +1647,3 @@ const keys = { up: false, down: false, left: false, right: false, space: false, 
       // === SHUTO POLICE CHASE (Multi-Unit Escalating Dispatch + Wrong-Way Intercept + Night-Only Realistic Headlights) ===
 
 export { keys, cameraMode, userCamFovBase, freeCam, settingsPanel, syncLeftPanelsVisibility, nextTimeOfDay, setTimeOfDay, camFilterMode, getCamFilterLabel, applyCamColorGrade, cycleCamFilter, assistPct, lsdLockPct, absEnabled, tcsEnabled, userManualTcs, speedSteerEnabled, sliderThrottle, touchGasAnalog, togglePill, indTcs, indEbrk, setTcsEnabled, manualTrans, btnMt, hudTransMode, ebrakeAutoClutch, padState, pollGamepad, selectTouchUi, applyControlLayout, isPhoneViewport, mobileManualOverride, mobileUiEnabled, syncMobileUiState, joyActive, joySteerVal, applyTouchVisibility, pauseActive, pauseModalEl, btnPauseToggleEl, btnPauseResumeEl, btnInputTouchEl, btnInputKeyboardEl, syncInputModeButtons, pauseStartedAt, builderStartedAt, shiftLapTimersBy, shutoAutoMode, shutoAutoPolState, shutoAutoTargetLat, shutoAutoWasActive, shutoAutoThrSmooth, shutoAutoSpdSmooth, shutoAutoPrevLat, shutoAutoGoalLane, shutoAutoLaneStartLat, shutoAutoLaneProg, shutoAutoLastDir, shutoAutoLastSwitchMs, shutoAutoLaneCooldown, shutoAutoPlanState, syncShutoAutoUi };
-
-export const inputState = {
-  get tcsEnabled() { return tcsEnabled; }, set tcsEnabled(value) { tcsEnabled = value; },
-  get sliderThrottle() { return sliderThrottle; }, set sliderThrottle(value) { sliderThrottle = value; },
-  get touchGasAnalog() { return touchGasAnalog; }, set touchGasAnalog(value) { touchGasAnalog = value; },
-  get manualTrans() { return manualTrans; }, set manualTrans(value) { manualTrans = value; },
-  get mobileManualOverride() { return mobileManualOverride; }, set mobileManualOverride(value) { mobileManualOverride = value; },
-  get mobileUiEnabled() { return mobileUiEnabled; }, set mobileUiEnabled(value) { mobileUiEnabled = value; },
-  get pauseActive() { return pauseActive; }, set pauseActive(value) { pauseActive = value; },
-  get pauseStartedAt() { return pauseStartedAt; }, set pauseStartedAt(value) { pauseStartedAt = value; },
-  get builderStartedAt() { return builderStartedAt; }, set builderStartedAt(value) { builderStartedAt = value; },
-  get shutoAutoMode() { return shutoAutoMode; }, set shutoAutoMode(value) { shutoAutoMode = value; },
-  get shutoAutoPolState() { return shutoAutoPolState; }, set shutoAutoPolState(value) { shutoAutoPolState = value; },
-  get shutoAutoTargetLat() { return shutoAutoTargetLat; }, set shutoAutoTargetLat(value) { shutoAutoTargetLat = value; },
-  get shutoAutoWasActive() { return shutoAutoWasActive; }, set shutoAutoWasActive(value) { shutoAutoWasActive = value; },
-  get shutoAutoThrSmooth() { return shutoAutoThrSmooth; }, set shutoAutoThrSmooth(value) { shutoAutoThrSmooth = value; },
-  get shutoAutoSpdSmooth() { return shutoAutoSpdSmooth; }, set shutoAutoSpdSmooth(value) { shutoAutoSpdSmooth = value; },
-  get shutoAutoPrevLat() { return shutoAutoPrevLat; }, set shutoAutoPrevLat(value) { shutoAutoPrevLat = value; },
-  get shutoAutoGoalLane() { return shutoAutoGoalLane; }, set shutoAutoGoalLane(value) { shutoAutoGoalLane = value; },
-  get shutoAutoLaneStartLat() { return shutoAutoLaneStartLat; }, set shutoAutoLaneStartLat(value) { shutoAutoLaneStartLat = value; },
-  get shutoAutoLaneProg() { return shutoAutoLaneProg; }, set shutoAutoLaneProg(value) { shutoAutoLaneProg = value; },
-  get shutoAutoLastDir() { return shutoAutoLastDir; }, set shutoAutoLastDir(value) { shutoAutoLastDir = value; },
-  get shutoAutoLastSwitchMs() { return shutoAutoLastSwitchMs; }, set shutoAutoLastSwitchMs(value) { shutoAutoLastSwitchMs = value; },
-  get shutoAutoLaneCooldown() { return shutoAutoLaneCooldown; }, set shutoAutoLaneCooldown(value) { shutoAutoLaneCooldown = value; },
-  get shutoAutoPlanState() { return shutoAutoPlanState; }, set shutoAutoPlanState(value) { shutoAutoPlanState = value; },
-};

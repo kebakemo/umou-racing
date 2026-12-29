@@ -4,6 +4,10 @@ import { pauseActive, inputState } from "../core/input.js";
 import { state } from "../core/state.js";
 import { menuActive, menuState } from "../ui/menu.js";
 
+export const engineState = {
+  get prevHandbrakeAudio() { return prevHandbrakeAudio; }, set prevHandbrakeAudio(value) { prevHandbrakeAudio = value; },
+};
+
 let audioCtx = null;
       let masterGain = null;
       let masterComp = null;
@@ -1540,7 +1544,3 @@ let audioCtx = null;
       // ============================================================
 
 export { audioCtx, masterGain, masterComp, isMuted, prevHandbrakeAudio, CAR_ACOUSTIC_PROFILES, spatialWetGain, tunnelWetGain, cabinFilter, updateSpatialIR, syncAudioListenerFromCamera, audioDebugState, WaveguideEngineKernel, initAudio, playBovOrPop, playShiftClunk, playSuspThump, playAbsPulse, updateAmbientPassByAudio, playHandbrakeClick, playImpactSound };
-
-export const engineState = {
-  get prevHandbrakeAudio() { return prevHandbrakeAudio; }, set prevHandbrakeAudio(value) { prevHandbrakeAudio = value; },
-};

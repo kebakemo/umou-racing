@@ -14,6 +14,18 @@ import { liveEvents } from "../physics/player.js";
 import { telemetry } from "../graphics/vehicle.js";
 import { activeGameMode, menuState } from "../ui/menu.js";
 
+export const telemetryState = {
+  get physicsAcc() { return physicsAcc; }, set physicsAcc(value) { physicsAcc = value; },
+  get lastTime() { return lastTime; }, set lastTime(value) { lastTime = value; },
+  get shadowFrameParity() { return shadowFrameParity; }, set shadowFrameParity(value) { shadowFrameParity = value; },
+  get wrongWayStreak() { return wrongWayStreak; }, set wrongWayStreak(value) { wrongWayStreak = value; },
+  get wallHitUntilMs() { return wallHitUntilMs; }, set wallHitUntilMs(value) { wallHitUntilMs = value; },
+  get wallHitLostPts() { return wallHitLostPts; }, set wallHitLostPts(value) { wallHitLostPts = value; },
+  get padPendingImpact() { return padPendingImpact; }, set padPendingImpact(value) { padPendingImpact = value; },
+  get lastPowerRenderMs() { return lastPowerRenderMs; }, set lastPowerRenderMs(value) { lastPowerRenderMs = value; },
+  get ultraNaviCounter() { return ultraNaviCounter; }, set ultraNaviCounter(value) { ultraNaviCounter = value; },
+};
+
 const FIXED_DT = 1 / 240;
       const MAX_STEPS_PER_FRAME = 24;
       let physicsAcc = 0;
@@ -571,15 +583,3 @@ const FIXED_DT = 1 / 240;
       // ============================================================
 
 export { FIXED_DT, MAX_STEPS_PER_FRAME, physicsAcc, lastTime, shadowFrameParity, wrongWayStreak, wallHitUntilMs, wallHitLostPts, padPendingImpact, logRecording, logPoliceMode, recordTelemetryLogFrame, lastPowerRenderMs, ultraNaviCounter, getEffectiveCameraFar, applyPowerMode };
-
-export const telemetryState = {
-  get physicsAcc() { return physicsAcc; }, set physicsAcc(value) { physicsAcc = value; },
-  get lastTime() { return lastTime; }, set lastTime(value) { lastTime = value; },
-  get shadowFrameParity() { return shadowFrameParity; }, set shadowFrameParity(value) { shadowFrameParity = value; },
-  get wrongWayStreak() { return wrongWayStreak; }, set wrongWayStreak(value) { wrongWayStreak = value; },
-  get wallHitUntilMs() { return wallHitUntilMs; }, set wallHitUntilMs(value) { wallHitUntilMs = value; },
-  get wallHitLostPts() { return wallHitLostPts; }, set wallHitLostPts(value) { wallHitLostPts = value; },
-  get padPendingImpact() { return padPendingImpact; }, set padPendingImpact(value) { padPendingImpact = value; },
-  get lastPowerRenderMs() { return lastPowerRenderMs; }, set lastPowerRenderMs(value) { lastPowerRenderMs = value; },
-  get ultraNaviCounter() { return ultraNaviCounter; }, set ultraNaviCounter(value) { ultraNaviCounter = value; },
-};

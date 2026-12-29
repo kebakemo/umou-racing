@@ -6,6 +6,12 @@ import { r33Group } from "../vehicles/compact.js";
 import { BAYLINE_DATA } from "../core/state.js";
 import { buildTrafficCarRig } from "../ai/traffic.js";
 
+export const baylineState = {
+  get baylineClosestIdx() { return baylineClosestIdx; }, set baylineClosestIdx(value) { baylineClosestIdx = value; },
+  get baylineActiveRamp() { return baylineActiveRamp; }, set baylineActiveRamp(value) { baylineActiveRamp = value; },
+  get baylineRampNodeIdx() { return baylineRampNodeIdx; }, set baylineRampNodeIdx(value) { baylineRampNodeIdx = value; },
+};
+
 const baylineWorldGroup = new THREE.Group();
       baylineWorldGroup.visible = false;
       scene.add(baylineWorldGroup);
@@ -1234,9 +1240,3 @@ const baylineWorldGroup = new THREE.Group();
       // Lightweight 1-mesh-group LOD proxy pool for distant traffic (> 90m..260m)
 
 export { baylineWorldGroup, baylineNodes, baylineRampNodes, baylineTrafficCars, baylineSameTrafficCars, baylineBuilt, baylineClosestIdx, baylineActiveRamp, baylineRampNodeIdx, buildBaylineWorld };
-
-export const baylineState = {
-  get baylineClosestIdx() { return baylineClosestIdx; }, set baylineClosestIdx(value) { baylineClosestIdx = value; },
-  get baylineActiveRamp() { return baylineActiveRamp; }, set baylineActiveRamp(value) { baylineActiveRamp = value; },
-  get baylineRampNodeIdx() { return baylineRampNodeIdx; }, set baylineRampNodeIdx(value) { baylineRampNodeIdx = value; },
-};

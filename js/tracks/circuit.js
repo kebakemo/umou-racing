@@ -1,6 +1,10 @@
 import "./yard.js";
 import { circuitWorldGroup } from "../graphics/renderer.js";
 
+export const circuitState = {
+  get circuitClosestIdx() { return circuitClosestIdx; }, set circuitClosestIdx(value) { circuitClosestIdx = value; },
+};
+
 const CIRCUIT_CTRL = [
         { x:   0,   z: -155, y: 0.0,  bank: 0.00, name: 'Main Straight / Start' },
         { x:  95,   z: -155, y: 0.0,  bank: 0.00, name: 'Jump-Entry Straight' },
@@ -272,7 +276,3 @@ const CIRCUIT_CTRL = [
       // ============================================================
 
 export { circuitNodes, circuitClosestIdx, buildDriftCircuitWorld };
-
-export const circuitState = {
-  get circuitClosestIdx() { return circuitClosestIdx; }, set circuitClosestIdx(value) { circuitClosestIdx = value; },
-};

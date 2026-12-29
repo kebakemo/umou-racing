@@ -31,6 +31,16 @@ import { clearAllInputs } from "../graphics/camera.js";
 import { applyPowerMode } from "../core/telemetry.js";
 import { mpState, mpScanPublicRooms, renderMpLobbyView, mpPushProfileUpdate } from "../network/multiplayer.js";
 
+export const menuState = {
+  get menuActive() { return menuActive; }, set menuActive(value) { menuActive = value; },
+  get activeGameMode() { return activeGameMode; }, set activeGameMode(value) { activeGameMode = value; },
+  get selectedMenuCourse() { return selectedMenuCourse; }, set selectedMenuCourse(value) { selectedMenuCourse = value; },
+  get menuOrbitAngle() { return menuOrbitAngle; }, set menuOrbitAngle(value) { menuOrbitAngle = value; },
+  get menuSubMode() { return menuSubMode; }, set menuSubMode(value) { menuSubMode = value; },
+  get handlingStyle() { return handlingStyle; }, set handlingStyle(value) { handlingStyle = value; },
+  get carStudioOpen() { return carStudioOpen; }, set carStudioOpen(value) { carStudioOpen = value; },
+};
+
 var menuActive = true;
       let activeGameMode = 'drift'; // 'drift' | 'timeattack'
       let selectedMenuCourse = 'docks';
@@ -1916,13 +1926,3 @@ var menuActive = true;
       // ============================================================
 
 export { menuActive, activeGameMode, selectedMenuCourse, menuOrbitAngle, MENU_REGISTRY, syncHudVisibilityForMenu, menuSubMode, menuCourseEl, applyShutoPoliceWatchCamera, cycleShutoPoliceWatchCam, renderMainMenu, handlingStyle, preDriveStage, clearPreDriveOutgoing, setTransmissionMode, triggerPreDriveCarSwitch, updatePreDriveStage, carStudioOpen, studioCamMode, studioCustomYaw, studioCustomPitch, studioRevHeld, studioBlipHeld, studioPedalFrac, carStudioEl, applyCarPaintColor, menuOverlayEl, updateMenuHeroLabel, openMainMenu };
-
-export const menuState = {
-  get menuActive() { return menuActive; }, set menuActive(value) { menuActive = value; },
-  get activeGameMode() { return activeGameMode; }, set activeGameMode(value) { activeGameMode = value; },
-  get selectedMenuCourse() { return selectedMenuCourse; }, set selectedMenuCourse(value) { selectedMenuCourse = value; },
-  get menuOrbitAngle() { return menuOrbitAngle; }, set menuOrbitAngle(value) { menuOrbitAngle = value; },
-  get menuSubMode() { return menuSubMode; }, set menuSubMode(value) { menuSubMode = value; },
-  get handlingStyle() { return handlingStyle; }, set handlingStyle(value) { handlingStyle = value; },
-  get carStudioOpen() { return carStudioOpen; }, set carStudioOpen(value) { carStudioOpen = value; },
-};

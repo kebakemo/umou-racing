@@ -1,6 +1,10 @@
 import "./circuit.js";
 import { tougeWorldGroup } from "../graphics/renderer.js";
 
+export const tougeState = {
+  get tougeClosestIdx() { return tougeClosestIdx; }, set tougeClosestIdx(value) { tougeClosestIdx = value; },
+};
+
 const TOUGE_CTRL = [
         { x: -130, z: -420, y: 118, w: 12.0, bank:  0.00, name: 'スタート (山頂)' },
         { x: -240, z: -405, y: 113, w: 11.5, bank:  0.02, name: '第1コーナー進入' },
@@ -370,7 +374,3 @@ const TOUGE_CTRL = [
       // ============================================================
 
 export { tougeNodes, tougeClosestIdx, buildTougeWorld };
-
-export const tougeState = {
-  get tougeClosestIdx() { return tougeClosestIdx; }, set tougeClosestIdx(value) { tougeClosestIdx = value; },
-};

@@ -10,6 +10,10 @@ import { selectTireEl, liveSettings } from "./custom.js";
 import { spatialWarpPending, hudState } from "../ui/hud.js";
 import { handlingStyle, setTransmissionMode, menuState } from "../ui/menu.js";
 
+export const wipState = {
+  get wipCircuitClosestIdx() { return wipCircuitClosestIdx; }, set wipCircuitClosestIdx(value) { wipCircuitClosestIdx = value; },
+};
+
 const wipCircuitWorldGroup = new THREE.Group();
       wipCircuitWorldGroup.visible = false;
       scene.add(wipCircuitWorldGroup);
@@ -1048,7 +1052,3 @@ const wipCircuitWorldGroup = new THREE.Group();
       }
 
 export { wipCircuitWorldGroup, wipCircuitNodes, wipCircuitClosestIdx, warpToWipCircuit };
-
-export const wipState = {
-  get wipCircuitClosestIdx() { return wipCircuitClosestIdx; }, set wipCircuitClosestIdx(value) { wipCircuitClosestIdx = value; },
-};

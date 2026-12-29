@@ -16,6 +16,17 @@ import { createSimContext } from "../../tests/physics.js";
 import { logRecording, logPoliceMode } from "../core/telemetry.js";
 import { mpState } from "../network/multiplayer.js";
 
+export const policeState = {
+  get shutoPoliceWatchMode() { return shutoPoliceWatchMode; }, set shutoPoliceWatchMode(value) { shutoPoliceWatchMode = value; },
+  get shutoPoliceWatchCamIdx() { return shutoPoliceWatchCamIdx; }, set shutoPoliceWatchCamIdx(value) { shutoPoliceWatchCamIdx = value; },
+  get shutoPoliceWatchTime() { return shutoPoliceWatchTime; }, set shutoPoliceWatchTime(value) { shutoPoliceWatchTime = value; },
+  get shutoPoliceWatchMeterVisible() { return shutoPoliceWatchMeterVisible; }, set shutoPoliceWatchMeterVisible(value) { shutoPoliceWatchMeterVisible = value; },
+  get shutoPoliceCruising() { return shutoPoliceCruising; }, set shutoPoliceCruising(value) { shutoPoliceCruising = value; },
+  get shutoPoliceIntroActive() { return shutoPoliceIntroActive; }, set shutoPoliceIntroActive(value) { shutoPoliceIntroActive = value; },
+  get shutoPoliceModeGoalSec() { return shutoPoliceModeGoalSec; }, set shutoPoliceModeGoalSec(value) { shutoPoliceModeGoalSec = value; },
+  get raceFinishEntries() { return raceFinishEntries; }, set raceFinishEntries(value) { raceFinishEntries = value; },
+};
+
 let shutoPoliceActive = false;
       let shutoPoliceWatchMode = false;
       let shutoPoliceWatchCamIdx = 0; // 0=chase, 1=high, 2=front
@@ -2641,14 +2652,3 @@ let shutoPoliceActive = false;
       // === 100M STRAIGHT FINISH DEMO COURSE (Self-contained, ZERO PointLight!) ===
 
 export { shutoPoliceActive, shutoPoliceWatchMode, shutoPoliceWatchCamIdx, shutoPoliceWatchTime, shutoPoliceWatchMeterVisible, _pwCamPos, shutoPoliceUnits, shutoPoliceCruising, shutoPoliceIntroActive, startShutoPoliceIntro, applyShutoPoliceIntroCamera, shutoPoliceModeGoalSec, shutoPoliceUnitPool, getPoliceEndlessBest, releaseAllPoliceVisuals, syncShutoPoliceUi, stopPoliceSiren, toggleShutoPoliceChase, makePatrol15, prepare15, stepShutoPoliceChase, raceFinishEntries, rfCarLabel, hideRaceFinishOverlay, showRaceFinishOverlay, updateRaceFinishLiveEntries };
-
-export const policeState = {
-  get shutoPoliceWatchMode() { return shutoPoliceWatchMode; }, set shutoPoliceWatchMode(value) { shutoPoliceWatchMode = value; },
-  get shutoPoliceWatchCamIdx() { return shutoPoliceWatchCamIdx; }, set shutoPoliceWatchCamIdx(value) { shutoPoliceWatchCamIdx = value; },
-  get shutoPoliceWatchTime() { return shutoPoliceWatchTime; }, set shutoPoliceWatchTime(value) { shutoPoliceWatchTime = value; },
-  get shutoPoliceWatchMeterVisible() { return shutoPoliceWatchMeterVisible; }, set shutoPoliceWatchMeterVisible(value) { shutoPoliceWatchMeterVisible = value; },
-  get shutoPoliceCruising() { return shutoPoliceCruising; }, set shutoPoliceCruising(value) { shutoPoliceCruising = value; },
-  get shutoPoliceIntroActive() { return shutoPoliceIntroActive; }, set shutoPoliceIntroActive(value) { shutoPoliceIntroActive = value; },
-  get shutoPoliceModeGoalSec() { return shutoPoliceModeGoalSec; }, set shutoPoliceModeGoalSec(value) { shutoPoliceModeGoalSec = value; },
-  get raceFinishEntries() { return raceFinishEntries; }, set raceFinishEntries(value) { raceFinishEntries = value; },
-};

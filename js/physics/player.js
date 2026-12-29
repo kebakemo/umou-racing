@@ -4,7 +4,7 @@ import { timeOfDay, activeWorld, rendererState } from "../graphics/renderer.js";
 import { ARENA_HALF, colliders, colliderGrid } from "../tracks/yard.js";
 import { circuitNodes, circuitClosestIdx, circuitState } from "../tracks/circuit.js";
 import { tougeNodes, tougeClosestIdx, tougeState } from "../tracks/touge.js";
-import { corkscrewNodes, corkscrewClosestIdx, corkscrewStateState } from "../tracks/corkscrewState.js";
+import { corkscrewNodes, corkscrewClosestIdx, corkscrewProgress } from "../tracks/corkscrewState.js";
 import { wipCircuitNodes, wipCircuitClosestIdx, wipState } from "../tracks/wip.js";
 import { NRING_DATA, nringNodes, nringAiMaxSpeed, nringAiCars, nringClosestIdx, NRING_SPACING, nringState } from "../tracks/nring.js";
 import { spawnSmoke, skidPrevPos, addSkidMark } from "../graphics/effects.js";
@@ -844,7 +844,7 @@ const liveEvents = {
         }, dt);
 
         tougeState.tougeClosestIdx = liveWorldRef.tougeClosestIdx;
-        corkscrewStateState.corkscrewClosestIdx = liveWorldRef.corkscrewClosestIdx;
+        corkscrewProgress.corkscrewClosestIdx = liveWorldRef.corkscrewClosestIdx;
         wipState.wipCircuitClosestIdx = liveWorldRef.wipCircuitClosestIdx;
         circuitState.circuitClosestIdx = liveWorldRef.circuitClosestIdx;
         nringState.nringClosestIdx = liveWorldRef.nringClosestIdx;

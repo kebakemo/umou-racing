@@ -4,7 +4,7 @@ import { camera, activeWorld, rendererState } from "../graphics/renderer.js";
 import { colliders, COLLIDER_CELL, colliderGrid } from "../tracks/yard.js";
 import { circuitNodes, circuitClosestIdx, circuitState } from "../tracks/circuit.js";
 import { tougeNodes, tougeClosestIdx, tougeState } from "../tracks/touge.js";
-import { corkscrewNodes, corkscrewClosestIdx, corkscrewStateState } from "../tracks/corkscrewState.js";
+import { corkscrewNodes, corkscrewClosestIdx, corkscrewProgress } from "../tracks/corkscrewState.js";
 import { nringNodes, nringAiCars, nringClosestIdx, nringState } from "../tracks/nring.js";
 import { selectCarEl } from "../vehicles/cad.js";
 import { audioCtx, isMuted, prevHandbrakeAudio, CAR_ACOUSTIC_PROFILES, spatialWetGain, tunnelWetGain, cabinFilter, updateSpatialIR, syncAudioListenerFromCamera, audioDebugState, playBovOrPop, playSuspThump, playAbsPulse, playHandbrakeClick, engineState } from "../audio/engine.js";
@@ -19,6 +19,10 @@ import { UI, telemetry, setClassIfChanged } from "../graphics/vehicle.js";
 import { spectateMode, raceState } from "../modes/race.js";
 import { menuActive, carStudioOpen, menuState } from "./menu.js";
 import { wrongWayStreak, wallHitUntilMs, wallHitLostPts, telemetryState } from "../core/telemetry.js";
+
+export const hudState = {
+  get spatialWarpPending() { return spatialWarpPending; }, set spatialWarpPending(value) { spatialWarpPending = value; },
+};
 
 function updateHUD(nowMs, dt) {
         const hudDt = (dt > 0 && dt < 0.25) ? dt : (1 / 60);
@@ -909,7 +913,3 @@ function updateHUD(nowMs, dt) {
       // ============================================================
 
 export { updateHUD, SPEED_OF_SOUND_AIR, spatialPathState, spatialWarpPending, prevCamPosAudio, solveSpatialAcoustics, updateAudio };
-
-export const hudState = {
-  get spatialWarpPending() { return spatialWarpPending; }, set spatialWarpPending(value) { spatialWarpPending = value; },
-};

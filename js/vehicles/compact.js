@@ -4,6 +4,10 @@ import { AUTO_PART_TEX, chassisGroup } from "./factory.js";
 import { mitsuIGroup, mitsuICupAeroGroup, wagonrGroup, mitsuIWheels, wagonrWheels, streetPaintMats, STREET_CAD_BLUEPRINTS } from "./truck.js";
 import { buildStreetCadVehicle } from "./street.js";
 
+export const compactState = {
+  get r33BrakeMat() { return r33BrakeMat; }, set r33BrakeMat(value) { r33BrakeMat = value; },
+};
+
 function buildMitsubishiIClassA(bp, targetGroup, wheelOut, cupAeroGroupOpt) {
         const MM = 0.001;
         const paintMat = (typeof THREE.MeshPhysicalMaterial === 'function')
@@ -578,7 +582,3 @@ function buildMitsubishiIClassA(bp, targetGroup, wheelOut, cupAeroGroupOpt) {
       let r33BrakeMat = null;
 
 export { CAR_CAD_BLUEPRINTS, r33Group, r33Wheels, r33BrakeMat };
-
-export const compactState = {
-  get r33BrakeMat() { return r33BrakeMat; }, set r33BrakeMat(value) { r33BrakeMat = value; },
-};

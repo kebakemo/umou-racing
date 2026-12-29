@@ -16,6 +16,12 @@ import { customWorldGroup, builderActive, selectTireEl, liveSettings } from "./c
 import { menuActive, activeGameMode, syncHudVisibilityForMenu, preDriveStage, clearPreDriveOutgoing, menuState } from "../ui/menu.js";
 import { mpState } from "../network/multiplayer.js";
 
+export const raceTestState = {
+  get wheelDragActive() { return wheelDragActive; }, set wheelDragActive(value) { wheelDragActive = value; },
+  get wheelDragPointerId() { return wheelDragPointerId; }, set wheelDragPointerId(value) { wheelDragPointerId = value; },
+  get wheelManualDeg() { return wheelManualDeg; }, set wheelManualDeg(value) { wheelManualDeg = value; },
+};
+
 const raceTest100WorldGroup = new THREE.Group();
       raceTest100WorldGroup.visible = false;
       scene.add(raceTest100WorldGroup);
@@ -362,9 +368,3 @@ const raceTest100WorldGroup = new THREE.Group();
       // ============================================================
 
 export { raceTest100WorldGroup, stopRaceTest100, startRaceTest100, stepRaceTest100, openPauseMenu, closePauseMenu, steerWheelSvg, steerAngleReadout, wheelDragActive, wheelDragPointerId, wheelManualDeg };
-
-export const raceTestState = {
-  get wheelDragActive() { return wheelDragActive; }, set wheelDragActive(value) { wheelDragActive = value; },
-  get wheelDragPointerId() { return wheelDragPointerId; }, set wheelDragPointerId(value) { wheelDragPointerId = value; },
-  get wheelManualDeg() { return wheelManualDeg; }, set wheelManualDeg(value) { wheelManualDeg = value; },
-};

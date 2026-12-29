@@ -4,7 +4,7 @@ import { liveSetup, CAR_PARAMS } from "../physics/tire.js";
 import { renderer, scene, patchSceneMaterialsForAtmos, camera, docksWorldGroup, circuitWorldGroup, tougeWorldGroup, corkscrewWorldGroup, showcaseWorldGroup, activeWorld, rendererState } from "../graphics/renderer.js";
 import { circuitNodes, circuitClosestIdx, buildDriftCircuitWorld, circuitState } from "./circuit.js";
 import { tougeNodes, tougeClosestIdx, buildTougeWorld, tougeState } from "./touge.js";
-import { corkscrewNodes, corkscrewClosestIdx, corkscrewStateState } from "./corkscrewState.js";
+import { corkscrewNodes, corkscrewClosestIdx, corkscrewProgress } from "./corkscrewState.js";
 import { wipCircuitWorldGroup } from "./wip.js";
 import { buildCorkscrewWorld } from "./corkscrew.js";
 import { nringWorldGroup, updateNringChunks, nringNodes, nringAiCount, nringBuilt, nringClosestIdx, buildNringWorld, nringState } from "./nring.js";
@@ -147,7 +147,7 @@ function syncWorldVisibilityAndPanels(targetWorld) {
         rendererState.activeWorld = 'corkscrew';
         liveSetup.physicsMode = 'existing';
         syncWorldVisibilityAndPanels('corkscrew');
-        corkscrewStateState.corkscrewClosestIdx = 0;
+        corkscrewProgress.corkscrewClosestIdx = 0;
         const n0 = corkscrewNodes[0];
         state.x = n0.x; state.z = n0.z; state.y = n0.y;
         state.vx = 0; state.vz = 0;

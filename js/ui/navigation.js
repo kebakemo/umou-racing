@@ -3,7 +3,7 @@ import { CAR_ENGINE_SPECS, computeTheoreticalGearMaxSpeeds, CAR_PARAMS } from ".
 import { powerMode, scene, activeWorld, rendererState } from "../graphics/renderer.js";
 import { circuitNodes, circuitClosestIdx, circuitState } from "../tracks/circuit.js";
 import { tougeNodes, tougeClosestIdx, tougeState } from "../tracks/touge.js";
-import { corkscrewNodes, corkscrewClosestIdx, corkscrewStateState } from "../tracks/corkscrewState.js";
+import { corkscrewNodes, corkscrewClosestIdx, corkscrewProgress } from "../tracks/corkscrewState.js";
 import { NRING_DATA, nringWorldGroup, nringNodes, nringAiMaxSpeed, nringAiCount, nringAiCars, nringAiBuilt, nringBuilt, nringClosestIdx, NRING_SPACING, nringCross, nringState } from "../tracks/nring.js";
 import { carContactShadowMesh, jdmGroup, jdmBrakeMat, factoryState } from "../vehicles/factory.js";
 import { hatchGroup, coupeGroup, crownGroup, mitsuIGroup, wagonrGroup, streetBrakeMat, streetPaintMats } from "../vehicles/truck.js";
@@ -20,6 +20,14 @@ import { activeRaceCourse, getActiveRaceNodes, isActiveRaceClosed, nringRaceMode
 import { menuActive, menuState } from "./menu.js";
 import { createSimContext } from "../../tests/physics.js";
 import { MP_SLOT_COLORS, mpState } from "../network/multiplayer.js";
+
+export const navigationState = {
+  get nringRaceClass() { return nringRaceClass; }, set nringRaceClass(value) { nringRaceClass = value; },
+  get currentLapGhostSamples() { return currentLapGhostSamples; }, set currentLapGhostSamples(value) { currentLapGhostSamples = value; },
+  get bestLapGhostSamples() { return bestLapGhostSamples; }, set bestLapGhostSamples(value) { bestLapGhostSamples = value; },
+  get bestLapNodeTimes() { return bestLapNodeTimes; }, set bestLapNodeTimes(value) { bestLapNodeTimes = value; },
+  get aiPassAudio() { return aiPassAudio; }, set aiPassAudio(value) { aiPassAudio = value; },
+};
 
 function updateCourseNavi() {
         if (!naviCanvasEl) return;
@@ -750,11 +758,3 @@ function updateCourseNavi() {
       }
 
 export { updateCourseNavi, nringRaceClass, initNringAiCars, ensureAiPhysCtx, syncAiPhysFromCourse, spawnNringAiBattle, currentLapGhostSamples, bestLapGhostSamples, currentLapNodeTimes, bestLapNodeTimes, aiPassAudio, aiPassWgSlots, AI_WG_MAX_SLOTS, updateProximityRadarAndDelta, estimateAiDrivetrain, createAiWgSlot, muteAllAiPassAudio };
-
-export const navigationState = {
-  get nringRaceClass() { return nringRaceClass; }, set nringRaceClass(value) { nringRaceClass = value; },
-  get currentLapGhostSamples() { return currentLapGhostSamples; }, set currentLapGhostSamples(value) { currentLapGhostSamples = value; },
-  get bestLapGhostSamples() { return bestLapGhostSamples; }, set bestLapGhostSamples(value) { bestLapGhostSamples = value; },
-  get bestLapNodeTimes() { return bestLapNodeTimes; }, set bestLapNodeTimes(value) { bestLapNodeTimes = value; },
-  get aiPassAudio() { return aiPassAudio; }, set aiPassAudio(value) { aiPassAudio = value; },
-};

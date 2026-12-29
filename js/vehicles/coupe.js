@@ -2,6 +2,10 @@ import "./factory.js";
 import { attachFlowingReflection } from "../graphics/renderer.js";
 import { AUTO_PART_TEX, chassisGroup, jdmGroup, jdmPaintMatRef, jdmWheels, jdmBrakeMat, factoryState } from "./factory.js";
 
+export const coupeState = {
+  get keiBrakeMat() { return keiBrakeMat; }, set keiBrakeMat(value) { keiBrakeMat = value; },
+};
+
 function buildJdmCoupe() {
         // ============================================================
         // JDM DRIFT COUPE — Millimeter-Scale Part-by-Part Assembly (1 unit = 1000mm)
@@ -520,7 +524,3 @@ function buildJdmCoupe() {
       let keiBrakeMat = null;
 
 export { keiGroup, keiWheels, keiBrakeMat };
-
-export const coupeState = {
-  get keiBrakeMat() { return keiBrakeMat; }, set keiBrakeMat(value) { keiBrakeMat = value; },
-};

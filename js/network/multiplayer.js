@@ -19,6 +19,11 @@ import { spectateMode, raceState } from "../modes/race.js";
 import { spatialWarpPending, hudState } from "../ui/hud.js";
 import { menuActive, activeGameMode, MENU_REGISTRY, syncHudVisibilityForMenu, menuSubMode, menuCourseEl, renderMainMenu, carStudioOpen, carStudioEl, applyCarPaintColor, menuOverlayEl, updateMenuHeroLabel, menuState } from "../ui/menu.js";
 
+export const multiplayerState = {
+  get _sFpsFrames() { return _sFpsFrames; }, set _sFpsFrames(value) { _sFpsFrames = value; },
+  get _sFpsT0() { return _sFpsT0; }, set _sFpsT0(value) { _sFpsT0 = value; },
+};
+
 const MP_MAX_PLAYERS = 16;
       const MP_PREFIX = 'apexnight-mp-v1-';
       const MP_PUB_PREFIX = 'apexnight-pub-v1-';
@@ -2313,8 +2318,3 @@ const MP_MAX_PLAYERS = 16;
       let _sFpsFrames = 0, _sFpsT0 = performance.now();
 
 export { MP_SLOT_COLORS, mpState, mpScanPublicRooms, renderMpLobbyView, mpPushProfileUpdate, stepMultiplayer, _simpleFpsEl, _sFpsFrames, _sFpsT0 };
-
-export const multiplayerState = {
-  get _sFpsFrames() { return _sFpsFrames; }, set _sFpsFrames(value) { _sFpsFrames = value; },
-  get _sFpsT0() { return _sFpsT0; }, set _sFpsT0(value) { _sFpsT0 = value; },
-};

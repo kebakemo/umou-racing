@@ -1,3 +1,4 @@
+import { applyPlane, followRoad, verticalSpeed } from "./road.js";
 import "../tracks/custom.js";
 import { UmouSettings } from "../config.js";
 import { TIRE_PRESETS, REAL_SETUP_DEFAULTS, CAR_ENGINE_SPECS, NRING_ORIG_ENGINE_SPECS, computeTheoreticalGearMaxSpeeds, getEnginePhysics, pacejka } from "./tire.js";
@@ -303,7 +304,7 @@ function stepPhysicsCore(ctx, dt) {
           dfFront = dfFrontTotal * 0.5;
           dfRear  = dfRearTotal * 0.5;
         }
-        const bankCos = Math.cos(st.trackBank);
+        const bankCos = st.prevRoadYValid && wld.activeWorld !== 'wip_circuit' ? (st.normalY ?? Math.cos(st.trackBank)) : Math.cos(st.trackBank);
 
         // Phase 2: Geometric anti-dive / anti-squat linkage ratio blended smoothly by longitudinal acceleration
         const brakeBiasAnti = THREE.MathUtils.clamp((setup.brakeBiasFrontPct || 66) / 100, 0.45, 0.78);
@@ -1191,9 +1192,13 @@ function stepPhysicsCore(ctx, dt) {
           if (slipIntensity > maxWheelSlipIntensity) maxWheelSlipIntensity = slipIntensity;
 
           const slipWork = (Math.abs(kappa) * 2.2 + Math.min(1.5, Math.abs(alpha) * 2.4)) * (speed > 2.0 ? 1 : 0);
-          const surfHeatIn = slipWork * loadRatio * 10.5 * dt;
+          // Effective tread capacity ~4 kJ/K. The slip-ratio model cannot add more energy than the contact dissipates.
+          const dissipatedW = Math.abs(F_lon*(wheelSurfSpeed-wFwd)) + Math.abs(F_lat*wLat);
+          const surfHeatIn = Math.min(slipWork*loadRatio*10.5, dissipatedW/4000)*dt;
           const surfToCore = (st.tireTemp[i] - st.tireCoreTemp[i]) * 0.22 * dt;
-          const surfCool = (st.tireTemp[i] - 34) * (0.065 + speed * 0.0030) * dt;
+          // Include convection from the spinning tread even in a slow burnout.
+          const airSpeed = Math.max(speed, 0.65*Math.abs(wheelSurfSpeed));
+          const surfCool = (st.tireTemp[i] - 34) * (0.065 + airSpeed * 0.0030) * dt;
           st.tireTemp[i] = THREE.MathUtils.clamp(st.tireTemp[i] + surfHeatIn - surfToCore - surfCool, 30, 138);
           const coreCool = (st.tireCoreTemp[i] - 34) * (0.012 + speed * 0.0006) * dt;
           st.tireCoreTemp[i] = THREE.MathUtils.clamp(st.tireCoreTemp[i] + surfToCore * 0.45 - coreCool, 30, 122);
@@ -1459,8 +1464,10 @@ function stepPhysicsCore(ctx, dt) {
         // Container & Arena Collision (Front/Rear 2-Circle vs OBB/AABB + Spatial Hash Grid)
         if (wld.activeWorld === 'docks' && wld.colliders && wld.colliders.length > 0) {
           const cIdD = cp.carId || 'r33';
-          const cRadD = cIdD === 'kei' ? 0.74 : (cIdD === 'r33' ? 0.89 : 0.86);
+          // R33 tyre envelope: half the track plus half the 245 mm section.
+          const cRadD = cIdD === 'kei' ? 0.74 : (cIdD === 'r33' ? Math.max(0.89, (cp.trackWidth + .245)/2) : 0.86);
           const cOffD = cIdD === 'kei' ? 0.96 : (cIdD === 'r33' ? 1.44 : 1.32);
+          const reach = cRadD + cOffD;
           const COLLIDE_CIRCLES = _pCollideCircles;
           COLLIDE_CIRCLES[0].off = cOffD;  COLLIDE_CIRCLES[0].r = cRadD;
           COLLIDE_CIRCLES[1].off = 0.0;    COLLIDE_CIRCLES[1].r = cRadD;
@@ -1471,7 +1478,7 @@ function stepPhysicsCore(ctx, dt) {
           for (let bi = 0; bi < count; bi++) {
             const c = bucket ? bucket[bi] : bi;
             const box = wld.colliders[c];
-            if (st.x + 2.4 < box.minX || st.x - 2.4 > box.maxX || st.z + 2.4 < box.minZ || st.z - 2.4 > box.maxZ) continue;
+            if (st.x + reach < box.minX || st.x - reach > box.maxX || st.z + reach < box.minZ || st.z - reach > box.maxZ) continue;
             let bestPen = 0, bestNx = 0, bestNz = 0, bestOff = 0;
             for (let k = 0; k < 3; k++) {
               const cc = COLLIDE_CIRCLES[k];
@@ -1544,7 +1551,11 @@ function stepPhysicsCore(ctx, dt) {
         }
 
         // 4-Corner Oriented Car-Body Guardrail Solver (low-friction tangential glide + corner yaw alignment)
+        st.cameraRail = null;
         const resolveTrackGuardrail = (cx, cz, nxU, nzU, latDist, wallLat, bankAngle, wallLOn = true, wallROn = true) => {
+          if (!ctx.isAi && wld.activeWorld !== 'wip_circuit' && wld.activeWorld !== 'shuto') {
+            st.cameraRail = {cx,cz,nx:nxU,nz:nzU,halfW:wallLat,wallL:wallLOn,wallR:wallROn};
+          }
           const cIdG = cp.carId || 'r33';
           const halfW = cIdG === 'kei' ? 0.74 : (cIdG === 'r33' ? 0.89 : 0.86);
           const halfL = cIdG === 'kei' ? 1.70 : (cIdG === 'r33' ? 2.33 : 2.18);
@@ -1617,6 +1628,8 @@ function stepPhysicsCore(ctx, dt) {
           }
         };
 
+        st.gradeX = st.gradeZ = 0;
+        st.normalY = 1;
         // Touge Mountain Pass Track Bounds, Slope Gravity, Gutter Hook
         if ((wld.activeWorld === 'touge' && wld.tougeNodes && wld.tougeNodes.length > 0) ||
                    (wld.activeWorld === 'corkscrew' && wld.corkscrewNodes && wld.corkscrewNodes.length > 0) ||
@@ -1674,6 +1687,11 @@ function stepPhysicsCore(ctx, dt) {
           const latDist = (st.x - cx) * nxU + (st.z - cz) * nzU;
           const maxLat = cw * 0.5 + (isCS ? 4.8 : (isWIP ? (segA.tun ? 0.72 : (segA.noGrass ? 0.45 : 3.40)) : 1.02));
           resolveTrackGuardrail(cx, cz, nxU, nzU, latDist, maxLat, cbank);
+          if (!isCS && !isWIP && st.cameraRail && bestIdx/Ntot>=.69 && bestIdx/Ntot<=.74) {
+            st.cameraRail.isTunnel=true;
+            st.cameraRail.y=cy;
+            st.cameraRail.roof=5.05;
+          }
 
           if (!isCS && bestIdx <= 1) {
             const backDot = (st.x - tNodes[0].x) * tNodes[0].tx + (st.z - tNodes[0].z) * tNodes[0].tz;
@@ -1709,22 +1727,27 @@ function stepPhysicsCore(ctx, dt) {
           st.y = cy + bankHalf;
           const segLen = Math.sqrt(segLenSq);
           const slope = dcyDt / segLen;
-          st.roadSlopeSin = slope / Math.hypot(1, slope);
-          const segTx = segDx / segLen;
-          const segTz = segDz / segLen;
-          st.vx -= 9.81 * slope * segTx * dt;
-          st.vz -= 9.81 * slope * segTz * dt;
-          const bankPull = 9.81 * Math.sin(st.trackBank);
-          st.vx -= bankPull * nxU * dt;
-          st.vz -= bankPull * nzU * dt;
+          if (!isWIP) {
+            const cross = isCS ? cbank : Math.sin(cbank)*0.65;
+            followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,cross,dt,18);
+          } else {
+            st.roadSlopeSin = slope / Math.hypot(1, slope);
+            const segTx = segDx / segLen;
+            const segTz = segDz / segLen;
+            st.vx -= 9.81 * slope * segTx * dt;
+            st.vz -= 9.81 * slope * segTz * dt;
+            const bankPull = 9.81 * Math.sin(st.trackBank);
+            st.vx -= bankPull * nxU * dt;
+            st.vz -= bankPull * nzU * dt;
 
-          const dhFwd = slope * (segTx * sinY + segTz * cosY);
-          const bankLatSlope = (isCS || isWIP) ? cbank : (Math.sin(cbank) * 0.65);
-          const dhLeft = slope * (segTx * cosY - segTz * sinY) + bankLatSlope * (nxU * cosY - nzU * sinY);
-          const tgtRoadPitch = -Math.atan(dhFwd);
-          const tgtRoadRoll = Math.atan(dhLeft);
-          st.roadPitch += (tgtRoadPitch - st.roadPitch) * Math.min(1, 18 * dt);
-          st.roadRoll += (tgtRoadRoll - st.roadRoll) * Math.min(1, 18 * dt);
+            const dhFwd = slope * (segTx * sinY + segTz * cosY);
+            const bankLatSlope = (isCS || isWIP) ? cbank : (Math.sin(cbank) * 0.65);
+            const dhLeft = slope * (segTx * cosY - segTz * sinY) + bankLatSlope * (nxU * cosY - nzU * sinY);
+            const tgtRoadPitch = -Math.atan(dhFwd);
+            const tgtRoadRoll = Math.atan(dhLeft);
+            st.roadPitch += (tgtRoadPitch - st.roadPitch) * Math.min(1, 18 * dt);
+            st.roadRoll += (tgtRoadRoll - st.roadRoll) * Math.min(1, 18 * dt);
+          }
 
           if (isWIP) {
             tel.tougeSector = segA.name || 'WIP';
@@ -1856,19 +1879,7 @@ function stepPhysicsCore(ctx, dt) {
           st._nringDist = segA.dist + (segB.dist - segA.dist) * tSeg;
           const segLen = Math.sqrt(segLenSq);
           const slope = dcyDt / segLen;
-          st.roadSlopeSin = slope / Math.hypot(1, slope);
-          const segTx = segDx / segLen;
-          const segTz = segDz / segLen;
-          st.vx -= 9.81 * slope * segTx * dt;
-          st.vz -= 9.81 * slope * segTz * dt;
-          const bankPull = 9.81 * Math.sin(st.trackBank);
-          st.vx -= bankPull * nxU * dt;
-          st.vz -= bankPull * nzU * dt;
-
-          const dhFwd = slope * (segTx * sinY + segTz * cosY);
-          const dhLeft = slope * (segTx * cosY - segTz * sinY) + latSlope * (nxU * cosY - nzU * sinY);
-          st.roadPitch += (-Math.atan(dhFwd) - st.roadPitch) * Math.min(1, 12 * dt);
-          st.roadRoll += (Math.atan(dhLeft) - st.roadRoll) * Math.min(1, 12 * dt);
+          followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,latSlope,dt,12);
 
           tel.nringSector = nd0.name;
           tel.nringAlt = Math.round(cy + (wld.nringYBase || 0));
@@ -1942,18 +1953,7 @@ function stepPhysicsCore(ctx, dt) {
           const segLen = Math.sqrt(segLenSq);
           const dySeg = segB.y - segA.y;
           const slope = dySeg / segLen;
-          const slopeSin = dySeg / Math.hypot(segLen, dySeg);
-          st.roadSlopeSin = slopeSin;
-          const segTx = segDx / segLen, segTz = segDz / segLen;
-          st.vx -= 9.81 * slopeSin * segTx * dt;
-          st.vz -= 9.81 * slopeSin * segTz * dt;
-          const bankPull = 9.81 * Math.sin(cbank);
-          st.vx -= bankPull * nxU * dt;
-          st.vz -= bankPull * nzU * dt;
-          const dhFwd = slope * (segTx * sinY + segTz * cosY);
-          const dhLeft = slope * (segTx * cosY - segTz * sinY) + Math.sin(cbank) * 0.85 * (nxU * cosY - nzU * sinY);
-          st.roadPitch += (-Math.atan(dhFwd) - st.roadPitch) * Math.min(1, 18 * dt);
-          st.roadRoll += (Math.atan(dhLeft) - st.roadRoll) * Math.min(1, 18 * dt);
+          followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,Math.sin(cbank)*0.85,dt,18);
         } else if (wld.activeWorld === 'bayline' && typeof baylineNodes !== 'undefined' && baylineNodes.length > 0) {
           const lot = BAYLINE_DATA.paLot;
           const lotY = lot.y || 2.5;
@@ -2096,11 +2096,7 @@ function stepPhysicsCore(ctx, dt) {
               const rSlope = (segB.y - segA.y) / segLen;
               st.y = cy;
               st.trackBank = 0;
-              st.roadSlopeSin = rSlope / Math.hypot(1, rSlope);
-              const segTx = segDx / segLen, segTz = segDz / segLen;
-              const dhFwd = rSlope * (segTx * sinY + segTz * cosY);
-              st.roadPitch += (-Math.atan(dhFwd) - st.roadPitch) * Math.min(1, 14 * dt);
-              st.roadRoll += (0 - st.roadRoll) * Math.min(1, 14 * dt);
+              followRoad(st,segDx/segLen,segDz/segLen,0,0,rSlope,0,dt,14);
               tel.circuitSector = segA.name;
             } else {
               const nd0 = baylineNodes[bestIdx];
@@ -2159,17 +2155,7 @@ function stepPhysicsCore(ctx, dt) {
               st.y = cy + Math.sin(cbank) * THREE.MathUtils.clamp(latDist, -segA.w * 0.5, segA.w * 0.5);
               const segLen = Math.sqrt(segLenSq);
               const slope = dcyDt / segLen;
-              st.roadSlopeSin = slope / Math.hypot(1, slope);
-              const segTx = segDx / segLen, segTz = segDz / segLen;
-              st.vx -= 9.81 * slope * segTx * dt;
-              st.vz -= 9.81 * slope * segTz * dt;
-              const bankPull = 9.81 * Math.sin(cbank);
-              st.vx -= bankPull * nxU * dt;
-              st.vz -= bankPull * nzU * dt;
-              const dhFwd = slope * (segTx * sinY + segTz * cosY);
-              const dhLeft = slope * (segTx * cosY - segTz * sinY) + Math.sin(cbank) * (nxU * cosY - nzU * sinY);
-              st.roadPitch += (-Math.atan(dhFwd) - st.roadPitch) * Math.min(1, 12 * dt);
-              st.roadRoll += (Math.atan(dhLeft) - st.roadRoll) * Math.min(1, 12 * dt);
+              followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,Math.sin(cbank),dt,12);
               tel.circuitSector = nd0.name;
               const lapSec = (nowMs - st.nurbStartTime) / 1000;
               if (st.nurbLastIdx > N * 0.90 && bestIdx < N * 0.10 && lapSec > 20) {
@@ -2219,7 +2205,7 @@ function stepPhysicsCore(ctx, dt) {
             const _segWR = (segA.wallR !== undefined && segB.wallR !== undefined) ? !!(segA.wallR && segB.wallR) : (q.wallR !== undefined ? !!q.wallR : !!q.wallOn);
             st._camRoad = {
               cx, cz, nx: nxU, nz: nzU, halfW, wallOn: q.wallOn, wallL: _segWL, wallR: _segWR, y: cy,
-              isTunnel: ((q.seg === 'main' || q.seg === 'main_in') && !!nd0.tun)
+              isTunnel: !!(q.inTunnel || nd0.tun)
             };
             const _inShutoRace = (typeof nringRaceMode !== 'undefined' && nringRaceMode && typeof activeRaceCourse !== 'undefined' && activeRaceCourse !== 'nring' && typeof shutoRaceNodes !== 'undefined' && shutoRaceNodes.length > 2);
             if (_inShutoRace) {
@@ -2463,22 +2449,11 @@ function stepPhysicsCore(ctx, dt) {
               }
             }
             st.trackBank = cbank;
-            st.y = cy + Math.sin(cbank) * THREE.MathUtils.clamp(latDist, -halfW, halfW);
+            st.y = cy + Math.tan(cbank) * THREE.MathUtils.clamp(latDist, -halfW, halfW);
             const segLen = Math.sqrt(segLenSq);
             const dyDt = 0.5 * ((-seg0.y + segB.y) + 2 * (2 * seg0.y - 5 * segA.y + 4 * segB.y - seg3.y) * tSeg + 3 * (-seg0.y + 3 * segA.y - 3 * segB.y + seg3.y) * t2);
             const slope = dyDt / Math.max(0.5, segLen);
-            st.roadSlopeSin = slope / Math.hypot(1, slope);
-            const segTx = segDx / segLen, segTz = segDz / segLen;
-            st.vx -= 9.81 * slope * segTx * dt;
-            st.vz -= 9.81 * slope * segTz * dt;
-            const bankPull = 9.81 * Math.sin(cbank);
-            st.vx -= bankPull * nxU * dt;
-            st.vz -= bankPull * nzU * dt;
-            const dhFwd = slope * (segTx * sinY + segTz * cosY);
-            const dhLeft = slope * (segTx * cosY - segTz * sinY) + Math.sin(cbank) * (nxU * cosY - nzU * sinY);
-            const pitchAlpha = 1 - Math.exp(-9.5 * dt);
-            st.roadPitch += (-Math.atan(dhFwd) - st.roadPitch) * pitchAlpha;
-            st.roadRoll += (Math.atan(dhLeft) - st.roadRoll) * pitchAlpha;
+            followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,Math.tan(cbank),dt,12);
 
             const jLabels = SHUTO_MAP._jctGraph && SHUTO_MAP._jctGraph.labels;
             if (q.seg === 'pa') {
@@ -2591,23 +2566,14 @@ function stepPhysicsCore(ctx, dt) {
             st.rollVel += Math.sin(st.simTime * 80) * 0.36 * dt * 18;
             st.pitchVel += Math.cos(st.simTime * 110) * 0.24 * dt * 18;
           }
-          st.trackBank = latDist >= 0 ? cbank : cbank * 0.4;
+          // The two rendered edges are +1.0 and -0.4 times the nominal lift.
+          // Interpolate the same plane across the full width, including its raised centre.
           const nSegLen = Math.sqrt(segLenSq) || 1;
           const nSlope = (segB.y - segA.y) / nSegLen;
           const nTx = (segB.x - segA.x) / nSegLen, nTz = (segB.z - segA.z) / nSegLen;
-          const nDhFwd = nSlope * (nTx * sinY + nTz * cosY);
-          st.roadPitch += (-Math.atan(nDhFwd) - st.roadPitch) * Math.min(1, 14 * dt);
-          st.roadRoll += (0 - st.roadRoll) * Math.min(1, 14 * dt);
-          const bankLift = Math.sin(cbank) * Math.min(cw * 0.5, Math.max(-cw * 0.5, latDist));
-          const targetY = cy + bankLift * (latDist >= 0 ? 1 : 0.4);
-          st.y += (targetY - st.y) * Math.min(1, 35 * dt);
-          const segLen = Math.sqrt(segLenSq);
-          const slope = (segB.y - segA.y) / segLen;
-          st.vx -= 9.81 * slope * segA.tx * dt;
-          st.vz -= 9.81 * slope * segA.tz * dt;
-          const bankPull = 9.81 * Math.sin(st.trackBank);
-          st.vx -= bankPull * nxU * dt;
-          st.vz -= bankPull * nzU * dt;
+          const lateral = THREE.MathUtils.clamp(latDist,-cw/2,cw/2);
+          st.y = cy + Math.sin(cbank)*(.15*cw+.7*lateral);
+          followRoad(st,nTx,nTz,nxU,nzU,nSlope,.7*Math.sin(cbank),dt,18);
 
           tel.circuitSector = nd0.name;
           const lapSec = (nowMs - st.nurbStartTime) / 1000;
@@ -2642,15 +2608,7 @@ function stepPhysicsCore(ctx, dt) {
           const gC = getGridmapGround(st.x, st.z);
           st.y = gC.y;
           st.trackBank = gC.bankRoll;
-          const dirX = sinY, dirZ = cosY;
-          const leftX = cosY, leftZ = -sinY;
-          const slopeFwd = gC.slopeX * dirX + gC.slopeZ * dirZ;
-          const slopeLeft = gC.slopeX * leftX + gC.slopeZ * leftZ;
-          st.roadSlopeSin = slopeFwd / Math.hypot(1, slopeFwd);
-          st.vx -= 9.81 * gC.slopeX * dt;
-          st.vz -= 9.81 * gC.slopeZ * dt;
-          st.roadPitch += (-Math.atan(slopeFwd) - st.roadPitch) * Math.min(1, 14 * dt);
-          st.roadRoll += (Math.atan(slopeLeft) - st.roadRoll) * Math.min(1, 14 * dt);
+          applyPlane(st,gC.slopeX,gC.slopeZ,dt,18);
           // Slalom cone soft collision
           if (typeof gridmapCones !== 'undefined') {
             for (let ci = 0; ci < gridmapCones.length; ci++) {
@@ -2770,7 +2728,7 @@ function stepPhysicsCore(ctx, dt) {
             const wz = st.z - w.x * sinY + w.z * cosY;
             const gw = getGridmapGround(wx, wz);
             st.wheelSurfaceMu[i] = gw.mu;
-            st.wheelGroundOffset[i] = THREE.MathUtils.clamp(gw.y - gCenterY, -0.45, 0.45);
+            st.wheelGroundOffset[i] = THREE.MathUtils.clamp(gw.y - gCenterY - (wx-st.x)*st.gradeX - (wz-st.z)*st.gradeZ, -0.45, 0.45);
             st.wheelOnKerb[i] = false;
             st.wheelOnGrass[i] = gw.mu < 0.7;
           }
@@ -2798,7 +2756,7 @@ function stepPhysicsCore(ctx, dt) {
         // Pure Single-Equation Vertical Suspension Physics (no jump triggers, no airborne state machine):
         // Tire normal load & wheel liftoff emerge continuously from 1-sided spring-damper compression
         const groundY = st.y;
-        const slopeRoadVy = vFwd * (st.roadSlopeSin || 0);
+        const slopeRoadVy = wld.activeWorld === 'wip_circuit' ? vFwd*(st.roadSlopeSin||0) : verticalSpeed(st);
         let actualRoadVy = (st.prevRoadYValid && st.prevGroundY !== undefined)
           ? THREE.MathUtils.clamp((groundY - st.prevGroundY) / dt, -25, 25)
           : slopeRoadVy;

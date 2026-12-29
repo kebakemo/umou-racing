@@ -1,3 +1,4 @@
+import { bowlSurface } from "./bowl.js";
 import { detailStrip } from "./details.js";
 import "./spawn.js";
 import { liveSetup } from "../physics/tire.js";
@@ -108,19 +109,8 @@ const gridmapWorldGroup = new THREE.Group();
           else if (z >= 84 && z <= 122) mu = 0.26; // Ice pad
         }
 
-        // 5. Banked Bowl Arc on South Skidpad (center 0, 260; radius 92..114, southern arc z > 260)
-        const dxS = x - 0, dzS = z - 260;
-        const rS = Math.hypot(dxS, dzS);
-        if (dzS > 0 && rS >= 92 && rS <= 114) {
-          const arcFade = THREE.MathUtils.clamp(dzS / 25, 0, 1);
-          const u = THREE.MathUtils.clamp((rS - 92) / 22, 0, 1);
-          y = arcFade * (u * u) * 6.8;
-          const dYdR = arcFade * (2 * u * 6.8) / 22;
-          slopeX = dYdR * (dxS / Math.max(1, rS));
-          slopeZ = dYdR * (dzS / Math.max(1, rS));
-          bankRoll = arcFade * 0.34 * u;
-        }
-
+        const bowl = bowlSurface(x,z-260);
+        if (bowl) return {...bowl,mu};
         return { y, slopeX, slopeZ, bankRoll, mu };
       }
 
@@ -220,7 +210,7 @@ const gridmapWorldGroup = new THREE.Group();
         // 4. Hill Climb Lanes (10%, 20%, 30%, 40%)
         for (let hi = 0; hi < 4; hi++) {
           const hz0 = -36 + hi * 15, hz1 = hz0 + 13;
-          buildPatchMesh(-300, -140, hz0, hz1, 48, 2, hi % 2 === 0 ? darkMat : orangeMat);
+          buildPatchMesh(-300, -140, hz0, hz1, 160, 2, hi % 2 === 0 ? darkMat : orangeMat);
         }
 
         // 5. Low-Friction Wet & Ice Skid Pads
@@ -239,7 +229,7 @@ const gridmapWorldGroup = new THREE.Group();
           ring.position.set(0, 0.03, 260);
           gridmapWorldGroup.add(ring);
         });
-        buildPatchMesh(-114, 114, 260, 374, 48, 28, darkMat);
+        buildPatchMesh(-146, 146, 260, 406, 196, 98, darkMat);
 
         // 7. 0-400m Drag / Braking Strip (z: -290..-255, x: -200..+300)
         const dragStrip = new THREE.Mesh(new THREE.PlaneGeometry(500, 22), darkMat);

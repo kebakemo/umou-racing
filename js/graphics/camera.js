@@ -1,4 +1,7 @@
 import "../ui/settings.js";
+import { cameraGuard } from "./clearance.js";
+import { colliders } from "../tracks/yard.js";
+import { getGridmapGround } from "../tracks/gridmap.js";
 import { camera, showcaseWorldGroup, showcaseTurntable, activeWorld, rendererState } from "./renderer.js";
 import { nringAiCars } from "../tracks/nring.js";
 import { carRoot, chassisGroup } from "../vehicles/factory.js";
@@ -9,7 +12,6 @@ import { keys, cameraMode, userCamFovBase, freeCam, sliderThrottle, touchGasAnal
 import { wheelDragActive, wheelDragPointerId, raceTestState } from "../tracks/raceTest.js";
 import { state } from "../core/state.js";
 import { SHUTO_MAP } from "../tracks/expressway.js";
-import { shutoQueryHint, shutoState } from "../tracks/shuto.js";
 import { builderActive, builderCam, camPos, camLook } from "../tracks/custom.js";
 import { renderPose } from "./vehicle.js";
 import { nringRaceMode, racePhase, racePhaseTimer, spectateMode, spectateCarIdx, spectateAngleIdx, raceState } from "../modes/race.js";
@@ -20,7 +22,9 @@ import { CAR_CAM_SPECS, camChaseYaw, camChaseY, camChaseDist, camChaseRoadPitch,
 import { physicsAcc, lastTime, telemetryState } from "../core/telemetry.js";
 import { mpState } from "../network/multiplayer.js";
 
-function updateCamera(dt) {
+const guard=cameraGuard();
+      let previousMode,previousWorld,prevY;
+      function updateCamera(dt) {
         if (devState.freeFly) {
           const safeDt = Math.min(0.05, Math.max(0.001, dt || 0.016));
           const spd = devState.flySpeed * (keys['ShiftLeft'] || keys['ShiftRight'] ? 2.5 : 1.0);
@@ -241,7 +245,15 @@ function updateCamera(dt) {
         const rHeave = renderPose ? (renderPose.heave || 0) : (state.heave || 0);
         const sinY = Math.sin(ryaw);
         const cosY = Math.cos(ryaw);
-        const camWarp = !camChaseInit || Math.hypot(rx - prevCamRx, rz - prevCamRz) > 8.0;
+        const camWarp = previousMode !== cameraMode || previousWorld !== activeWorld ||
+          Math.hypot(rx-prevCamRx,rz-prevCamRz)>8 || Math.abs(ry-prevY)>4;
+        previousWorld=activeWorld;
+        previousMode=cameraMode;
+        prevY=ry;
+        const pad=Math.max(.38,camera.near*Math.tan(camera.fov*Math.PI/360)*Math.hypot(1,camera.aspect)+.09);
+        const boxes=activeWorld==='docks'?colliders:activeWorld==='shuto'?SHUTO_MAP.facilities:null;
+        const protect = pos => guard(pos,renderPose,state,cameraMode,activeWorld,dt,camWarp,
+          boxes,getGridmapGround,SHUTO_MAP.tunnel.roof_h,pad);
         settingsState.prevCamRx = rx; settingsState.prevCamRz = rz;
 
         const curCarCamId = selectCarEl ? selectCarEl.value : 'r33';
@@ -283,11 +295,14 @@ function updateCamera(dt) {
             settingsState.camBumperY += (ry - camBumperY) * (1 - Math.exp(-32.0 * dt));
             settingsState.camBumperPitch += (rRoadPitch - camBumperPitch) * (1 - Math.exp(-16.0 * dt));
           }
-          const camY = camBumperY + carCam.bumperY;
+          const surfaceY = activeWorld==='gridmap' ? getGridmapGround(bx,bz).y :
+            ry - Math.tan(rRoadPitch)*bumperFwd;
+          const camY = Math.max(surfaceY+.29, camBumperY + carCam.bumperY - Math.tan(camBumperPitch)*bumperFwd);
           const lookY = camY - Math.sin(camBumperPitch) * lookDist - 0.14;
           camera.up.set(0, 1, 0);
           camera.position.set(bx, camY, bz);
-          camera.lookAt(lx, lookY, lz);
+          protect(camera.position);
+          camera.lookAt(lx, lookY + camera.position.y - camY, lz);
           camera.fov = THREE.MathUtils.lerp(camera.fov, Math.min(104, userCamFovBase + 8 + Math.min(12, speed * 0.30)), 1 - Math.exp(-8.0 * dt));
           camera.updateProjectionMatrix();
           settingsState.camChaseInit = false;
@@ -295,6 +310,7 @@ function updateCamera(dt) {
         } else if (cameraMode === 'drone') {
           camera.up.copy(droneCam.up);
           camera.position.copy(droneCam.position);
+          protect(camera.position);
           camera.lookAt(droneLook);
           camera.fov = droneCam.fov;
           camera.updateProjectionMatrix();
@@ -312,28 +328,12 @@ function updateCamera(dt) {
           const vert = Math.sin(freeCam.pitch) * orbitDist;
           camPos.set(
             rx + Math.sin(freeCam.yaw) * horiz,
-            Math.max(0.25, camOrbitY + carCam.orbitY + vert),
+            camOrbitY + carCam.orbitY + vert,
             rz + Math.cos(freeCam.yaw) * horiz
           );
-          if (activeWorld === 'shuto' && state._camRoad) {
-            const cr = state._camRoad;
-            {
-              const safeHalf = Math.max(1.2, cr.halfW - 0.65);
-              const camLat = (camPos.x - cr.cx) * cr.nx + (camPos.z - cr.cz) * cr.nz;
-              const _camWallOn = camLat >= 0
-                ? (cr.wallR !== undefined ? !!cr.wallR : !!cr.wallOn)
-                : (cr.wallL !== undefined ? !!cr.wallL : !!cr.wallOn);
-              if (_camWallOn && Math.abs(camLat) > safeHalf) {
-                const signL = camLat >= 0 ? 1 : -1;
-                const push = Math.abs(camLat) - safeHalf;
-                camPos.x -= cr.nx * signL * push;
-                camPos.z -= cr.nz * signL * push;
-              }
-            }
-            if (camPos.y < cr.y + 0.65) camPos.y = cr.y + 0.65;
-          }
           camLook.set(rx, camOrbitY + carCam.orbitY, rz);
           camera.up.set(0, 1, 0);
+          protect(camPos);
           camera.position.copy(camPos);
           camera.lookAt(camLook);
           camera.fov = THREE.MathUtils.lerp(camera.fov, Math.max(46, userCamFovBase - 6), 1 - Math.exp(-8.0 * dt));
@@ -360,7 +360,7 @@ function updateCamera(dt) {
           const desiredChaseDist = (isTabletCam
             ? (4.75 + Math.min(0.75, speed * 0.013))
             : (5.45 + Math.min(0.90, speed * 0.015))) * carCam.chaseDistScale;
-          if (camWarp) {
+          if (!camChaseInit || camWarp) {
             settingsState.camChaseYaw = targetChaseYaw;
             settingsState.camChaseY = ry;
             settingsState.camChaseDist = desiredChaseDist;
@@ -383,54 +383,14 @@ function updateCamera(dt) {
           const chaseH = (isTabletCam ? (1.84 + Math.min(0.20, speed * 0.0035)) : (1.96 + Math.min(0.24, speed * 0.004))) + carCam.chaseHOff - THREE.MathUtils.clamp(camChaseRoadPitch * 1.4, -0.35, 0.35);
           const lookFwd = isTabletCam ? 5.6 : 5.4;
           const lookYOff = (isTabletCam ? 1.44 : 1.48) + carCam.chaseHOff * 0.5 - THREE.MathUtils.clamp(camChaseRoadPitch * 2.2, -0.6, 0.6);
-          camPos.set(rx - cSin * camChaseDist, camChaseY + chaseH, rz - cCos * camChaseDist);
-          camLook.set(rx + cSin * lookFwd, camChaseY + lookYOff, rz + cCos * lookFwd);
-
-          // Fast, jitter-free wall & tunnel & PA building anti-clipping using already-resolved road frame
-          if (activeWorld === 'shuto' && state._camRoad) {
-            const cr = state._camRoad;
-            {
-              const safeHalf = Math.max(1.2, cr.halfW - 0.65);
-              const camLat = (camPos.x - cr.cx) * cr.nx + (camPos.z - cr.cz) * cr.nz;
-              const _camWallOn = camLat >= 0
-                ? (cr.wallR !== undefined ? !!cr.wallR : !!cr.wallOn)
-                : (cr.wallL !== undefined ? !!cr.wallL : !!cr.wallOn);
-              if (_camWallOn && Math.abs(camLat) > safeHalf) {
-                const signL = camLat >= 0 ? 1 : -1;
-                const push = Math.abs(camLat) - safeHalf;
-                camPos.x -= cr.nx * signL * push;
-                camPos.z -= cr.nz * signL * push;
-                camPos.y += Math.min(1.2, push * 0.22);
-              }
-            }
-            const minCamY = cr.y + 0.70;
-            if (camPos.y < minCamY) camPos.y = minCamY;
-            if (cr.isTunnel) {
-              const maxTunY = cr.y + SHUTO_MAP.tunnel.roof_h - 0.65;
-              if (camPos.y > maxTunY) camPos.y = maxTunY;
-            }
-            if (shutoQueryHint && shutoQueryHint.seg === 'pa' && SHUTO_MAP.facilities) {
-              for (let fi = 0; fi < SHUTO_MAP.facilities.length; fi++) {
-                const f = SHUTO_MAP.facilities[fi];
-                const dxF = camPos.x - f.x, dzF = camPos.z - f.z;
-                if (dxF * dxF + dzF * dzF > 1200) continue;
-                const cyF = Math.cos(f.yaw), syF = Math.sin(f.yaw);
-                const lx = dxF * cyF - dzF * syF, lz = dxF * syF + dzF * cyF;
-                const hx = f.wid * 0.5 + 0.65, hz = f.len * 0.5 + 0.65;
-                if (Math.abs(lx) < hx && Math.abs(lz) < hz && camPos.y < f.y + f.h + 0.5) {
-                  const ox = hx - Math.abs(lx), oz = hz - Math.abs(lz);
-                  let plx = 0, plz = 0;
-                  if (ox < oz) plx = lx >= 0 ? ox : -ox; else plz = lz >= 0 ? oz : -oz;
-                  camPos.x += plx * cyF + plz * syF;
-                  camPos.z += -plx * syF + plz * cyF;
-                }
-              }
-            }
-          } else {
-            if (camPos.y < camChaseY + 0.65) camPos.y = camChaseY + 0.65;
-          }
+          const grade = activeWorld==='wip_circuit' ? 0 :
+            (state.gradeX||0)*cSin+(state.gradeZ||0)*cCos;
+          const chaseBase=camChaseY+THREE.MathUtils.clamp(ry-camChaseY,-.65,.65);
+          camPos.set(rx - cSin * camChaseDist, chaseBase + chaseH - grade*camChaseDist, rz - cCos * camChaseDist);
+          camLook.set(rx + cSin * lookFwd, chaseBase + lookYOff + grade*lookFwd, rz + cCos * lookFwd);
 
           camera.up.set(0, 1, 0);
+          protect(camPos);
           camera.position.copy(camPos);
           camera.lookAt(camLook);
           camera.fov = THREE.MathUtils.lerp(camera.fov, Math.min(104, userCamFovBase + Math.min(13, speed * 0.28)), 1 - Math.exp(-6.5 * safeCamDt));

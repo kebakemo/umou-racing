@@ -1,3 +1,4 @@
+import { cullDetails } from "./tracks/details.js";
 import "./network/multiplayer.js";
 import { GAME_VERSION, reportBootProgress, _bootStartMs } from "./config.js";
 import { CAR_PARAMS } from "./physics/tire.js";
@@ -151,6 +152,7 @@ function animate(now) {
         updateShutoRacingLine(now, clampedDt);
         updateProximityRadarAndDelta(clampedDt);
         updateCamera(clampedDt);
+        cullDetails(camera);
         if (activeWorld === 'shuto' && typeof shutoPoliceIntroActive !== 'undefined' && shutoPoliceIntroActive && typeof applyShutoPoliceIntroCamera === 'function') applyShutoPoliceIntroCamera(clampedDt);
         if (activeWorld === 'shuto' && typeof shutoPoliceWatchMode !== 'undefined' && shutoPoliceWatchMode && typeof applyShutoPoliceWatchCamera === 'function') applyShutoPoliceWatchCamera(clampedDt);
         if (activeWorld === 'nring' && typeof updateNringChunks === 'function') updateNringChunks(camera.position.x, camera.position.z, false);

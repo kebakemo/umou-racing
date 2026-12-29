@@ -1,3 +1,4 @@
+import { detailPort, detailStrip } from "./details.js";
 import "../graphics/renderer.js";
 import { reportBootProgress } from "../config.js";
 import { renderer, isMobileLike, scene, sunOffsetVec, docksWorldGroup, handleResize, postFxReady, postFxUseHalfFloat, sceneRT, brightRT, blurHRT, blurVRT, _postDrawSize } from "../graphics/renderer.js";
@@ -443,6 +444,8 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
       dragRoad.position.set(1190, 0.01, 0);
       dragRoad.receiveShadow = true;
       dragStripGroup.add(dragRoad);
+      detailPort(docksWorldGroup,colliders);
+      detailStrip(dragStripGroup,400,0,18,.036,1000);
 
       // Drag lane lines & Guardrails
       const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.7 });

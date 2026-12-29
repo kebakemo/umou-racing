@@ -1,3 +1,4 @@
+import { detailRoute } from "./details.js";
 import "./expressway.js";
 import { isMobileLike, scene, timeOfDay, freezeStaticGroup, rendererState } from "../graphics/renderer.js";
 import { jdmGroup } from "../vehicles/factory.js";
@@ -32,6 +33,10 @@ const shutoWorldGroup = new THREE.Group();
         });
         shutoWorldGroup.add(shutoRoadObj.group);
         shutoNodes = shutoRoadObj.nodes.main || [];
+        for(const [id,road] of Object.entries(shutoRoadObj.nodes)){
+          if(!Array.isArray(road) || id.includes('pa')) continue;
+          detailRoute(shutoWorldGroup, road, 'shuto', (n,x)=>(n.e||0)*x);
+        }
 
         yield { pct: 30, step: 'STEP 2/7', label: '東京湾・海面・トンネルマスク', detail: '東京湾・海面・海底トンネルマスクを生成中...' };
         // ---- Tokyo Bay Sea, Reclaimed Land, City Skyline & Realistic PA Exit/Merge Props ----

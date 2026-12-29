@@ -1,3 +1,4 @@
+import { detailRoute } from "./details.js";
 import "./circuit.js";
 import { tougeWorldGroup } from "../graphics/renderer.js";
 
@@ -367,6 +368,7 @@ const TOUGE_CTRL = [
         }
         mmX.stroke();
         window.__tougeMinimapBase = mmX.getImageData(0, 0, 140, 110);
+        detailRoute(tougeWorldGroup, tougeNodes, "touge", (n,x)=>Math.sin(n.bank)*.65*x);
       }
 
       // ============================================================

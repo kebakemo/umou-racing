@@ -1,3 +1,4 @@
+import { detailRoute } from "./details.js";
 import "./wip.js";
 import { corkscrewWorldGroup } from "../graphics/renderer.js";
 import { corkscrewNodes, corkscrewBuilt, corkscrewProgress } from "./corkscrewState.js";
@@ -338,6 +339,7 @@ function buildCorkscrewWorld() {
         }
         treeInst.instanceMatrix.needsUpdate = true;
         corkscrewWorldGroup.add(treeInst);
+        detailRoute(corkscrewWorldGroup, corkscrewNodes, "corkscrew", (n,x)=>n.bank*x);
       }
 
       // ============================================================

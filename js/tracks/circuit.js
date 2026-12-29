@@ -1,3 +1,4 @@
+import { detailRoute } from "./details.js";
 import "./yard.js";
 import { circuitWorldGroup } from "../graphics/renderer.js";
 
@@ -269,6 +270,7 @@ const CIRCUIT_CTRL = [
         mmCtx.closePath();
         mmCtx.stroke();
         window.__circuitMinimapBase = mmCtx.getImageData(0, 0, 140, 110);
+        detailRoute(circuitWorldGroup, circuitNodes, "circuit", (n,x)=>Math.sin(n.bank)*(.7*x+.15*n.w));
       }
 
       // ============================================================

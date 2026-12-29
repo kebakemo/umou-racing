@@ -1,3 +1,4 @@
+import { detailRoute } from "./details.js";
 import "./corkscrew.js";
 import { UmouSettings } from "../config.js";
 import { renderer, scene, freezeStaticGroup, activeWorld, rendererState } from "../graphics/renderer.js";
@@ -1231,6 +1232,7 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
           }
         }
         initNringRacingLine();
+        detailRoute(nringWorldGroup, nringNodes, "nring", nringCross);
       }
 
       // Dynamic Speed-Aware Racing Line Ribbon (GT7 / Forza Horizon Style)

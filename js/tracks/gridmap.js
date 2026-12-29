@@ -1,3 +1,4 @@
+import { detailStrip } from "./details.js";
 import "./spawn.js";
 import { liveSetup } from "../physics/tire.js";
 import { scene, activeWorld, rendererState } from "../graphics/renderer.js";
@@ -244,6 +245,7 @@ const gridmapWorldGroup = new THREE.Group();
         const dragStrip = new THREE.Mesh(new THREE.PlaneGeometry(500, 22), darkMat);
         dragStrip.rotation.x = -Math.PI / 2; dragStrip.position.set(50, 0.02, -272);
         gridmapWorldGroup.add(dragStrip);
+        detailStrip(gridmapWorldGroup,-200,-272,10.5,.043,400);
         for (let dm = 0; dm <= 400; dm += 100) {
           const bar = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 22), yellowMat);
           bar.rotation.x = -Math.PI / 2; bar.position.set(-200 + dm, 0.03, -272);

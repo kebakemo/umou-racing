@@ -1,0 +1,313 @@
+    /* Smartphone / Mobile UI Mode */
+    body.mobile-ui #touge-minimap,
+    body.mobile-ui #nring-minimap,
+    body.mobile-ui #circuit-minimap {
+      display: none !important;
+    }
+    body.mobile-ui #tacho-cluster {
+      bottom: auto !important;
+      top: 0.35rem !important;
+      left: 50% !important;
+      transform: translateX(-50%) scale(0.56) !important;
+      transform-origin: top center !important;
+    }
+    body.mobile-ui #hud-top-left {
+      max-width: 44vw;
+    }
+    body.mobile-ui #hud-top-right {
+      max-width: 44vw;
+    }
+    /* Never shrink mobile touch controls with --hud-scale; make them huge & translucent in ALL modes */
+    body.mobile-ui #touch-controls-layer {
+      bottom: max(0.35rem, env(safe-area-inset-bottom, 0.35rem)) !important;
+      left: 0.3rem !important;
+      right: 0.3rem !important;
+      gap: 0.5rem !important;
+      align-items: flex-end !important;
+    }
+    body.mobile-ui #ctrl-steer-group {
+      transform: none !important;
+      flex: 1 1 0% !important;
+      width: auto !important;
+      min-width: 0 !important;
+      align-items: stretch !important;
+    }
+    body.mobile-ui #mobile-steer-buttons {
+      width: 100% !important;
+      gap: 0.35rem !important;
+    }
+    body.mobile-ui .touch-btn {
+      background: rgba(10, 14, 22, 0.18) !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.28) !important;
+      border-radius: 0.9rem !important;
+      box-shadow: none !important;
+      backdrop-filter: none !important;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.9);
+    }
+    body.mobile-ui .touch-btn:active,
+    body.mobile-ui .touch-btn.active {
+      background: rgba(249, 115, 22, 0.42) !important;
+      border-color: rgba(251, 146, 60, 0.9) !important;
+      color: #ffffff !important;
+    }
+    body.mobile-ui #t-brake.active,
+    body.mobile-ui #t-brake:active {
+      background: rgba(244, 63, 94, 0.42) !important;
+      border-color: rgba(251, 113, 133, 0.9) !important;
+    }
+    body.mobile-ui #t-steer-left,
+    body.mobile-ui #t-steer-right {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(10.5rem, 30vh, 18rem) !important;
+      font-size: 2.5rem !important;
+    }
+    body.mobile-ui #steer-angle-readout {
+      display: none !important;
+    }
+    body.mobile-ui #ctrl-pedal-group {
+      transform: none !important;
+      flex: 1 1 0% !important;
+      width: auto !important;
+      min-width: 0 !important;
+      flex-direction: column !important;
+      align-items: stretch !important;
+      gap: 0.3rem !important;
+    }
+    body.mobile-ui #ctrl-pedal-aux {
+      width: 100% !important;
+      flex-wrap: wrap !important;
+      gap: 0.25rem !important;
+    }
+    body.mobile-ui #t-clutch,
+    body.mobile-ui #t-ebrake {
+      flex: 1 1 45% !important;
+      width: auto !important;
+      height: 2.1rem !important;
+      font-size: 0.68rem !important;
+      border-radius: 0.55rem !important;
+    }
+    body.mobile-ui #t-clutch span:last-child,
+    body.mobile-ui #t-ebrake span:last-child {
+      display: none !important;
+    }
+    body.mobile-ui #ctrl-pedal-shifts {
+      width: 100% !important;
+      flex-direction: row !important;
+      gap: 0.35rem !important;
+    }
+    body.mobile-ui #t-shift-down {
+      order: 1 !important;
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(3.1rem, 8vh, 4.6rem) !important;
+      border-radius: 0.75rem !important;
+      font-size: 1rem !important;
+    }
+    body.mobile-ui #t-shift-up {
+      order: 2 !important;
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(3.1rem, 8vh, 4.6rem) !important;
+      border-radius: 0.75rem !important;
+      font-size: 1rem !important;
+    }
+    body.mobile-ui #ctrl-pedal-main {
+      width: 100% !important;
+      gap: 0.35rem !important;
+      justify-content: flex-end !important;
+    }
+    body.mobile-ui #t-brake,
+    body.mobile-ui #t-gas {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(10.5rem, 30vh, 18rem) !important;
+      font-size: 1.18rem !important;
+    }
+    /* Balanced Smartphone Landscape Layout (~1.3x Ergonomic Size, Compact HUD) */
+    body.mobile-ui:not(.mobile-portrait) #hud-top-right {
+      transform: scale(0.66) !important;
+      transform-origin: top right !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-steer-group {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      align-items: flex-start !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #mobile-steer-buttons {
+      width: auto !important;
+      gap: 0.55rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-steer-left,
+    body.mobile-ui:not(.mobile-portrait) #t-steer-right {
+      flex: 0 0 auto !important;
+      width: clamp(6.2rem, 15.6vw, 8.0rem) !important;
+      height: clamp(6.2rem, 24.5vh, 8.3rem) !important;
+      font-size: 2.2rem !important;
+      border-radius: 1.0rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #mobile-steer-joystick {
+      width: clamp(13rem, 32vw, 17rem) !important;
+      height: clamp(6.2rem, 24.5vh, 8.3rem) !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-group {
+      flex: 0 0 auto !important;
+      width: auto !important;
+      flex-direction: row !important;
+      align-items: flex-end !important;
+      gap: 0.45rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-aux {
+      width: auto !important;
+      flex-direction: column !important;
+      align-items: flex-end !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-clutch {
+      flex: 0 0 auto !important;
+      width: clamp(3.75rem, 9vw, 4.7rem) !important;
+      height: clamp(4.4rem, 18vh, 5.8rem) !important;
+      font-size: 0.78rem !important;
+      border-radius: 0.75rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-right-col {
+      align-items: flex-end !important;
+      gap: 0.35rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-top-ebrake {
+      width: 100% !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-ebrake {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(2.25rem, 8.5vh, 2.85rem) !important;
+      font-size: 0.85rem !important;
+      border-radius: 0.7rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-shifts {
+      width: 100% !important;
+      gap: 0.45rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-shift-down,
+    body.mobile-ui:not(.mobile-portrait) #t-shift-up {
+      height: clamp(2.65rem, 10.4vh, 3.4rem) !important;
+      font-size: 0.96rem !important;
+      border-radius: 0.75rem !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #ctrl-pedal-main {
+      width: auto !important;
+      gap: 0.45rem !important;
+      justify-content: flex-end !important;
+    }
+    body.mobile-ui:not(.mobile-portrait) #t-brake,
+    body.mobile-ui:not(.mobile-portrait) #t-gas {
+      flex: 0 0 auto !important;
+      width: clamp(5.8rem, 14.3vw, 7.0rem) !important;
+      height: clamp(6.2rem, 25vh, 8.3rem) !important;
+      padding: 0.3rem 0.25rem !important;
+      font-size: 0.98rem !important;
+      white-space: nowrap !important;
+      border-radius: 1.0rem !important;
+    }
+    body.mobile-ui #t-gas {
+      border-color: rgba(249, 115, 22, 0.45) !important;
+      background: rgba(249, 115, 22, 0.14) !important;
+    }
+    body.mobile-ui #t-brake {
+      border-color: rgba(244, 63, 94, 0.42) !important;
+      background: rgba(244, 63, 94, 0.12) !important;
+    }
+    @media (max-width: 640px) {
+      body.mobile-ui #tacho-cluster {
+        transform: translateX(-50%) scale(0.48) !important;
+      }
+    }
+    /* Portrait Smartphone Layout */
+    body.mobile-portrait #tacho-cluster {
+      top: max(0.25rem, env(safe-area-inset-top, 0.25rem)) !important;
+      right: 0.35rem !important;
+      left: auto !important;
+      bottom: auto !important;
+      transform: scale(0.46) !important;
+      transform-origin: top right !important;
+    }
+    body.mobile-portrait #hud-wrong-way {
+      top: 4.5rem !important;
+      transform: scale(0.88);
+    }
+    body.mobile-portrait #hud-top-left {
+      top: max(0.5rem, env(safe-area-inset-top, 0.5rem)) !important;
+      left: 0.5rem !important;
+      max-width: 44vw !important;
+    }
+    body.mobile-portrait #hud-top-right {
+      top: 7.4rem !important;
+      right: 0.5rem !important;
+      max-width: 44vw !important;
+    }
+    body.mobile-portrait #score-card {
+      min-width: 112px !important;
+      padding: 0.35rem 0.55rem !important;
+    }
+    body.mobile-portrait #course-navi-card {
+      display: none !important;
+    }
+    body.mobile-portrait #steer-wheel-wrap {
+      width: 8.5rem !important;
+      height: 8.5rem !important;
+    }
+    /* Clean Sketch Layout for Smartphone Race & Time Attack */
+    body.mobile-ui.race-active #hud-top-left {
+      top: max(0.5rem, env(safe-area-inset-top, 0.5rem)) !important;
+      left: 0.5rem !important;
+    }
+    body.mobile-ui.race-active #nring-mode-hud {
+      top: calc(max(0.5rem, env(safe-area-inset-top, 0.5rem)) + 4.35rem) !important;
+      left: 0.5rem !important;
+      right: auto !important;
+      transform: none !important;
+      max-width: 46vw !important;
+      flex-wrap: wrap !important;
+      padding: 0.3rem 0.5rem !important;
+      border-radius: 0.5rem !important;
+      font-size: 0.68rem !important;
+      gap: 0.3rem !important;
+      background: rgba(9, 11, 16, 0.82) !important;
+    }
+    body.race-active #mp-ingame-hud {
+      top: 5.5rem !important;
+    }
+    body.mobile-ui.race-active #mp-ingame-hud {
+      top: 8.6rem !important;
+      left: 0.5rem !important;
+    }
+    body.mobile-ui.race-active #score-card,
+    body.mobile-ui.timeattack-active #score-card,
+    body.mobile-ui.race-active #course-navi-card,
+    body.mobile-ui.timeattack-active #course-navi-card,
+    body.mobile-ui.race-active #t-clutch,
+    body.mobile-ui.race-active #t-ebrake,
+    body.mobile-ui.timeattack-active #t-clutch,
+    body.mobile-ui.timeattack-active #t-ebrake,
+    body.mobile-ui.race-active #btn-mobile-steer-mode,
+    body.mobile-ui.timeattack-active #btn-mobile-steer-mode {
+      display: none !important;
+    }
+    body.mobile-ui.race-active #tacho-cluster,
+    body.mobile-ui.timeattack-active #tacho-cluster {
+      top: max(0.25rem, env(safe-area-inset-top, 0.25rem)) !important;
+      right: 0.35rem !important;
+      left: auto !important;
+      bottom: auto !important;
+      transform: scale(0.50) !important;
+      transform-origin: top right !important;
+    }
+    body.mobile-portrait.race-active #tacho-cluster,
+    body.mobile-portrait.timeattack-active #tacho-cluster {
+      transform: scale(0.46) !important;
+    }
+    body.mobile-ui.race-active #hud-top-right,
+    body.mobile-ui.timeattack-active #hud-top-right {
+      top: 7.4rem !important;
+      right: 0.5rem !important;
+      max-width: 44vw !important;
+    }

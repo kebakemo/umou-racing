@@ -1,0 +1,157 @@
+    /* GT7 (Surface Elevation) x Forza (Kinetic Motion) x F1 (Precision) - Zero Left-Stripe Slop */
+    @keyframes umouCardReveal {
+      from { opacity: 0; transform: translate3d(14px, 0, 0); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    @keyframes umouPanelSlide {
+      from { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.988); }
+      to   { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    }
+    .umou-card {
+      position: relative;
+      overflow: hidden;
+      background: #151a23;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-top-color: rgba(255, 255, 255, 0.22);
+      border-radius: 2px;
+      transition: background-color 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, transform 0.20s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform, opacity;
+    }
+    .umou-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(108deg, transparent 35%, rgba(255, 255, 255, 0.055) 50%, transparent 65%);
+      transform: translate3d(-115%, 0, 0);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .umou-card:hover {
+      background: #1e2634;
+      border-color: rgba(249, 115, 22, 0.55);
+      border-top-color: rgba(251, 146, 60, 0.75);
+      transform: translate3d(3px, 0, 0);
+    }
+    .umou-card:hover::after {
+      transform: translate3d(115%, 0, 0);
+    }
+    .umou-card:active {
+      transform: scale(0.985);
+    }
+    .umou-card .umou-arrow {
+      display: inline-block;
+      transition: transform 0.20s cubic-bezier(0.22, 1, 0.36, 1), color 0.18s ease;
+    }
+    .umou-card:hover .umou-arrow {
+      transform: translate3d(4px, 0, 0);
+    }
+    #menu-primary-view .umou-card,
+    #pre-drive-stage .umou-card {
+      animation: umouCardReveal 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    #menu-primary-view .umou-card:nth-child(1), #pre-drive-stage .umou-card:nth-child(1) { animation-delay: 0ms; }
+    #menu-primary-view .umou-card:nth-child(2), #pre-drive-stage .umou-card:nth-child(2) { animation-delay: 32ms; }
+    #menu-primary-view .umou-card:nth-child(3), #pre-drive-stage .umou-card:nth-child(3) { animation-delay: 64ms; }
+    #menu-primary-view .umou-card:nth-child(4), #pre-drive-stage .umou-card:nth-child(4) { animation-delay: 96ms; }
+    #menu-primary-view .umou-card:nth-child(5), #pre-drive-stage .umou-card:nth-child(5) { animation-delay: 128ms; }
+    #menu-primary-view .umou-card:nth-child(6), #pre-drive-stage .umou-card:nth-child(6) { animation-delay: 160ms; }
+    #menu-primary-view .umou-card:nth-child(7), #pre-drive-stage .umou-card:nth-child(7) { animation-delay: 192ms; }
+    #main-menu-aside:not(.hidden) {
+      animation: umouPanelSlide 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .umou-card, .umou-card::after, .umou-card .umou-arrow, #main-menu-aside {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+    .glass {
+      background: rgba(11, 14, 20, 0.84) !important;
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    /* === Reusable Race Finish Overlay (GPU-only transform/opacity, zero blur/glow, mobile-optimized) === */
+    #rf-finish-overlay {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    #rf-finish-overlay.hidden { display: none !important; }
+    #rf-finish-overlay.rf-clickable { pointer-events: auto; cursor: pointer; }
+    #rf-backdrop {
+      position: absolute; inset: 0;
+      background: rgba(6, 8, 12, 0.84);
+      opacity: 0;
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #rf-finish-overlay.rf-show-panel #rf-backdrop { opacity: 1; }
+    #rf-hero {
+      position: relative; z-index: 2;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      transform: translateY(118px) scale(1.18);
+      opacity: 0;
+      transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease-out;
+    }
+    #rf-finish-overlay.rf-show-finish #rf-hero {
+      opacity: 1;
+      transform: translateY(118px) scale(1);
+    }
+    #rf-finish-overlay.rf-show-panel #rf-hero {
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      transform: translateY(0) scale(0.76);
+    }
+    @media (max-height: 460px) {
+      #rf-hero { transform: translateY(84px) scale(1.16); }
+      #rf-finish-overlay.rf-show-finish #rf-hero { transform: translateY(84px) scale(1); }
+      #rf-finish-overlay.rf-show-panel #rf-hero { transform: translateY(0) scale(0.68); }
+    }
+    #rf-hero-line-top, #rf-hero-line-bot {
+      height: 2px; width: 0;
+      background: #e11d2a;
+      transition: width 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #rf-finish-overlay.rf-show-finish #rf-hero-line-top,
+    #rf-finish-overlay.rf-show-finish #rf-hero-line-bot { width: min(76vw, 420px); }
+    #rf-content {
+      position: relative; z-index: 2;
+      width: min(94vw, 960px);
+      display: flex; flex-direction: column; gap: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.32s ease, transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #rf-finish-overlay.rf-show-panel #rf-content {
+      opacity: 1; transform: translateY(0);
+    }
+    .rf-row {
+      display: grid;
+      grid-template-columns: 72px 1fr 148px 104px;
+      align-items: center;
+      height: 54px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.12);
+      background: rgba(15, 18, 24, 0.72);
+      opacity: 0;
+      transform: translateX(-22px);
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
+    }
+    .rf-row.rf-in { opacity: 1; transform: translateX(0); }
+    .rf-row.rf-me {
+      background: rgba(255, 255, 255, 0.10);
+      border-left: 3px solid #e11d2a;
+    }
+    .rf-row.rf-flash { background: rgba(255, 255, 255, 0.34) !important; }
+    #rf-tap {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #rf-tap.rf-in { opacity: 1; transform: translateY(0); }
+    @media (max-width: 640px) {
+      .rf-row { grid-template-columns: 52px 1fr 104px 66px; padding: 0 12px; height: 46px; }
+    }
+    @media (max-height: 500px) {
+      .rf-row { height: 38px; padding: 0 14px; }
+      #rf-content { gap: 8px; }
+    }

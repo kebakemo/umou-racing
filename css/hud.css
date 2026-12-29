@@ -1,0 +1,427 @@
+    /* ============================================================
+       Desktop / Controller Non-Touch Cockpit HUD Layout (β13.8)
+       Top-Center: Rearview Mirror | Bottom-Left: Tire Monitor
+       Bottom-Center: Meter Cluster | Bottom-Right: Map & Navi
+       ============================================================ */
+    #rearview-mirror-hud,
+    #tire-monitor-hud {
+      display: none;
+    }
+    body.menu-active #rearview-mirror-hud {
+      display: none !important;
+    }
+    body.hud-non-touch #rearview-mirror-hud, body.tablet-ui #rearview-mirror-hud {
+      display: flex;
+      position: fixed;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 22;
+      flex-direction: column;
+      align-items: center;
+      pointer-events: auto;
+      user-select: none;
+    }
+    body.hud-non-touch #rearview-mirror-bezel, body.tablet-ui #rearview-mirror-bezel {
+      position: relative;
+      width: clamp(292px, 34vw, 424px);
+      height: clamp(82px, 10.8vh, 114px);
+      border-radius: 11px 11px 15px 15px;
+      padding: 0;
+      background: transparent;
+      border: 4px solid #131822;
+      outline: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    body.hud-non-touch #rearview-mirror-hud.is-collapsed #rearview-mirror-bezel, body.tablet-ui #rearview-mirror-hud.is-collapsed #rearview-mirror-bezel {
+      display: none;
+    }
+    body.hud-non-touch #rearview-mirror-viewport, body.tablet-ui #rearview-mirror-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 7px 7px 10px 10px;
+      overflow: hidden;
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    body.hud-non-touch #rearview-mirror-viewport::after, body.tablet-ui #rearview-mirror-viewport::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(165deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.0) 34%, rgba(0, 0, 0, 0.16) 100%);
+    }
+    /* β14.9.1: Place police pursuit alert cleanly below the rearview mirror on desktop/tablet */
+    body.hud-non-touch #hud-police-alert,
+    body.tablet-ui #hud-police-alert {
+      top: calc(10px + clamp(82px, 10.8vh, 114px) + 14px);
+    }
+    body.hud-non-touch:has(#rearview-mirror-hud.is-collapsed) #hud-police-alert,
+    body.tablet-ui:has(#rearview-mirror-hud.is-collapsed) #hud-police-alert {
+      top: 16px;
+    }
+    body.hud-non-touch #tire-monitor-hud {
+      display: flex;
+      position: fixed;
+      bottom: 14px;
+      left: 16px;
+      z-index: 20;
+      width: 214px;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px 11px;
+      border-radius: 6px;
+      background: rgba(11, 14, 21, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+      font-variant-numeric: tabular-nums;
+    }
+    body.hud-non-touch #tacho-cluster {
+      top: auto !important;
+      bottom: 10px !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) scale(0.90) !important;
+      transform-origin: bottom center !important;
+      padding: 6px 14px 4px 14px;
+      border-radius: 22px 22px 10px 10px;
+      background: radial-gradient(ellipse at center 78%, rgba(7, 9, 14, 0.68) 0%, rgba(7, 9, 14, 0.28) 58%, rgba(7, 9, 14, 0) 82%);
+    }
+    body.hud-non-touch #gt7-tire-silhouette,
+    body.hud-non-touch #telemetry-panel {
+      display: none !important;
+    }
+    body.hud-non-touch #hud-top-right {
+      top: auto !important;
+      bottom: 14px !important;
+      right: 16px !important;
+      left: auto !important;
+      transform: none !important;
+      max-width: 232px !important;
+      align-items: flex-end !important;
+      gap: 6px !important;
+    }
+    body.hud-non-touch #course-navi-card {
+      width: 174px !important;
+      padding: 8px !important;
+      border-radius: 6px !important;
+      background: rgba(11, 14, 21, 0.88) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+    }
+    body.hud-non-touch #course-navi-canvas {
+      width: 156px !important;
+      height: 156px !important;
+    }
+    body.hud-non-touch #score-card,
+    body.hud-non-touch #nring-panel,
+    body.hud-non-touch #bayline-panel,
+    body.hud-non-touch #touge-panel,
+    body.hud-non-touch #custom-panel,
+    body.hud-non-touch #circuit-panel,
+    body.hud-non-touch #drag-panel,
+    body.hud-non-touch #drift-badge {
+      border-radius: 6px !important;
+      background: rgba(11, 14, 21, 0.86) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+    }
+    body.hud-non-touch #hud-wrong-way {
+      top: 132px !important;
+    }
+    @media (max-width: 1120px) {
+      body.hud-non-touch #tacho-cluster {
+        transform: translateX(-50%) scale(0.76) !important;
+      }
+      body.hud-non-touch #tire-monitor-hud {
+        transform: scale(0.90);
+        transform-origin: bottom left;
+      }
+      body.hud-non-touch #hud-top-right {
+        transform: scale(0.90) !important;
+        transform-origin: bottom right !important;
+      }
+    }
+    @media (max-width: 880px) {
+      body.hud-non-touch #tacho-cluster {
+        transform: translateX(-50%) scale(0.64) !important;
+      }
+      body.hud-non-touch #tire-monitor-hud {
+        transform: scale(0.80);
+        transform-origin: bottom left;
+      }
+      body.hud-non-touch #hud-top-right {
+        transform: scale(0.80) !important;
+        transform-origin: bottom right !important;
+      }
+    }
+    .menu-scrim {
+      background: linear-gradient(90deg, rgba(8, 10, 14, 0.10) 0%, rgba(8, 10, 14, 0.35) 42%, rgba(8, 10, 14, 0.90) 64%, rgba(8, 10, 14, 0.97) 100%);
+    }
+    @media (max-width: 767px) {
+      .menu-scrim {
+        background: linear-gradient(180deg, rgba(8, 10, 14, 0.12) 0%, rgba(8, 10, 14, 0.88) 46%, rgba(8, 10, 14, 0.98) 100%);
+      }
+    }
+    .menu-row {
+      border-left: 2px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+    }
+    .menu-row:hover {
+      background: rgba(255, 255, 255, 0.04);
+    }
+    .menu-row.is-active {
+      border-left-color: #f97316;
+      background: rgba(249, 115, 22, 0.08);
+    }
+    /* Motorsport UI & HUD Animations */
+    @keyframes panelReveal {
+      from { opacity: 0; transform: translateY(10px) scale(0.985); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes tabSlideIn {
+      from { opacity: 0; transform: translateX(10px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes studioSlideIn {
+      from { opacity: 0; transform: translateX(16px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes menuRowIn {
+      from { opacity: 0; transform: translateX(14px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes gearShiftPop {
+      0%   { transform: scale(1.36); color: #fb923c; }
+      100% { transform: scale(1); }
+    }
+    @keyframes hudSlideLeft {
+      from { opacity: 0; transform: translateX(14px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes bannerDrop {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes wrongWayAlert {
+      0%, 100% { box-shadow: 0 0 18px rgba(244, 63, 94, 0.45); }
+      50%      { box-shadow: 0 0 32px rgba(244, 63, 94, 0.9); }
+    }
+    #pause-menu-modal:not(.hidden) > div,
+    #menu-submodal:not(.hidden) > div,
+    #verify-modal:not(.hidden) > div {
+      animation: panelReveal 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #settings-panel:not(.hidden) {
+      animation: panelReveal 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #settings-panel .scat-pane:not(.hidden) {
+      animation: tabSlideIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #car-setting-studio:not(.hidden) {
+      animation: studioSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    /* Tablet Enlarged UI + Faint Non-Interactive Wheel w/ Overlaid Steer Buttons */
+    body.tablet-ui #touch-controls-layer {
+      bottom: 1rem !important;
+      left: 1rem !important;
+      right: 1rem !important;
+    }
+    body.tablet-ui #steer-wheel-stage {
+      width: clamp(13.5rem, 25vw, 18.5rem) !important;
+      height: clamp(13.5rem, 25vw, 18.5rem) !important;
+    }
+    body.tablet-ui #steer-wheel-wrap {
+      width: 100% !important;
+      height: 100% !important;
+      opacity: 0.24 !important;
+      pointer-events: none !important;
+      cursor: default !important;
+    }
+    body.tablet-ui #mobile-steer-buttons {
+      display: flex !important;
+      position: absolute !important;
+      inset: 0 !important;
+      z-index: 10 !important;
+      gap: 0.6rem !important;
+      align-items: stretch !important;
+      justify-content: space-between !important;
+    }
+    body.tablet-ui #t-steer-left,
+    body.tablet-ui #t-steer-right {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: 100% !important;
+      font-size: clamp(2.4rem, 4.5vw, 3.4rem) !important;
+      background: rgba(10, 14, 22, 0.26) !important;
+      border: 2px solid rgba(255, 255, 255, 0.32) !important;
+      border-radius: 1rem !important;
+      backdrop-filter: blur(2px) !important;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9) !important;
+    }
+    body.tablet-ui #t-steer-left:active, body.tablet-ui #t-steer-left.active,
+    body.tablet-ui #t-steer-right:active, body.tablet-ui #t-steer-right.active {
+      background: rgba(249, 115, 22, 0.44) !important;
+      border-color: rgba(251, 146, 60, 0.95) !important;
+    }
+    body.tablet-ui #ctrl-pedal-group {
+      gap: 0.55rem !important;
+    }
+    body.tablet-ui #ctrl-pedal-aux,
+    body.tablet-ui #ctrl-pedal-main {
+      gap: 0.5rem !important;
+    }
+    body.tablet-ui #t-gas {
+      width: clamp(6.6rem, 11.5vw, 8.8rem) !important;
+      height: clamp(10.8rem, 23vh, 14.8rem) !important;
+      font-size: 1.15rem !important;
+      border-radius: 1rem !important;
+    }
+    body.tablet-ui #t-brake {
+      width: clamp(6.2rem, 10.5vw, 8.2rem) !important;
+      height: clamp(9.2rem, 20vh, 12.8rem) !important;
+      font-size: 1.05rem !important;
+      border-radius: 1rem !important;
+    }
+    body.tablet-ui #ctrl-pedal-top-ebrake {
+      gap: 0.5rem !important;
+      width: 100% !important;
+    }
+    body.tablet-ui #t-ebrake {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(3.6rem, 7.6vh, 4.9rem) !important;
+      font-size: 0.95rem !important;
+      border-radius: 0.85rem !important;
+    }
+    body.tablet-ui #t-clutch {
+      width: clamp(4.4rem, 7.4vw, 5.6rem) !important;
+      height: clamp(7.4rem, 16vh, 10.4rem) !important;
+      font-size: 0.85rem !important;
+      border-radius: 0.9rem !important;
+    }
+    body.tablet-ui #ctrl-pedal-right-col {
+      gap: 0.5rem !important;
+    }
+    body.tablet-ui #ctrl-pedal-shifts {
+      gap: 0.5rem !important;
+      width: 100% !important;
+    }
+    body.tablet-ui #t-shift-up,
+    body.tablet-ui #t-shift-down {
+      flex: 1 1 0% !important;
+      width: auto !important;
+      height: clamp(3.8rem, 8.2vh, 5.2rem) !important;
+      font-size: 1.05rem !important;
+      border-radius: 0.85rem !important;
+    }
+    body.mobile-ui #ctrl-pedal-right-col {
+      width: 100% !important;
+      gap: 0.3rem !important;
+    }
+    /* β14.35: Police Watch Mode clean layout (meter synced at bottom, top bar clear, zero overlap) */
+    body.police-watch-active #tacho-cluster {
+      top: auto !important;
+      bottom: max(10px, env(safe-area-inset-bottom, 10px)) !important;
+      left: 50% !important;
+      right: auto !important;
+      transform: translateX(-50%) scale(0.88) !important;
+      transform-origin: bottom center !important;
+      pointer-events: none !important;
+    }
+    body.police-watch-active.mobile-ui #tacho-cluster {
+      transform: translateX(-50%) scale(0.70) !important;
+    }
+    body.police-watch-active.mobile-portrait #tacho-cluster {
+      transform: translateX(-50%) scale(0.62) !important;
+    }
+    body.police-watch-active #hud-police-watch {
+      top: max(10px, env(safe-area-inset-top, 10px)) !important;
+      bottom: auto !important;
+    }
+    body.police-watch-active.police-watch-hide-meter #tacho-cluster {
+      display: none !important;
+    }
+    body.tablet-ui #tacho-cluster {
+      top: auto !important;
+      bottom: max(12px, env(safe-area-inset-bottom, 12px)) !important;
+      left: 50% !important;
+      transform: translateX(-50%) scale(0.84) !important;
+      transform-origin: bottom center !important;
+    }
+    body.tablet-ui #hud-top-right {
+      align-items: flex-end !important;
+      gap: 6px !important;
+    }
+    body.tablet-ui .hud-btn {
+      padding: 0.45rem 0.78rem !important;
+      font-size: 0.8rem !important;
+    }
+    @keyframes menuAsideIn {
+      from { opacity: 0; transform: translateX(34px) scale(0.985); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes pdStepSlideIn {
+      from { opacity: 0; transform: translateX(26px); }
+      to   { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes modalPopIn {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    #main-menu-overlay {
+      transition: opacity 0.24s ease;
+    }
+    #main-menu-aside {
+      transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1), transform 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #main-menu-overlay:not(.hidden):not(.menu-leaving) #main-menu-aside {
+      animation: menuAsideIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #main-menu-overlay.menu-leaving {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #main-menu-overlay.menu-leaving #main-menu-aside {
+      opacity: 0;
+      transform: translateX(-28px) scale(0.975);
+    }
+    #pre-drive-overlay {
+      transition: opacity 0.28s cubic-bezier(0.16, 1, 0.3, 1), transform 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    #pre-drive-overlay.pd-entering {
+      opacity: 0;
+      transform: translateX(40px) scale(0.985);
+    }
+    .pd-step-anim {
+      animation: pdStepSlideIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #car-setting-studio:not(.hidden) {
+      animation: menuAsideIn 0.30s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #menu-submodal:not(.hidden) > div {
+      animation: modalPopIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #main-menu-overlay:not(.hidden) .sketch-mode-btn {
+      animation: menuRowIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    #main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(1) { animation-delay: 0.03s; }
+    #main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(2) { animation-delay: 0.07s; }
+    #main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(3) { animation-delay: 0.11s; }
+    #main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(4) { animation-delay: 0.15s; }
+    #main-menu-overlay:not(.hidden) .sketch-mode-btn:nth-child(5) { animation-delay: 0.19s; }
+    .sketch-mode-btn {
+      transition: transform 0.14s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.14s ease, border-color 0.14s ease;
+    }
+    .sketch-mode-btn:hover { transform: translateX(4px); }
+    .sketch-mode-btn:active { transform: scale(0.985); }
+    #hud-gear { display: inline-block; transform-origin: center; }
+    #hud-gear.gear-pop { animation: gearShiftPop 0.17s cubic-bezier(0.16, 1, 0.3, 1); }
+    #drift-badge:not(.hidden) { animation: hudSlideLeft 0.16s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    #race-start-overlay:not(.hidden) { animation: bannerDrop 0.22s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    #hud-wrong-way:not(.hidden) { animation: bannerDrop 0.16s ease-out both, wrongWayAlert 0.7s ease-in-out infinite; }
+    #gt7-rev-svg.shift-flash { filter: drop-shadow(0 0 8px rgba(239, 68, 68, 0.85)); }

@@ -1,3 +1,5 @@
+import { closedLength } from './profile.js';
+import { point, strip, seats } from './structures.js';
 import { detailRoute } from "./details.js";
 import "./corkscrew.js";
 import { UmouSettings } from "../config.js";
@@ -189,6 +191,15 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
           const nd = nringNodes[j];
           nd.e = sum / 5;
           nd.crown = 0.022 * Math.max(0, Math.min(1, 1 - Math.abs(nd.e) / 0.03)) * (Math.abs(nd.bowl) > 0.05 ? 0 : 1);
+        }
+        // Blend into and out of the concrete parapets over about sixteen metres.
+        const perimeter=closedLength(nringNodes);
+        const phase=(j,pitch)=>(j===N?1:NW(j).dist/perimeter)*Math.round(perimeter/pitch);
+        for(let j=0;j<N;j++){
+          let d=0;
+          while(d<8 && !NW(j-d).bridge && !NW(j+d).bridge)d++;
+          const t=d/8;
+          NW(j).railOffset=1.2+1.2*t*t*(3-2*t);
         }
         // Kerbs on the inside of corners tighter than R=110 m (+1 = +n side, -1 = -n side)
         for (let j = 0; j < N; j++) {
@@ -434,16 +445,16 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
           for (let c = 0; c < RC; c++) {
             const sOff = hw - (2 * hw * c) / (RC - 1);
             roadPos.push(...P(sOff, 0));
-            roadUv.push(c / (RC - 1), nd.dist / 14);
+            roadUv.push(c / (RC - 1), phase(j,14));
           }
-          vergeLPos.push(...P(hw + RAIL_OFF, -0.18), ...P(hw, -0.02));
-          vergeRPos.push(...P(-hw, -0.02), ...P(-hw - RAIL_OFF, -0.18));
-          vergeUv.push(1, nd.dist / 6, 0, nd.dist / 6);
-          const rl = hw + RAIL_OFF, rr = -hw - RAIL_OFF;
+          vergeLPos.push(...P(hw + RAIL_OFF, -0.18), ...P(hw, 0));
+          vergeRPos.push(...P(-hw, 0), ...P(-hw - RAIL_OFF, -0.18));
+          vergeUv.push(1, phase(j,6), 0, phase(j,6));
+          const rl = hw + nd.railOffset, rr = -rl;
           // 3-tier stacked galvanized Armco W-beam (0.18m..1.18m) matching real Nürburgring barriers
           railL1.push(...P(rl, 0.16), ...P(rl, 0.66)); railL2.push(...P(rl, 0.68), ...P(rl, 1.18));
           railR1.push(...P(rr, 0.66), ...P(rr, 0.16)); railR2.push(...P(rr, 1.18), ...P(rr, 0.68));
-          railUv.push(nd.dist / 4, 0, nd.dist / 4, 1);
+          railUv.push(phase(j,4), 0, phase(j,4), 1);
           skirtLPos.push(...P(hw + 10, -3.2), ...P(hw + RAIL_OFF, -0.2));
           skirtRPos.push(...P(-hw - RAIL_OFF, -0.2), ...P(-hw - 10, -3.2));
           if (j < N) {
@@ -484,13 +495,14 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
             [quad[0], quad[1], quad[2], quad[1], quad[3], quad[2]].forEach((v) => { kerbPos.push(...v); kerbCol.push(...col); });
           }
           // Concrete parapets on bridges
-          if (nd.bridge && j < N) {
+          if (nd.bridge && NW(j+1).bridge && j < N) {
             const nb = NW(j + 1);
             [1, -1].forEach((side) => {
               const base = bridgePos.length / 3;
               [nd, nb].forEach((m) => {
-                const s = side * (m.w * 0.5 + 1.2);
-                bridgePos.push(m.x + m.nx * s, m.y - 0.2, m.z + m.nz * s, m.x + m.nx * s, m.y + 1.15, m.z + m.nz * s);
+                const s = side * (m.w * 0.5 + m.railOffset - .02);
+                const deckY=m.y+nringCross(m,s);
+                bridgePos.push(m.x + m.nx * s, deckY - 0.2, m.z + m.nz * s, m.x + m.nx * s, deckY + 1.22, m.z + m.nz * s);
               });
               bridgeIdx.push(base, base + 1, base + 2, base + 1, base + 3, base + 2);
             });
@@ -583,7 +595,7 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
             fLAng.push(...P(fl, 2.85), ...P(flIn, 3.55));
             fRVert.push(...P(fr, 2.85), ...P(fr, 1.15));
             fRAng.push(...P(frIn, 3.55), ...P(fr, 2.85));
-            fUv.push(nd.dist / 3.0, 0, nd.dist / 3.0, 1);
+            fUv.push(phase(j,3.0), 0, phase(j,3.0), 1);
             if (j < N) { const b = j * 2; fIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2); }
           }
           const fenceMat = new THREE.MeshLambertMaterial({ map: fenceTex, transparent: true, opacity: 0.78, depthWrite: false, side: THREE.DoubleSide });
@@ -635,7 +647,7 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
             const nd = nringNodes[j];
             const yawP = Math.atan2(nd.tx, nd.tz);
             [1, -1].forEach((side) => {
-              const s = side * (nd.w * 0.5 + RAIL_OFF + 0.12);
+              const s = side * (nd.w * 0.5 + nd.railOffset + 0.12);
               const px = nd.x + nd.nx * s, pz = nd.z + nd.nz * s;
               getChunk(px, pz).posts.push({ x: px, y: nd.y + nringCross(nd, s) + 0.45, z: pz, yaw: yawP });
             });
@@ -880,6 +892,10 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
             const side = rnd() < 0.5 ? 1 : -1;
             const off = side * (nd.w * 0.5 + 13.5 + Math.pow(rnd(), 1.55) * 145);
             const px = nd.x + nd.nx * off + (rnd() - 0.5) * 14, pz = nd.z + nd.nz * off + (rnd() - 0.5) * 14;
+            // Exclude the full T13 roof plus canopy clearance, even on nearby bends.
+            const start=nringNodes[0],dx=px-start.x,dz=pz-start.z;
+            const lateral=dx*start.nx+dz*start.nz-(start.w/2+RAIL_OFF+11.5);
+            if(lateral>-8 && lateral<19 && Math.abs(dx*start.tx+dz*start.tz)<31) continue;
             const nr = nearestRoad(px, pz);
             if (nr.i >= 0 && nr.d < nringNodes[nr.i].w * 0.5 + RAIL_OFF + 11.5) continue;
             const py = sampleHF(px, pz);
@@ -1086,10 +1102,13 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
           const n0 = nringNodes[0];
           const yaw = Math.atan2(n0.tx, n0.tz);
           // start/finish line
-          const line = new THREE.Mesh(new THREE.PlaneGeometry(n0.w, 0.6), new THREE.MeshBasicMaterial({ color: 0xf8fafc }));
-          line.rotation.set(-Math.PI / 2, 0, yaw);
-          line.position.set(n0.x, n0.y + 0.03, n0.z);
-          nringWorldGroup.add(line);
+          const stripe=[];
+          for(let i=0;i<9;i++){
+            const x=n0.w*(i/8-.5);
+            const h=nringCross(n0,x)+.022;
+            stripe.push([point(n0,x,h,-.30),point(n0,x,h,.30)]);
+          }
+          strip(nringWorldGroup,stripe,0xf8fafc);
           // gantry
           const gantry = new THREE.Group();
           gantry.position.set(n0.x, n0.y, n0.z);
@@ -1106,10 +1125,7 @@ const NRING_DATA = {"len":20732.5,"yBase":339.87,"yScale":100,"x":[-7986,-53,-56
           const stand = new THREE.Group();
           stand.position.set(n0.x + n0.nx * (n0.w * 0.5 + RAIL_OFF + 11.5), n0.y, n0.z + n0.nz * (n0.w * 0.5 + RAIL_OFF + 11.5));
           stand.rotation.y = yaw;
-          const standMat = new THREE.MeshLambertMaterial({ color: 0x9ca3af });
-          for (let r = 0; r < 6; r++) { const step = new THREE.Mesh(new THREE.BoxGeometry(2.0, 0.6, 44), standMat); step.position.set(-r * 1.9, 0.3 + r * 0.6, 0); stand.add(step); }
-          const roof = new THREE.Mesh(new THREE.BoxGeometry(12, 0.3, 46), new THREE.MeshLambertMaterial({ color: 0x1e3a8a }));
-          roof.position.set(-5.2, 7.2, 0); stand.add(roof);
+          seats(stand,44);
           nringWorldGroup.add(stand);
         }
         // 9B. Iconic Straight Overpass Bridges (Antoniusbuche / Pflanzgarten / Doettinger Hoehe)

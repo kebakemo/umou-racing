@@ -1,4 +1,4 @@
-# UMOU Racing · Open Beta v0.1.0
+# UMOU Racing · Open Beta v0.1.1
 
 [ブラウザでプレイ](https://kebakemo.github.io/umou-racing/) · [ドリフトコースですぐ走る](https://kebakemo.github.io/umou-racing/?play=1&course=circuit)
 
@@ -23,8 +23,8 @@ WebGL 対応ブラウザで開きます。矢印キーや画面の操作パネ�
 
 ## 確認手順
 
-- `npm test` で路面とカメラの回帰テストを実行します。Node.js 22 以降を推奨します。
-- Python の Playwright と Chromium を用意し、サーバー起動後に `python3 tests/browser.py http://localhost:8000/` を実行します。描画ループを停止して内蔵29項目と7ワールドの加速、視点切替、描画データを確認します。WIP は対象外です。
+- `npm test` で計時、路面、障害物、カメラの回帰テストを実行します。Node.js 22 以降を推奨します。
+- Python の Playwright と Chromium を用意し、サーバー起動後に `python3 tests/browser.py http://localhost:8000/` を実行します。描画ループを停止して内蔵29項目と7ワールドの加速、視点切替、描画データを確認します。高速の分岐壁とトンネル、ドラッグの折り返しも検証します。WIP は対象外です。
 - 描画と操作は実ブラウザでも確認してください。内蔵テスト5の定常円旋回はベース版から警告が残っています。RWDで一定アクセルと舵角を与えたときの旋回半径とヨーレート変動が目標範囲を外れます。
 
 ニュルニュルの中心線データ © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）。ライブラリの許諾文は vendor/ を参照してください。

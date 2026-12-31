@@ -1,6 +1,7 @@
 import "../ui/settings.js";
 import { cameraGuard } from "./clearance.js";
-import { colliders } from "../tracks/yard.js";
+import { colliders, dragLoopColliders } from "../tracks/yard.js";
+import { tireBarriers } from "../tracks/circuit.js";
 import { getGridmapGround } from "../tracks/gridmap.js";
 import { camera, showcaseWorldGroup, showcaseTurntable, activeWorld, rendererState } from "./renderer.js";
 import { nringAiCars } from "../tracks/nring.js";
@@ -251,7 +252,8 @@ const guard=cameraGuard();
         previousMode=cameraMode;
         prevY=ry;
         const pad=Math.max(.38,camera.near*Math.tan(camera.fov*Math.PI/360)*Math.hypot(1,camera.aspect)+.09);
-        const boxes=activeWorld==='docks'?colliders:activeWorld==='shuto'?SHUTO_MAP.facilities:null;
+        const boxes=activeWorld==='docks' ? (state.dragLoopKm ? dragLoopColliders : colliders)
+          : activeWorld==='circuit' ? tireBarriers : activeWorld==='shuto' ? SHUTO_MAP.facilities : null;
         const protect = pos => guard(pos,renderPose,state,cameraMode,activeWorld,dt,camWarp,
           boxes,getGridmapGround,SHUTO_MAP.tunnel.roof_h,pad);
         settingsState.prevCamRx = rx; settingsState.prevCamRz = rz;

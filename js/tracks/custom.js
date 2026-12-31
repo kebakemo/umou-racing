@@ -1,3 +1,5 @@
+import { fittings, point, runout, strip } from './structures.js';
+import { closedLength } from './profile.js';
 import "./manager.js";
 import { liveSetup, resetLiveSetupForCar, CAR_ENGINE_SPECS, computeTheoreticalGearMaxSpeeds, CAR_PARAMS } from "../physics/tire.js";
 import { scene, docksWorldGroup, circuitWorldGroup, tougeWorldGroup, corkscrewWorldGroup, activeWorld, rendererState } from "../graphics/renderer.js";
@@ -41,7 +43,7 @@ const customWorldGroup = new THREE.Group();
       let customTotalLen = 0;
       let customStartTime = 0;
       let customLastIdx = 0;
-      let customBestSec = null;
+      let customBestSec = null, lastLayout='';
 
       const CUSTOM_PRESETS = {
         oval: {
@@ -149,6 +151,15 @@ const customWorldGroup = new THREE.Group();
         }
         customNodes.length = 0;
         if (builderPts.length < 3) return;
+        const layout=JSON.stringify([builderClosed,builderWidth,builderPts]);
+        if(layout!==lastLayout){
+          customBestSec=null;
+          const label=document.getElementById('custom-best');
+          if(label)label.textContent='BEST --:--.--';
+          lastLayout=layout;
+        }
+        state.customFinishAt=null;
+        state.customCp=0;
         customClosed = builderClosed;
         customRoadWidth = builderWidth;
 
@@ -198,7 +209,7 @@ const customWorldGroup = new THREE.Group();
             tx: 0, tz: 1, nx: 1, nz: 0, kap: 0
           });
         }
-        customTotalLen = distAcc;
+        customTotalLen = customClosed ? closedLength(customNodes) : distAcc;
         const NW = (i) => customClosed ? customNodes[((i % N) + N) % N] : customNodes[Math.max(0, Math.min(N - 1, i))];
         for (let j = 0; j < N; j++) {
           const a = NW(j - 1), b = NW(j + 1), nd = customNodes[j];
@@ -216,7 +227,7 @@ const customWorldGroup = new THREE.Group();
         const roadPos = [], roadIdx = [], linePos = [], lineIdx = [], railPos = [], railIdx = [], skirtPos = [], skirtIdx = [];
         const hw = customRoadWidth * 0.5;
         const railW = hw + 2.4;
-        const skirtW = hw + 24.0;
+        const skirtW = railW + .22;
         for (let j = 0; j < N; j++) {
           const nd = customNodes[j];
           const bH = Math.sin(nd.bank) * hw * 0.85;
@@ -225,12 +236,12 @@ const customWorldGroup = new THREE.Group();
           roadPos.push(nd.x + nd.nx * hw, nd.y + bH, nd.z + nd.nz * hw);
           // Grass shoulder & terrain skirt at road level (prevents floating highway look!)
           const bR = Math.sin(nd.bank) * railW * 0.85;
-          skirtPos.push(nd.x - nd.nx * skirtW, nd.y - bR - 2.2, nd.z - nd.nz * skirtW);
+          skirtPos.push(nd.x - nd.nx * skirtW, nd.y - bR - .62, nd.z - nd.nz * skirtW);
           skirtPos.push(nd.x - nd.nx * railW, nd.y - bR - 0.04, nd.z - nd.nz * railW);
-          skirtPos.push(nd.x - nd.nx * hw, nd.y - bH - 0.02, nd.z - nd.nz * hw);
-          skirtPos.push(nd.x + nd.nx * hw, nd.y + bH - 0.02, nd.z + nd.nz * hw);
+          skirtPos.push(nd.x - nd.nx * hw, nd.y - bH, nd.z - nd.nz * hw);
+          skirtPos.push(nd.x + nd.nx * hw, nd.y + bH, nd.z + nd.nz * hw);
           skirtPos.push(nd.x + nd.nx * railW, nd.y + bR - 0.04, nd.z + nd.nz * railW);
-          skirtPos.push(nd.x + nd.nx * skirtW, nd.y + bR - 2.2, nd.z + nd.nz * skirtW);
+          skirtPos.push(nd.x + nd.nx * skirtW, nd.y + bR - .62, nd.z + nd.nz * skirtW);
           // Armco rails
           railPos.push(nd.x - nd.nx * railW, nd.y - bR, nd.z - nd.nz * railW);
           railPos.push(nd.x - nd.nx * railW, nd.y - bR + 0.72, nd.z - nd.nz * railW);
@@ -244,7 +255,7 @@ const customWorldGroup = new THREE.Group();
           const a = j, b = customClosed ? ((j + 1) % N) : (j + 1);
           const ra = a * 2, rb = b * 2;
           roadIdx.push(ra, rb, ra + 1, ra + 1, rb, rb + 1);
-          if (j % 3 !== 2) lineIdx.push(ra, rb, ra + 1, ra + 1, rb, rb + 1);
+          if (Math.floor(j * Math.max(1,Math.round(segCount/3))*3/segCount) % 3 !== 2) lineIdx.push(ra, rb, ra + 1, ra + 1, rb, rb + 1);
           const wa = a * 4, wb = b * 4;
           railIdx.push(wa, wb, wa + 1, wa + 1, wb, wb + 1);
           railIdx.push(wa + 2, wa + 3, wb + 2, wa + 3, wb + 3, wb + 2);
@@ -269,7 +280,7 @@ const customWorldGroup = new THREE.Group();
         ground.rotation.x = -Math.PI * 0.5;
         let minNodeY = 0;
         for (let j = 0; j < N; j++) if (customNodes[j].y < minNodeY) minNodeY = customNodes[j].y;
-        ground.position.y = Math.min(-180, minNodeY - 40);
+        ground.position.y = minNodeY - 6;
         const rMesh = mkMesh(roadPos, roadIdx, roadMat);
         const lMesh = mkMesh(linePos, lineIdx, lineMat);
         const wMesh = mkMesh(railPos, railIdx, railMat);
@@ -290,9 +301,30 @@ const customWorldGroup = new THREE.Group();
         gantry.position.set(n0.x, n0.y, n0.z);
         gantry.rotation.y = Math.atan2(n0.tx, n0.tz);
 
+        for(let i=0;i<skirtIdx.length;i+=3) [skirtIdx[i],skirtIdx[i+1]]=[skirtIdx[i+1],skirtIdx[i]];
         const sMesh = mkMesh(skirtPos, skirtIdx, grassMat);
         sMesh.receiveShadow = true;
         customWorldGroup.add(ground, sMesh, rMesh, lMesh, wMesh, gantry);
+        const frames=fittings(customWorldGroup), underside=[];
+        for(let i=0;i<=segCount;i++){
+          const n=NW(i),rise=.85*Math.sin(n.bank)*railW;
+          underside.push([point(n,-skirtW,-rise-.62),point(n,skirtW,rise-.62)]);
+          if(i===segCount)continue;
+          for(const side of [-1,1]){
+            const pos=point(n,side*railW,side*rise+.27);
+            frames.box(pos.x,pos.y,pos.z,.12,.84,.12,0x566169);
+          }
+          if(i%10)continue;
+          // Do not run a column through a lower road at a crossover.
+          if(customNodes.some(m=>m.y<n.y-3 && Math.hypot(m.x-n.x,m.z-n.z)<railW+2))continue;
+          const h=n.y-ground.position.y-.55;
+          const yaw=Math.atan2(n.tx,n.tz);
+          frames.box(n.x,n.y-.55-h/2,n.z,2.2,h,2.4,0x646e70,yaw);
+          frames.box(n.x,n.y-.82,n.z,n.w,.66,2.6,0x7a8281,yaw);
+        }
+        strip(customWorldGroup,underside,0x525b60);
+        frames.build();
+        if(!customClosed)runout(customWorldGroup,NW(N-1),.85,2.4);
         if (builderActive && builderPts[builderSelectedIdx]) {
           const sp = builderPts[builderSelectedIdx];
           const beacon = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 34, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));

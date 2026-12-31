@@ -3,7 +3,7 @@ import "./network/multiplayer.js";
 import { GAME_VERSION, reportBootProgress, _bootStartMs } from "./config.js";
 import { CAR_PARAMS } from "./physics/tire.js";
 import { powerMode, renderer, isMobileLike, scene, timeOfDay, sunOffsetVec, skyUniforms, skyDomeMesh, currentEnvTex, dynCubeRT, dynCubeCam, dynPmrem, dynEnvTex, dynEnvFrame, flowReflUniforms, valleyMistMesh, patchSceneMaterialsForAtmos, camera, showcaseWorldGroup, activeWorld, handleResize, postFxReady, sceneRT, brightRT, blurHRT, blurVRT, postScene, postCamera, postQuad, brightMat, blurMat, compositeMat, eyeAdaptOffset, _postDrawSize, rendererState } from "./graphics/renderer.js";
-import { resizePostFX, sunLight, SHADOW_RES, d, _sunUp, _sunRight, _sunOrthoUp, _sunFwd } from "./tracks/yard.js";
+import { syncDragLoop, resizePostFX, sunLight, SHADOW_RES, d, _sunUp, _sunRight, _sunOrthoUp, _sunFwd } from "./tracks/yard.js";
 import { warpToWipCircuit } from "./tracks/wip.js";
 import { updateNringChunks, nringAiCars, updateNringRacingLine, updateShutoRacingLine } from "./tracks/nring.js";
 import { carRoot, updateSparks, headLightRig } from "./vehicles/factory.js";
@@ -152,6 +152,7 @@ function animate(now) {
         updateShutoRacingLine(now, clampedDt);
         updateProximityRadarAndDelta(clampedDt);
         updateCamera(clampedDt);
+        syncDragLoop(activeWorld==='docks' && state.dragLoopKm);
         cullDetails(camera);
         if (activeWorld === 'shuto' && typeof shutoPoliceIntroActive !== 'undefined' && shutoPoliceIntroActive && typeof applyShutoPoliceIntroCamera === 'function') applyShutoPoliceIntroCamera(clampedDt);
         if (activeWorld === 'shuto' && typeof shutoPoliceWatchMode !== 'undefined' && shutoPoliceWatchMode && typeof applyShutoPoliceWatchCamera === 'function') applyShutoPoliceWatchCamera(clampedDt);

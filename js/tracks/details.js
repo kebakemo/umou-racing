@@ -85,6 +85,15 @@ export function detailRoute(parent,nodes,kind,cross) {
     for(const side of [-1,1]){
       if(urban && !(side>0?n.wallR:n.wallL))continue;
       const edge=side*(half-.65);
+      // Narrow repairs and worn tar seams, staggered independently of the lane markings.
+      if((i*7+count+side*5)%17===0 && half>3){
+        const x=side*(half-1.16),w=.12+.1*Math.abs(Math.sin(i));
+        const z=-.7-.36*Math.sin(i*4.2);
+        const tint=urban?0x32363a:mountain?0x45484a:0x36393d;
+        b.quad(point(x-w,.015,z),point(x+w,.015,z+.15),point(x+w*.8,.015,.8),point(x-w*1.1,.015,.74),tint);
+        strip(x-w,.016,z+.02,.65,.019,0x282a2b);
+        strip(x+w,.021,.13,.56,.019,0x2a2d30);
+      }
       // Cast iron storm drains with six slots and a concrete rim.
       if(count%3===0){
         strip(edge,.132,-.38,.76,.018,0x62666a);
@@ -103,6 +112,7 @@ export function detailRoute(parent,nodes,kind,cross) {
       if(urban){
         // Wall reflectors, expansion joints and tunnel evacuation markers.
         const face=(h,w,y,col)=>b.quad(point(x,y,-w),point(x,y,w),point(x,y+h,w),point(x,y+h,-w),col);
+        if(count%3===0) face(.89,.017,.05,0x42454a);
         face(.24,.26,.55,0x283138);
         face(.08,.19,.80,n.tun?0x58ffc1:0xffac40);
         if(side===-1 && count%24===0)post(.84,.5,1.52,0xffffff,3,-.05);
@@ -154,12 +164,20 @@ export function detailPort(parent,boxes) {
 }
 export function detailStrip(parent,start,z,width,height,length){
   const b=batch(parent);
-  for(let d=0;d<=length;d+=10)for(const s of [-1,1]){
-    const x=start+d,edge=z+s*width;
+  for(let distance=width===18?10:0;distance<=length;distance+=10)for(const s of [-1,1]){
+    const d=distance>1000?distance-1000:distance;
+    const x=start+distance,edge=z+s*width;
     const l=s*(d%100===0?1.7:d%50===0?.92:.45);
     b.quad([x,height,edge],[x+.13,height,edge],[x+.13,height,edge-l],[x,height,edge-l],d%100?0xc1c3be:0xffb229);
     if(d>0&&d%100===0 && d<=1000){
       const y=height+.25;
+      // Clamp to the wall, leaving the test pad's flat markers unchanged.
+      if(width===18){
+        for(const h of [.52,.93]){
+          b.quad([x-.08,h,edge],[x+.08,h,edge],[x+.08,h,edge+s*.7],[x-.08,h,edge+s*.7],0x5e6570);
+        }
+        b.quad([x-.01,.015,edge-.06],[x-.01,.015,edge+.06],[x-.01,y,edge+.06],[x-.01,y,edge-.06],0x505860);
+      }
       b.quad([x,y,edge-.65],[x,y,edge+.65],[x,y+.85,edge+.65],[x,y+.85,edge-.65],0xffffff,d===100?5:5+d/100);
     }
   }

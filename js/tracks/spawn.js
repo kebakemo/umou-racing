@@ -110,6 +110,8 @@ let lastShutoSpawnId = 'pa1';
         resetDynamicState();
         clearTireEffects();
         hideNring();
+        state.dragLoopKm = 0;
+        state.dragRunning = false;
         rendererState.activeWorld = 'docks';
         liveSetup.physicsMode = 'existing';
         syncWorldVisibilityAndPanels('docks');

@@ -1,4 +1,5 @@
-import { pines } from "./forest.js";
+import { fittings, point, strip, runout } from './structures.js';
+import { pines, foothills } from "./forest.js";
 import { detailRoute } from "./details.js";
 import "./circuit.js";
 import { tougeWorldGroup } from "../graphics/renderer.js";
@@ -178,20 +179,21 @@ const TOUGE_CTRL = [
           const clX = nd.x + nd.nx * (rw + 11.0);
           const clZ = nd.z + nd.nz * (rw + 11.0);
           const clDist = minDistToAnyRoad(clX, clZ, i);
-          const clHeight = clDist < 14.0 ? -3.0 : 12.0; // Drop terrain below neighboring road if close!
-          cliffPos.push(nd.x + nd.nx * (rw + 0.35), nd.y + bankHalf - 0.25, nd.z + nd.nz * (rw + 0.35));
+          const clHeight = clDist<14 ? -3 : (10 + 2*Math.sin(i*.038) + .45*Math.cos(i*.24))*Math.min(1,Math.max(0,(i-16)/18));
+          nd.clHeight=clHeight; // Drop terrain below neighboring road if close!
+          cliffPos.push(nd.x + nd.nx * gw, nd.y + bankHalf - 0.12, nd.z + nd.nz * gw);
           cliffPos.push(clX, nd.y + bankHalf + clHeight, clZ);
 
           const vlX = nd.x - nd.nx * (rw + 16.0);
           const vlZ = nd.z - nd.nz * (rw + 16.0);
-          valleyPos.push(nd.x - nd.nx * (rw + 0.35), nd.y - bankHalf - 0.25, nd.z - nd.nz * (rw + 0.35));
+          valleyPos.push(nd.x - nd.nx * gw, nd.y - bankHalf - 0.12, nd.z - nd.nz * gw);
           valleyPos.push(vlX, nd.y - 22.0, vlZ);
 
           if (i < N) {
             const b = i * 2;
             roadIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
             gutterIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-            railIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+            if(i<2180 || i>=2188) railIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
             cliffIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
             valleyIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
           }
@@ -215,7 +217,7 @@ const TOUGE_CTRL = [
         addMesh(gutterRPos, gutterIdx, gutterMat, null, true);
 
         const whiteRailMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.4, metalness: 0.35, side: THREE.DoubleSide });
-        addMesh(railLPos, railIdx, whiteRailMat);
+        addMesh(railLPos, roadIdx, whiteRailMat);
         addMesh(railRPos, railIdx, whiteRailMat);
 
         const cliffMat = new THREE.MeshStandardMaterial({ color: 0x2c352d, roughness: 0.95, side: THREE.DoubleSide });
@@ -234,79 +236,87 @@ const TOUGE_CTRL = [
         mistPlane.position.y = -4;
         tougeWorldGroup.add(mistPlane);
 
-        // Summit Rest Hut & Glowing Vending Machine at Start (placed safely off-road)
-        const nStart = tougeNodes[0];
-        const hutGroup = new THREE.Group();
-        hutGroup.position.set(nStart.x + nStart.nx * 11.5, nStart.y, nStart.z + nStart.nz * 11.5);
-        const hut = new THREE.Mesh(new THREE.BoxGeometry(7, 3.8, 5), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.8 }));
-        hut.position.y = 1.9;
-        const vend = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.2, 0.9), new THREE.MeshBasicMaterial({ color: 0xe0f2fe }));
-        vend.position.set(-4.5, 1.1, 0);
-        hutGroup.add(hut, vend);
-        tougeWorldGroup.add(hutGroup);
+        const frame=fittings(tougeWorldGroup);
+        const hut=new THREE.Group();
+        const start=tougeNodes[7];
+        hut.position.copy(point(start,start.w/2+6,.1));
+        hut.rotation.y=Math.atan2(start.tx,start.tz);
+        tougeWorldGroup.add(hut);
+        const shop=fittings(hut);
+        shop.box(0,-.35,0,9,.62,11,0x777872);
+        shop.box(0,1.7,0,5,3.4,8,0x79533c);
+        shop.box(0,3.48,0,6,.35,9,0x344149);
+        shop.box(2.55,1.15,0,.15,2.3,1.3,0x302520);
+        for(const s of [-1,1])shop.box(2.55,1.8,s*2.3,.16,1.35,2.3,0x9fc3cb);
+        shop.box(3.1,1,-3.52,1,2,1.15,0xb02f20);
+        shop.box(3.62,1.5,-3.52,.06,.76,.97,0xeaf6ff);
+        shop.build();
 
-        // Rock-Cut Snow Shed (洞門 / ロックシェッド) around progress 0.69..0.74 (walls cleanly outside guardrails)
-        const shedMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.9 });
-        for (let i = Math.floor(N * 0.69); i <= Math.floor(N * 0.74); i += 8) {
-          const nd = tougeNodes[i];
-          const shed = new THREE.Group();
-          shed.position.set(nd.x, nd.y, nd.z);
-          shed.rotation.y = Math.atan2(nd.tx, nd.tz);
-          const roof = new THREE.Mesh(new THREE.BoxGeometry(nd.w + 3.4, 0.7, 7.5), shedMat);
-          roof.position.y = 5.4;
-          const wallL = new THREE.Mesh(new THREE.BoxGeometry(0.7, 5.4, 7.5), shedMat);
-          wallL.position.set(nd.w * 0.5 + 1.5, 2.7, 0);
-          const colR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5.4, 0.8), shedMat);
-          colR.position.set(-(nd.w * 0.5 + 1.5), 2.7, 0);
-          shed.add(roof, wallL, colR);
-          tougeWorldGroup.add(shed);
+        // Continuous shed on the mountain side and a pitched roof spanning both rails.
+        const covered=tougeNodes.slice(Math.floor(N*.69),Math.floor(N*.74)+1);
+        const shell=(s,y,t,h)=>strip(tougeWorldGroup,covered.map(n=>[
+          point(n,s*(n.w/2+1.8),y),point(n,t*(n.w/2+1.8),h)
+        ]),0x747b7d);
+        shell(1,-.2,1,5.1);
+        shell(1,5.1,-1,5.1);
+        shell(1,5.6,-1,5.6);
+        shell(-1,5.1,-1,5.6);
+        shell(1,5.1,1,5.6);
+        let nextPier=0;
+        for(const n of covered){
+          if(n.dist<nextPier && n!==covered.at(-1))continue;
+          nextPier=n.dist+8;
+          const width=n.w/2+1.65;
+          frame.beam(point(n,-width,-.8),point(n,-width,5.1),.56,.68,0x727775);
+          frame.beam(point(n,-width,5.28),point(n,width,5.28),.62,.66,0x667070);
+          frame.beam(point(n,-width+1,5),point(n,-width+2.8,5),.18,.06,0xffefba);
         }
 
-        // Valley Bridge ("はし") Truss & Piers around progress 0.84..0.90
-        const bridgeMat = new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.55, metalness: 0.4 });
-        for (let i = Math.floor(N * 0.84); i <= Math.floor(N * 0.90); i += 10) {
-          const nd = tougeNodes[i];
-          const br = new THREE.Group();
-          br.position.set(nd.x, nd.y, nd.z);
-          br.rotation.y = Math.atan2(nd.tx, nd.tz);
-          const archL = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.8, 9.5), bridgeMat);
-          archL.position.set(nd.w * 0.5 + 1.35, 1.4, 0);
-          const archR = new THREE.Mesh(new THREE.BoxGeometry(0.45, 2.8, 9.5), bridgeMat);
-          archR.position.set(-(nd.w * 0.5 + 1.35), 1.4, 0);
-          const pier = new THREE.Mesh(new THREE.BoxGeometry(3.2, 32, 3.2), shedMat);
-          pier.position.set(0, -16, 0);
-          br.add(archL, archR, pier);
-          tougeWorldGroup.add(br);
+        // Follow each edge with a Warren truss rather than equally sized disconnected boxes.
+        const span=tougeNodes.slice(Math.floor(N*.84),Math.floor(N*.90)+1);
+        for(const side of [-1,1]){
+          const girder=(n,h)=>point(n,side*(n.w/2+1.55),h);
+          strip(tougeWorldGroup,span.map(n=>[girder(n,-.92),girder(n,.04)]),0x762b26);
+          for(let k=0;k<span.length-1;k+=5){
+            const a=span[k],b=span[Math.min(k+5,span.length-1)];
+            frame.beam(girder(a,2.94),girder(b,2.94),.34,.32,0xb43929);
+            frame.beam(girder(a,k%10?0:3),girder(b,k%10?3:0),.22,.24,0x9e3022);
+            if(k%20===0)frame.beam(girder(a,-.5),girder(a,-a.y-16),1.4,1.8,0x77787a);
+          }
         }
 
-        // Blocked-Off Grey Side Roads ("行けない道") at Bottom-Right Junction (~progress 0.78)
-        const juncNode = tougeNodes[Math.floor(N * 0.78)];
-        const greyRoadMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.9 });
-        const barRedMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
-        const barWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-        [
-          { dx: 26, dz: 0, rot: Math.PI / 2 },
-          { dx: 0,  dz: 26, rot: 0 }
-        ].forEach(({ dx, dz, rot }) => {
-          const stub = new THREE.Mesh(new THREE.BoxGeometry(8.5, 0.2, 40), greyRoadMat);
-          stub.position.set(juncNode.x + dx, juncNode.y - 0.08, juncNode.z + dz);
-          stub.rotation.y = rot;
-          tougeWorldGroup.add(stub);
-          const gate = new THREE.Group();
-          gate.position.set(juncNode.x + dx * 0.5, juncNode.y, juncNode.z + dz * 0.5);
-          gate.rotation.y = rot;
-          const b1 = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.35, 0.35), barRedMat);
-          b1.position.y = 1.0;
-          const b2 = new THREE.Mesh(new THREE.BoxGeometry(8.2, 0.35, 0.35), barWhiteMat);
-          b2.position.y = 0.55;
-          gate.add(b1, b2);
-          tougeWorldGroup.add(gate);
-        });
+        // Closed maintenance bay. Share its lip with the gutter and retain the valley edge.
+        const bay=tougeNodes.slice(2180,2189);
+        const lip=(n,extra,h=0)=>point(n,-n.w/2-.65-extra,-Math.sin(n.bank)*n.w*.325-.12+h);
+        strip(tougeWorldGroup,bay.map(n=>[lip(n,0),lip(n,7)]),0x474a4e);
+        strip(tougeWorldGroup,bay.map(n=>[lip(n,7),lip(n,7,-20)]),0x575b59);
+        for(const n of [bay[0],bay.at(-1)]){
+          strip(tougeWorldGroup,[[lip(n,0),lip(n,7)],[lip(n,0,-20),lip(n,7,-20)]],0x5b6162);
+          frame.beam(lip(n,1,0),lip(n,1,1.27),.18,.18,0xdadad6);
+        }
+        for(let k=1;k<bay.length;k++){
+          frame.beam(lip(bay[k-1],.55,.78),lip(bay[k],.55,.78),.16,.35,k%2?0xd9372e:0xf9efe2);
+          frame.beam(lip(bay[k-1],6.9,.35),lip(bay[k],6.9,.35),.22,.87,0x828684);
+        }
+        for(const n of [bay[0],bay.at(-1)])frame.beam(lip(n,.55,-.2),lip(n,.55,1.15),.2,.2,0x676765);
+        runout(tougeWorldGroup,tougeNodes[N],.65,1.02);
+        const ridge=new THREE.Group();
+        ridge.scale.set(2.22,3.2,2.22);
+        ridge.position.y=-5;
+        foothills(ridge);
+        tougeWorldGroup.add(ridge);
 
         // Chevron Warning Signs, Curve Mirrors & Sodium Streetlights on Hairpins
-        const signMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+        const arrowMaterial=[-1,1].map(dir=>{
+          const c=document.createElement('canvas');
+          c.width=128;c.height=96;
+          const g=c.getContext('2d');
+          g.fillStyle='#ffb821';g.fillRect(0,0,128,96);
+          g.strokeStyle='#1e242a';g.lineWidth=6;g.strokeRect(3,3,122,90);
+          g.lineWidth=18;g.beginPath();g.moveTo(64-20*dir,13);g.lineTo(64+20*dir,48);g.lineTo(64-20*dir,83);g.stroke();
+          return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),side:THREE.DoubleSide});
+        });
         const mirrorMat = new THREE.MeshStandardMaterial({ color: 0xf97316, metalness: 0.5 });
-        const lightGlowMat = new THREE.MeshBasicMaterial({ color: 0xfdba74 });
         for (let i = 40; i < N - 40; i += 48) {
           const nd = tougeNodes[i];
           if (Math.abs(nd.bank) > 0.03) {
@@ -314,35 +324,44 @@ const TOUGE_CTRL = [
             const sx = nd.x + nd.nx * outSide * (nd.w * 0.5 + 1.45);
             const sz = nd.z + nd.nz * outSide * (nd.w * 0.5 + 1.45);
             if (minDistToAnyRoad(sx, sz) < nd.w * 0.5 + 0.8) continue;
-            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3.2, 6), shedMat);
-            pole.position.set(sx, nd.y + 1.6, sz);
-            const board = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.9, 0.12), signMat);
-            board.position.set(sx, nd.y + 2.4, sz);
-            board.rotation.y = Math.atan2(nd.tx, nd.tz);
-            tougeWorldGroup.add(pole, board);
-
-            if (i % 96 === 0) {
-              const mirror = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.14, 12), mirrorMat);
-              mirror.rotation.x = Math.PI / 2;
-              mirror.position.set(sx, nd.y + 3.1, sz);
-              const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.25, 0.4), lightGlowMat);
-              lamp.position.set(sx, nd.y + 5.2, sz);
-              tougeWorldGroup.add(mirror, lamp);
+            const yaw=Math.atan2(nd.tx,nd.tz);
+            const light=(i-40)%96===0;
+            frame.box(sx,nd.y+1.7,sz,.13,light?7:4,.13,0x596162);
+            const ahead=tougeNodes[i+24];
+            const turn=(ahead.x-nd.x)*nd.nx+(ahead.z-nd.z)*nd.nz;
+            const board=new THREE.Mesh(new THREE.PlaneGeometry(1.1,.9),arrowMaterial[turn>0?1:0]);
+            board.rotation.y=yaw+Math.PI;
+            board.position.set(sx-nd.tx*.13,nd.y+2.4,sz-nd.tz*.13);
+            tougeWorldGroup.add(board);
+            if(light){
+              const mirror=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,.14,20),
+                [mirrorMat,new THREE.MeshStandardMaterial({color:0xbdd8dd,metalness:.65,roughness:.24}),mirrorMat]);
+              mirror.rotation.order='YXZ';
+              mirror.rotation.set(-Math.PI/2,yaw,0);
+              mirror.position.set(sx-.14*nd.tx,nd.y+3.55,sz-.14*nd.tz);
+              tougeWorldGroup.add(mirror);
+              frame.box(sx,nd.y+5.1,sz,.94,.22,.42,0xffce80,yaw);
             }
           }
         }
+        frame.build();
 
         // Dense Cedar Forest — STRICTLY filtered so NO tree is ever within 11.5m of ANY road segment!
         const treePts = [];
-        for (let t = 0; t < 1100 && treePts.length < 560; t++) {
-          const nd = tougeNodes[Math.floor((t / 1100) * N)];
-          const side = (t % 2 === 0) ? 1 : -1;
-          const off = (nd.w * 0.5 + 10.5 + (t % 7) * 4.0) * side;
-          const tx = nd.x + nd.nx * off;
-          const tz = nd.z + nd.nz * off;
-          if (minDistToAnyRoad(tx, tz) < 11.5) continue; // Guaranteed zero road-clipping trees!
-          const ty = side > 0 ? nd.y + 5.5 + (t % 5) * 2.0 : nd.y - 5.0 - (t % 4) * 2.2;
-          treePts.push({ x: tx, y: ty, z: tz, sc: 0.8 + (t % 4) * 0.25 });
+        // Stratify over the complete route. Place the foot of each tree on the actual slope.
+        for(let t=0;t<860;t++){
+          const i=Math.floor((t+.5)*N/860);
+          const n=tougeNodes[i],side=t%2?1:-1;
+          if(i<24 || (i>=2170 && i<=2198) || (i>=2350 && i<=2521))continue;
+          const frac=.54+.44*(.5+.5*Math.sin(94.17*t));
+          const half=n.w*.5;
+          const x=side*(half+.65+frac*(side>0?11.4:16.4));
+          const h0=side*Math.sin(n.bank)*half*.65;
+          const y=h0-.12+frac*(side>0?n.clHeight+.12:-21.88-h0);
+          const p=point(n,x,y);
+          if(minDistToAnyRoad(p.x,p.z)<11.5)continue;
+          const sc=.74+.56*(.5+.5*Math.sin(t*11.37));
+          treePts.push({x:p.x,y:p.y+sc*6.84,z:p.z,sc});
         }
         const treeInst = pines(treePts.length);
         const tDummy = new THREE.Object3D();

@@ -242,7 +242,7 @@ const droneCam = new THREE.PerspectiveCamera(54, 16 / 9, 0.25, 450);
         } else if (activeWorld === 'shuto' && state._camRoad) {
           const cr = state._camRoad;
           targetH = Math.max(targetH, cr.y + 2.8);
-          if (cr.inTunnel) {
+          if (cr.isTunnel) {
             const tunMax = cr.y + (SHUTO_MAP.tunnel ? SHUTO_MAP.tunnel.roof_h : 6.0) - 0.85;
             if (targetH > tunMax) { targetH = tunMax; avoiding = true; }
           }

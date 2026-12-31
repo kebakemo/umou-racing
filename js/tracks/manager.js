@@ -39,6 +39,7 @@ function syncWorldVisibilityAndPanels(targetWorld) {
           if (typeof gridmapWorldGroup !== 'undefined') gridmapWorldGroup.visible = false;
           return;
         }
+        if(targetWorld!=='test100') raceTest100WorldGroup.visible=false;
         docksWorldGroup.visible = (targetWorld === 'docks' || targetWorld === 'drag');
         circuitWorldGroup.visible = (targetWorld === 'circuit');
         tougeWorldGroup.visible = (targetWorld === 'touge');

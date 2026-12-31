@@ -1,3 +1,5 @@
+import { syncWorldVisibilityAndPanels } from './manager.js';
+import { fittings } from './structures.js';
 import "../ai/police.js";
 import { CAR_PARAMS } from "../physics/tire.js";
 import { scene, docksWorldGroup, circuitWorldGroup, tougeWorldGroup, corkscrewWorldGroup, activeWorld, rendererState } from "../graphics/renderer.js";
@@ -95,6 +97,23 @@ const raceTest100WorldGroup = new THREE.Group();
         redTrim.position.set(0, 6.1, RACE_TEST_100_FINISH_Z);
         raceTest100WorldGroup.add(redTrim);
 
+        const features=fittings(raceTest100WorldGroup);
+        for(const side of [-1,1]){
+          features.box(11.9*side,.31,200,.25,.62,480,0x5e6974);
+          features.box(11.9*side,.56,200,.26,.09,480,0xdde2da);
+          features.box(12.2*side,.55,100,.82,1.1,1.15,0x535d64);
+          features.box(11.5*side,1.55,100,.4,.4,.5,0x282e38);
+        }
+        for(const z of [-40,440])features.box(0,.65,z,24,1.3,.5,0xb36d31);
+        for(let z=397;z<438;z+=5)features.box(0,.036,z,23,.02,.32,0xe59e47);
+        features.build();
+        const label=document.createElement('canvas'); label.width=512;label.height=82;
+        const g=label.getContext('2d');
+        g.fillStyle='#1b2635';g.fillRect(0,0,512,82);
+        g.fillStyle='#ffffff';g.font='bold 64px sans-serif';g.textAlign='center';g.fillText('100 m',256,64);
+        const sign=new THREE.Mesh(new THREE.PlaneGeometry(5.5,.88),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(label)}));
+        sign.position.set(0,6.6,99.69);sign.rotation.y=Math.PI;
+        raceTest100WorldGroup.add(sign);
         // Low side concrete barriers
         const wallMat = new THREE.MeshStandardMaterial({ color: 0x4b5563, roughness: 0.85 });
         [-12.0, 12.0].forEach(wx => {
@@ -131,6 +150,7 @@ const raceTest100WorldGroup = new THREE.Group();
         raceTest100Finished = false;
         raceTest100Clock = 0;
 
+        syncWorldVisibilityAndPanels('test100');
         // Hide all other worlds cleanly
         [docksWorldGroup, circuitWorldGroup, tougeWorldGroup, nringWorldGroup].forEach(g => { if (g) g.visible = false; });
         if (typeof corkscrewWorldGroup !== 'undefined') corkscrewWorldGroup.visible = false;
@@ -189,7 +209,7 @@ const raceTest100WorldGroup = new THREE.Group();
         const pEntry = raceTest100Entries[0];
         if (pEntry) {
           pEntry.remM = Math.max(0, RACE_TEST_100_FINISH_Z - state.z);
-          if (!raceTest100Finished && raceTest100Clock > 0.6 && state.z >= RACE_TEST_100_FINISH_Z) {
+          if (!raceTest100Finished && raceTest100Clock > 0.6 && Math.abs(state.x)<=11.2 && state.z >= RACE_TEST_100_FINISH_Z) {
             raceTest100Finished = true;
             pEntry.finished = true;
             pEntry.time = raceTest100Clock;

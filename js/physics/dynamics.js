@@ -1,3 +1,4 @@
+import { along, crosses, driftFinish, endStop, hasKerb } from '../tracks/profile.js';
 import { applyPlane, followRoad, verticalSpeed } from "./road.js";
 import "../tracks/custom.js";
 import { UmouSettings } from "../config.js";
@@ -14,6 +15,7 @@ import { customClosed, WHEEL_OFFSETS, _pRawFz, _pFz, _pDriveW, _pWWFree, _pIWhee
 import { currentLapGhostSamples, bestLapGhostSamples, currentLapNodeTimes, bestLapNodeTimes, navigationState } from "../ui/navigation.js";
 import { activeRaceCourse, shutoRaceNodes, shutoRaceClosestIdx, isActiveRaceClosed, updateShutoRacePlayerClosest, nringRaceMode } from "../modes/race.js";
 import { activeGameMode, handlingStyle, menuState } from "../ui/menu.js";
+import { tireBarriers } from "../tracks/circuit.js";
 
 function stepPhysicsCore(ctx, dt) {
         const st = ctx.state;
@@ -1454,6 +1456,7 @@ function stepPhysicsCore(ctx, dt) {
           st.yawRate *= yawDamp;
         }
         // Rolling start: autopilot drives car smoothly during intro/countdown (no freeze)
+        const stepX=st.x, stepZ=st.z;
         st.x += st.vx * dt;
         st.z += st.vz * dt;
         if (wld.activeWorld !== 'nring' && wld.activeWorld !== 'wip_circuit') {
@@ -1461,8 +1464,9 @@ function stepPhysicsCore(ctx, dt) {
         }
         st.yaw += st.yawRate * dt;
 
-        // Container & Arena Collision (Front/Rear 2-Circle vs OBB/AABB + Spatial Hash Grid)
-        if (wld.activeWorld === 'docks' && wld.colliders && wld.colliders.length > 0) {
+        // Three vehicle circles against static obstacles. Only the port needs a spatial hash.
+        const obstacles=wld.activeWorld==='docks'?wld.colliders:wld.activeWorld==='circuit'?tireBarriers:null;
+        if (obstacles?.length) {
           const cIdD = cp.carId || 'r33';
           // R33 tyre envelope: half the track plus half the 245 mm section.
           const cRadD = cIdD === 'kei' ? 0.74 : (cIdD === 'r33' ? Math.max(0.89, (cp.trackWidth + .245)/2) : 0.86);
@@ -1472,12 +1476,13 @@ function stepPhysicsCore(ctx, dt) {
           COLLIDE_CIRCLES[0].off = cOffD;  COLLIDE_CIRCLES[0].r = cRadD;
           COLLIDE_CIRCLES[1].off = 0.0;    COLLIDE_CIRCLES[1].r = cRadD;
           COLLIDE_CIRCLES[2].off = -cOffD; COLLIDE_CIRCLES[2].r = cRadD;
-          const grid = wld.colliderGrid;
+          const grid = wld.activeWorld==='docks'?wld.colliderGrid:null;
           const bucket = grid ? grid.get(`${Math.floor(st.x / COLLIDER_CELL)},${Math.floor(st.z / COLLIDER_CELL)}`) : null;
-          const count = bucket ? bucket.length : (grid ? 0 : wld.colliders.length);
+          const count = bucket ? bucket.length : (grid ? 0 : obstacles.length);
           for (let bi = 0; bi < count; bi++) {
             const c = bucket ? bucket[bi] : bi;
-            const box = wld.colliders[c];
+            const box = obstacles[c];
+            if(wld.activeWorld==='docks' && st.dragLoopKm>0 && box.maxX<435)continue;
             if (st.x + reach < box.minX || st.x - reach > box.maxX || st.z + reach < box.minZ || st.z - reach > box.maxZ) continue;
             let bestPen = 0, bestNx = 0, bestNz = 0, bestOff = 0;
             for (let k = 0; k < 3; k++) {
@@ -1702,7 +1707,8 @@ function stepPhysicsCore(ctx, dt) {
             }
           }
 
-          const inGutter = !isCS && !isWIP && Math.abs(latDist) > cw * 0.41 && Math.abs(latDist) < cw * 0.52 && Math.abs(cbank) > 0.04 && Math.sign(latDist) === Math.sign(cbank);
+          if(!isCS && !isWIP && bestIdx>=N-1) endStop(st,tNodes[N]);
+          const inGutter = !isCS && !isWIP && Math.abs(latDist) > cw * 0.5 && Math.abs(latDist) < cw * 0.5 + .65 && Math.abs(cbank) > 0.04 && Math.sign(latDist) === Math.sign(cbank);
           if (inGutter && speed > 6) {
             const hookPull = 6.2;
             st.vx -= hookPull * Math.sign(latDist) * nxU * dt;
@@ -1726,7 +1732,8 @@ function stepPhysicsCore(ctx, dt) {
             : (Math.sin(cbank) * THREE.MathUtils.clamp(latDist, -cw * 0.5, cw * 0.5) * 0.65);
           st.y = cy + bankHalf;
           const segLen = Math.sqrt(segLenSq);
-          const slope = dcyDt / segLen;
+          const inRunout=!isCS && !isWIP && bestIdx>=N-1 && along(tNodes[N],st.x,st.z)>0;
+          const slope = inRunout ? 0 : dcyDt / segLen;
           if (!isWIP) {
             const cross = isCS ? cbank : Math.sin(cbank)*0.65;
             followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,cross,dt,18);
@@ -1838,7 +1845,7 @@ function stepPhysicsCore(ctx, dt) {
           // cross-section: crown / superelevation / bowl; slope sampled across the track width of the car (~1.5 m)
           const latSlope = (nringCrossSlope(xs, latDist - 0.75) + nringCrossSlope(xs, latDist + 0.75)) * 0.5;
           st.trackBank = Math.atan(latSlope);
-          const maxLat = wld.isShutoRace ? Math.max(1.2, cw * 0.5 - 0.10) : ((segA.bridge || segB.bridge) ? (cw * 0.5 + 1.18) : (cw * 0.5 + 2.35)); // Shuto wall vs Bridge parapet vs Armco
+          const maxLat = wld.isShutoRace ? Math.max(1.2, cw * 0.5 - 0.10) : (cw*.5 + (segA.railOffset??2.4)*(1-tSeg) + (segB.railOffset??2.4)*tSeg); // Shuto wall vs Bridge parapet vs Armco
           resolveTrackGuardrail(cx, cz, nxU, nzU, latDist, maxLat, st.trackBank);
           const onGrass = Math.abs(latDist) > cw * 0.5 + 1.0; // past the kerb strip
           if (onGrass && speed > 3) {
@@ -1865,7 +1872,8 @@ function stepPhysicsCore(ctx, dt) {
             st.wasInGutter = false;
           }
 
-          const rawGroundY = cy + nringCross(xs, latDist);
+          const shoulder = THREE.MathUtils.clamp((Math.abs(latDist)-cw*.5)/2.4,0,1);
+          const rawGroundY = cy + nringCross(xs, latDist) - .18*shoulder;
           if (st.prevRoadYValid && st.nringRoadY !== undefined && speed > 30 && Math.abs(rawGroundY - st.nringRoadY) < 0.25) {
             st.nringRoadY += (rawGroundY - st.nringRoadY) * Math.min(1, 110 * dt);
           } else {
@@ -1919,7 +1927,7 @@ function stepPhysicsCore(ctx, dt) {
           let bestIdx = baseIdx;
           let bestDistSq = Infinity;
           for (let off = -45; off <= 45; off++) {
-            const idx = customClosed ? ((baseIdx + off + N) % N) : Math.max(0, Math.min(N - 1, baseIdx + off));
+            const idx = customClosed ? (((baseIdx + off) % N + N) % N) : Math.max(0, Math.min(N - 1, baseIdx + off));
             const dx = st.x - cNodes[idx].x, dz = st.z - cNodes[idx].z, d2 = dx * dx + dz * dz;
             if (d2 < bestDistSq) { bestDistSq = d2; bestIdx = idx; }
           }
@@ -1932,7 +1940,12 @@ function stepPhysicsCore(ctx, dt) {
           wld.customClosestIdx = bestIdx;
           const nd0 = cNodes[bestIdx];
           const fwdDot = (st.x - nd0.x) * nd0.tx + (st.z - nd0.z) * nd0.tz;
-          const iA = fwdDot >= 0 ? bestIdx : (customClosed ? (bestIdx - 1 + N) % N : Math.max(0, bestIdx - 1));
+          const iA = fwdDot >= 0 ? (customClosed ? bestIdx : Math.min(N-2,bestIdx)) : (customClosed ? (bestIdx - 1 + N) % N : Math.max(0, bestIdx - 1));
+          if(!customClosed && bestIdx>=N-2){
+            const last=cNodes[N-1];
+            if(!st.customFinishAt && crosses(last,stepX,stepZ,st)) st.customFinishAt=nowMs;
+            endStop(st,last);
+          }
           const iB = customClosed ? (iA + 1) % N : Math.min(N - 1, iA + 1);
           const segA = cNodes[iA], segB = cNodes[iB];
           const segDx = segB.x - segA.x, segDz = segB.z - segA.z;
@@ -1952,7 +1965,8 @@ function stepPhysicsCore(ctx, dt) {
           st.y = cy + Math.sin(cbank) * THREE.MathUtils.clamp(latDist, -cw * 0.5, cw * 0.5) * 0.85;
           const segLen = Math.sqrt(segLenSq);
           const dySeg = segB.y - segA.y;
-          const slope = dySeg / segLen;
+          const inRunout=!customClosed && bestIdx>=N-2 && along(cNodes[N-1],st.x,st.z)>0;
+          const slope = inRunout ? 0 : dySeg / segLen;
           followRoad(st,segDx/segLen,segDz/segLen,nxU,nzU,slope,Math.sin(cbank)*0.85,dt,18);
         } else if (wld.activeWorld === 'bayline' && typeof baylineNodes !== 'undefined' && baylineNodes.length > 0) {
           const lot = BAYLINE_DATA.paLot;
@@ -2263,8 +2277,6 @@ function stepPhysicsCore(ctx, dt) {
                       const _cxW = st.x + _ci * _cOffW * sinY;
                       const _czW = st.z + _ci * _cOffW * cosY;
                       const _uW = ((_cxW - _ws.ax) * _ws.dx + (_czW - _ws.az) * _ws.dz) / _ws.lenSq;
-                      if (_uW < 0 && _ws.prev !== -1) continue;
-                      if (_uW > 1 && _ws.next !== -1) continue;
                       if (_uW >= 0 && _uW <= 1) {
                         const _px = _ws.ax + _ws.dx * _uW, _pz = _ws.az + _ws.dz * _uW;
                         const _sDist = (_cxW - _px) * _ws.inx + (_czW - _pz) * _ws.inz;
@@ -2275,6 +2287,15 @@ function stepPhysicsCore(ctx, dt) {
                       } else {
                         const _px = _uW < 0 ? _ws.ax : _ws.bx, _pz = _uW < 0 ? _ws.az : _ws.bz;
                         const _dxE = _cxW - _px, _dzE = _czW - _pz, _d2E = _dxE * _dxE + _dzE * _dzE;
+                        // On a convex bend a wheel can project beyond BOTH adjoining
+                        // segments. Resolve the shared vertex only inside this wedge.
+                        const neighbour=_uW<0?_ws.prev:_ws.next;
+                        if(neighbour!==-1){
+                          if(_d2E>=_rW*_rW || _dxE*_ws.inx+_dzE*_ws.inz<=0)continue;
+                          const adj=_wSegs[neighbour];
+                          const dot=(_cxW-adj.ax)*adj.dx+(_czW-adj.az)*adj.dz;
+                          if(_uW<0 ? dot<=adj.lenSq : dot>=0)continue;
+                        }
                         if (_d2E < _rW * _rW && _d2E > 1e-4) {
                           const _dE = Math.sqrt(_d2E), _pen = _rW - _dE;
                           if (_pen > _bestPen) { _bestPen = _pen; _bestNx = _dxE / _dE; _bestNz = _dzE / _dE; _bestTag = _ws.segId + ':end'; }
@@ -2577,7 +2598,7 @@ function stepPhysicsCore(ctx, dt) {
 
           tel.circuitSector = nd0.name;
           const lapSec = (nowMs - st.nurbStartTime) / 1000;
-          if (st.nurbLastIdx > N * 0.88 && bestIdx < N * 0.12 && lapSec > 10) {
+          if (driftFinish(st,cNodes,bestIdx,stepX,stepZ) && lapSec > 10) {
             if (!st.bestLapSec || lapSec < st.bestLapSec) {
               st.bestLapSec = lapSec;
               const mins = Math.floor(lapSec / 60);
@@ -2588,9 +2609,14 @@ function stepPhysicsCore(ctx, dt) {
             st.nurbStartTime = nowMs;
           }
           st.nurbLastIdx = bestIdx;
-        } else if (wld.activeWorld === 'docks' && st.x >= 392 && !wld.disableArenaBounds) {
+        } else if (wld.activeWorld === 'test100') {
+          resolveTrackGuardrail(0,st.z,1,0,st.x,11.775,0);
+          if(st.z>437.4){st.z=437.4;st.vz=Math.min(0,st.vz);}
+          if(st.z< -37.4){st.z=-37.4;st.vz=Math.max(0,st.vz);}
+          st.trackBank=st.roadPitch=st.roadRoll=st.roadSlopeSin=st.y=0;
+        } else if (wld.activeWorld === 'docks' && st.x >= 392 && Math.abs(st.z)<19 && !wld.disableArenaBounds) {
           st.y = 0; st.trackBank = 0; st.roadPitch = 0; st.roadRoll = 0; st.roadSlopeSin = 0;
-          st.z = THREE.MathUtils.clamp(st.z, -16.8, 16.8);
+
           if (st.x >= 1430 && st.dragLoopKm < 999) {
             st.x -= 1000;
             if (ev) ev.dragCamShiftX -= 1000;
@@ -2632,7 +2658,7 @@ function stepPhysicsCore(ctx, dt) {
           const arenaHalf = wld.arenaHalf || ARENA_HALF;
           st.y = 0; st.trackBank = 0; st.roadPitch = 0; st.roadRoll = 0; st.roadSlopeSin = 0;
           st.x = Math.max(st.x, -arenaHalf + 3);
-          if (Math.abs(st.z) > 22) {
+          if (Math.abs(st.z) >= 19) {
             st.x = Math.min(st.x, arenaHalf - 3);
           }
           st.z = THREE.MathUtils.clamp(st.z, -arenaHalf + 3, arenaHalf - 3);
@@ -2654,7 +2680,7 @@ function stepPhysicsCore(ctx, dt) {
           const distW = st._nringDist !== undefined ? st._nringDist : ndW.dist;
           const hwW = xsW.w * 0.5;
           const cLatC = (st.x - cxW) * nxW + (st.z - czW) * nzW;
-          const baseCrossC = nringCross(xsW, cLatC);
+          const baseCrossC = nringCross(xsW, cLatC)-.18*THREE.MathUtils.clamp((Math.abs(cLatC)-hwW)/2.4,0,1);
           const baseSlopeC = nringCrossSlope(xsW, cLatC);
           for (let i = 0; i < 4; i++) {
             const w = WHEEL_OFFSETS[i];
@@ -2664,13 +2690,13 @@ function stepPhysicsCore(ctx, dt) {
             const absWL = Math.abs(wLat);
             const roadDelta = nringCross(xsW, wLat) - (baseCrossC + baseSlopeC * (wLat - cLatC));
             const onKerb = kerbW !== 0 && Math.sign(wLat) === kerbW && absWL >= hwW - 0.25 && absWL <= hwW + 0.95;
-            const onGrassW = absWL > hwW + 1.0;
+            const onGrassW = !onKerb && absWL > hwW;
             st.wheelOnKerb[i] = onKerb;
             st.wheelOnGrass[i] = onGrassW;
             if (onGrassW) {
               st.wheelSurfaceMu[i] = 0.76;
               const vergeFrac = THREE.MathUtils.clamp((absWL - hwW) / 2.4, 0, 1);
-              st.wheelGroundOffset[i] = roadDelta - 0.02 - 0.16 * vergeFrac;
+              st.wheelGroundOffset[i] = roadDelta - 0.18 * vergeFrac;
               if (speed > 2.5) {
                 st.wheelOmega[i] *= (1 - 0.06 * dt);
                 st.rollVel += (w.isLeft ? -1 : 1) * Math.sin(st.simTime * 68 + i) * 0.14 * dt * 18;
@@ -2701,11 +2727,18 @@ function stepPhysicsCore(ctx, dt) {
             const wz = st.z - w.x * sinY + w.z * cosY;
             const wLat = (wx - ndW.x) * nxW + (wz - ndW.z) * nzW;
             const absWL = Math.abs(wLat);
-            const onKerb = wld.activeWorld !== 'custom' && absWL >= hwW - 0.25 && absWL <= hwW + 0.90;
-            const onGrassW = absWL > hwW + 1.0;
+            const verge=absWL-hwW;
+            const gutter=wld.activeWorld==='touge' && verge>0;
+            const drift=wld.activeWorld==='circuit';
+            const kerbed=drift || (wld.activeWorld==='corkscrew' && hasKerb(ndW));
+            const onKerb=kerbed && verge>=0 && verge<=(drift?1.1:.95);
+            const onGrassW=!gutter && !onKerb && verge>0;
             st.wheelOnKerb[i] = onKerb;
             st.wheelOnGrass[i] = onGrassW;
-            if (onGrassW) {
+            if (gutter) {
+              st.wheelSurfaceMu[i]=.88;
+              st.wheelGroundOffset[i]=-.01-.11*Math.min(1,verge/.65);
+            } else if (onGrassW) {
               st.wheelSurfaceMu[i] = 0.76;
               st.wheelGroundOffset[i] = wld.activeWorld === 'custom' ? -0.02 : -0.045;
               if (speed > 2.5) st.wheelOmega[i] *= (1 - 0.06 * dt);

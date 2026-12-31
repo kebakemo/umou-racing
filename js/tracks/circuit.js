@@ -1,8 +1,11 @@
+import { closedLength, lateralHeight, orientedBox } from './profile.js';
+import { fittings, point } from './structures.js';
 import { pines, foothills } from "./forest.js";
 import { detailRoute } from "./details.js";
 import "./yard.js";
 import { circuitWorldGroup } from "../graphics/renderer.js";
 
+export const tireBarriers=[];
 export const circuitState = {
   get circuitClosestIdx() { return circuitClosestIdx; }, set circuitClosestIdx(value) { circuitClosestIdx = value; },
 };
@@ -127,6 +130,7 @@ const CIRCUIT_CTRL = [
         // Build Road Ribbon, Curbs, Grass Runoff & Armco Barriers
         const roadPos = [], roadUv = [], roadIdx = [];
         const curbLPos = [], curbRPos = [], curbUv = [], curbIdx = [];
+        const lap=closedLength(circuitNodes);
         const grassPos = [], grassIdx = [];
         const railLPos = [], railRPos = [], railIdx = [];
 
@@ -140,18 +144,25 @@ const CIRCUIT_CTRL = [
 
           roadPos.push(nd.x + nd.nx * hw, nd.y + bankLift, nd.z + nd.nz * hw);
           roadPos.push(nd.x - nd.nx * hw, nd.y - bankLift * 0.4, nd.z - nd.nz * hw);
-          roadUv.push(0, i * 0.16, 1, i * 0.16);
+          const station=i===N?lap:nd.dist;
+          const v=station/lap*Math.round(lap/20);
+          roadUv.push(0,v,1,v);
 
           // Red/White Curbs slightly raised
           curbLPos.push(nd.x + nd.nx * cw, nd.y + bankLift + 0.03, nd.z + nd.nz * cw);
           curbLPos.push(nd.x + nd.nx * hw, nd.y + bankLift + 0.01, nd.z + nd.nz * hw);
           curbRPos.push(nd.x - nd.nx * hw, nd.y - bankLift * 0.4 + 0.01, nd.z - nd.nz * hw);
           curbRPos.push(nd.x - nd.nx * cw, nd.y - bankLift * 0.4 + 0.03, nd.z - nd.nz * cw);
-          curbUv.push(0, i * 0.35, 1, i * 0.35);
+          const curbV=station/lap*Math.round(lap/5);
+          curbUv.push(0,curbV,1,curbV);
 
           // Lush green grass terrain skirt
-          grassPos.push(nd.x + nd.nx * gw, nd.y - 0.8, nd.z + nd.nz * gw);
-          grassPos.push(nd.x - nd.nx * gw, nd.y - 0.8, nd.z - nd.nz * gw);
+          for(const side of [1,-1]){
+            const h=lateralHeight(nd,side*hw);
+            for(const [offset,dy] of [[cw,h+.03],[rw,h-.04],[gw,-.8]]){
+              grassPos.push(nd.x+side*nd.nx*offset,nd.y+dy,nd.z+side*nd.nz*offset);
+            }
+          }
 
           // Armco Steel Barriers
           railLPos.push(nd.x + nd.nx * rw, nd.y + bankLift, nd.z + nd.nz * rw);
@@ -163,7 +174,10 @@ const CIRCUIT_CTRL = [
             const b = i * 2;
             roadIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
             curbIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
-            grassIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
+            for(const k of [0,1,3,4]){
+              const g=i*6+k;
+              grassIdx.push(g,g+1,g+6,g+6,g+1,g+7);
+            }
             railIdx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2);
           }
         }
@@ -234,28 +248,65 @@ const CIRCUIT_CTRL = [
         startLineMesh.rotation.x = -Math.PI / 2;
         startLineMesh.position.y = 0.04;
         arch.add(legL, legR, cross, startLineMesh);
+        const lights=fittings(arch);
+        lights.box(0,7.2,-.63,8,1.48,.1,0x182332);
+        for(let i=-2;i<=2;i++)lights.box(i*1.38,7.2,-.72,.74,.74,.18,0xdc3525);
+        lights.build();
         circuitWorldGroup.add(arch);
 
         // Visual Polish 4: Orange Drift Clipping Zone Boxes & Stacked Tire Barriers along outer sweepers
         const clipMat = new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.65 });
         const tireWallMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 });
         const tireRedMat = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.7 });
-        for (let i = 0; i < N; i += 24) {
-          const nd = circuitNodes[i];
-          if (Math.abs(nd.bank) > 0.045) {
-            const side = Math.sign(nd.bank);
-            const clip = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.08, 5.5), clipMat);
-            clip.position.set(nd.x + nd.nx * side * (nd.w * 0.44), nd.y + 0.08, nd.z + nd.nz * side * (nd.w * 0.44));
-            clip.rotation.y = Math.atan2(nd.tx, nd.tz);
-            circuitWorldGroup.add(clip);
-
-            // Outer Tire Barrier stacks
-            const tw = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 1.4, 10), (i % 48 === 0) ? tireRedMat : tireWallMat);
-            tw.position.set(nd.x + nd.nx * side * (nd.w * 0.5 + 2.1), nd.y + 0.7, nd.z + nd.nz * side * (nd.w * 0.5 + 2.1));
-            tw.castShadow = true;
-            circuitWorldGroup.add(tw);
+        const tireGeo=new THREE.TorusGeometry(.43,.145,6,16);
+        const zones=[];
+        for(let i=0;i<N;i+=24)if(Math.abs(circuitNodes[i].bank)>.045)zones.push(i);
+        const stacks=new THREE.InstancedMesh(tireGeo,new THREE.MeshStandardMaterial({roughness:.89}),zones.length*3*4);
+        const straps=fittings(circuitWorldGroup);
+        tireBarriers.length=0;
+        const wheel=new THREE.Object3D();
+        wheel.rotation.x=Math.PI/2;
+        let count=0;
+        for(const i of zones){
+          const n=circuitNodes[i];
+          const side=Math.sign(n.bank);
+          // Follow the same triangles as the road, including its longitudinal grade.
+          const positions=[],indices=[];
+          for(let k=-1;k<=1;k++){
+            const p=circuitNodes[(i+k+N)%N];
+            for(const w of [.401,.478]){
+              const x=p.w*side*w;
+              positions.push(...point(p,x,lateralHeight(p,x)+.026).toArray());
+            }
+            if(k>=0){
+              const j=(k+1)*2;
+              indices.push(j-2,j-1,j,j,j-1,j+1);
+            }
+          }
+          const g=new THREE.BufferGeometry();
+          g.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+          g.setIndex(indices);
+          clipMat.side=THREE.DoubleSide;
+          circuitWorldGroup.add(new THREE.Mesh(g,clipMat));
+          const edge=side*n.w/2;
+          // Match the grass strip from +3 cm at 1.1 m to -4 cm at 2.8 m.
+          const lift=lateralHeight(n,edge)+.03-.07/1.7;
+          const base=point(n,edge+side*2.1,lift),yaw=Math.atan2(n.tx,n.tz);
+          tireBarriers.push(orientedBox(base.x,base.z,1.15,3.47,base.y+1.16,yaw,base.y));
+          for(let j=-1;j<=1;j++){
+            const p=point(n,edge+side*1.53,lift+.58,j*1.16);
+            straps.box(p.x,p.y,p.z,.035,1.13,.074,0x666971,yaw);
+          }
+          for(let j=-1;j<=1;j++)for(let k=0;k<4;k++){
+            wheel.position.copy(point(n,edge+side*2.1,lift+.14+.29*k,j*1.16));
+            wheel.updateMatrix();
+            stacks.setMatrixAt(count,wheel.matrix);
+            stacks.setColorAt(count++,(i%48===0 && k===2)?tireRedMat.color:tireWallMat.color);
           }
         }
+        straps.build();
+        stacks.count=count;
+        circuitWorldGroup.add(stacks);
 
         // Visual Polish 5: Cypress / Pine Trees & Trackside Floodlights (InstancedMesh)
         foothills(circuitWorldGroup);

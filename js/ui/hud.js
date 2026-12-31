@@ -378,17 +378,17 @@ function updateHUD(nowMs, dt) {
         } else if (activeWorld === 'custom' && customNodes.length > 0) {
           const tEl = UI.customTime;
           const bEl = UI.customBest;
-          const lapSec = (nowMs - customStartTime) / 1000;
+          const lapSec = ((customClosed ? nowMs : state.customFinishAt ?? nowMs) - customStartTime) / 1000;
           if (tEl) tEl.textContent = `${Math.floor(lapSec / 60)}:${(lapSec % 60).toFixed(2).padStart(5, '0')}`;
           const N = customNodes.length;
           if (customClosestIdx >= N * 0.4 && customClosestIdx <= N * 0.6) state.customCp = 1;
-          const crossed = customClosed ? (state.customCp === 1 && customLastIdx > N * 0.9 && customClosestIdx < N * 0.1) : (customClosestIdx >= N - 4 && customLastIdx < N - 4);
-          if (crossed && lapSec > 5) {
+          const crossed = customClosed ? (state.customCp === 1 && customLastIdx > N * 0.9 && customClosestIdx < N * 0.1) : (state.customFinishAt!=null && state.customCp===1);
+          if (crossed && lapSec > (customClosed?5:0)) {
             if (!customBestSec || lapSec < customBestSec) {
               customState.customBestSec = lapSec;
               if (bEl) bEl.textContent = `BEST ${Math.floor(lapSec / 60)}:${(lapSec % 60).toFixed(2).padStart(5, '0')}`;
             }
-            customState.customStartTime = nowMs;
+            if(customClosed) customState.customStartTime = nowMs;
             state.customCp = 0;
           }
           customState.customLastIdx = customClosestIdx;

@@ -1,3 +1,5 @@
+import { orientedBox } from './profile.js';
+import { fittings } from './structures.js';
 import { detailPort, detailStrip } from "./details.js";
 import "../graphics/renderer.js";
 import { reportBootProgress } from "../config.js";
@@ -169,6 +171,25 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
 
       // Colliders list: { minX, maxX, minZ, maxZ, height }
       const colliders = [];
+      const port=fittings(docksWorldGroup);
+      function obstacle(x,z,w,d,maxY,rotY=0) {
+        colliders.push({...orientedBox(x,z,w,d,maxY,rotY),structure:true});
+      }
+      function fence(x,z,w,d,yaw=0) {
+        port.box(x,.64,z,w,1.28,d,0x7b858a,yaw);
+        port.box(x,1.2,z,w+.02,.11,d+.02,0xffb01a,yaw);
+        obstacle(x,z,w,d,1.28,yaw);
+      }
+      for(const side of [-1,1]){
+        fence(0,side*392.5,786,1);
+        fence(392.5,side*206,1,373);
+        const yaw=side*Math.atan2(22.2,46),l=Math.hypot(46,22.2);
+        fence(367,side*29.9,l+.5,.55,yaw);
+        port.box(366,.021,side*27.6,l,.015,.26,0xeee9ce,yaw);
+        for(let i=0;i<8;i++)port.box(350+i*5,.018,side*(33-i*2.4),2.7,.012,.18,0xffb337,side*.86);
+      }
+      fence(-392.5,0,1,786);
+
 
       const _containerBatches = containerMaterials.map(() => []);
       function addContainer(x, z, w, h, d, rotY, colorIdx, stackLevel = 0) {
@@ -335,6 +356,7 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
       [[-340, -340], [340, -340], [-340, 340], [340, 340], [-160, -160], [160, 160]].forEach(([px, pz]) => {
         const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.55, 24, 8), poleMat);
         pole.position.set(px, 12, pz);
+        obstacle(px,pz,1.1,1.1,24);
         pole.castShadow = true;
         docksWorldGroup.add(pole);
         const head = new THREE.Mesh(new THREE.BoxGeometry(3.5, 1.2, 1.5), lampMat);
@@ -353,6 +375,7 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
         [[-10, -10], [10, -10], [-10, 10], [10, 10]].forEach(([lx, lz]) => {
           const leg = new THREE.Mesh(new THREE.BoxGeometry(1.8, 34, 1.8), craneBlueMat);
           leg.position.set(lx, 17, lz);
+          obstacle(cx+lx,cz+lz,1.8,1.8,34);
           leg.castShadow = true;
           g.add(leg);
         });
@@ -366,6 +389,15 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
         const cab = new THREE.Mesh(new THREE.BoxGeometry(4.2, 3.5, 4.5), lampMat);
         cab.position.set(0, 29, -24);
         g.add(cab);
+        // Rails, trolley, suspension cables and container spreader.
+        port.box(cx,30,-424,6,1.8,4.5,0x485668);
+        for(const s of [-1,1]){
+          port.box(cx+10*s,.08,cz,2,.16,31,0x333d44);
+          port.box(cx+2*s,26,-424,.1,8,.1,0x252933);
+          port.beam(new THREE.Vector3(cx,43,cz),new THREE.Vector3(cx,33,cz+s*16-31),.2,.2,0x536775);
+        }
+        port.box(cx,38,cz,1.2,10,1.4,0x0c76a2);
+        port.box(cx,22,-424,14,.68,3.5,0xfdb020);
         docksWorldGroup.add(g);
       });
 
@@ -392,6 +424,22 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
             ship.add(cMesh);
           }
         }
+        const bow=new THREE.Shape();
+        bow.moveTo(-104,-17);bow.lineTo(-120,-8);bow.lineTo(-124,0);bow.lineTo(-120,8);bow.lineTo(-104,17);bow.closePath();
+        const prow=new THREE.Mesh(new THREE.ExtrudeGeometry(bow,{depth:14,bevelEnabled:false}),hullMat);
+        prow.rotation.x=-Math.PI/2;
+        prow.position.y=-2;
+        ship.add(prow);
+        const cabin=fittings(ship);
+        for(let k=-4;k<=4;k++){
+          for(const s of [-1,1])cabin.box(82+k*2.3,31,s*13.06,1.84,2,.12,0x204453);
+        }
+        cabin.box(82,35.5,0,24,1,29,0xd5dbe2);
+        for(const s of [-1,1]){
+          cabin.beam(new THREE.Vector3(93*s,12,16),new THREE.Vector3(116*s,.5,49),.17,.17,0x554b36);
+          port.box(-40+116*s,.4,-399,1,.8,1,0x303940);
+        }
+        cabin.build();
         docksWorldGroup.add(ship);
       })();
 
@@ -410,6 +458,15 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
         const roof = new THREE.Mesh(new THREE.BoxGeometry(wh.w + 2, 1.5, wh.d + 2), whRoofMat);
         roof.position.set(wh.x, wh.h + 0.75, wh.z);
         docksWorldGroup.add(roof);
+        for(let k=-2;k<=2;k++){
+          const x=wh.x+12*k,z=wh.z-17;
+          port.box(x,4,z-.12,8,8,.24,0x24313d);
+          port.box(x,3.8,z-.26,7.4,7.6,.12,0x758895);
+          for(let i=1;i<12;i++)port.box(x,i*.61,z-.34,7.4,.055,.08,0x425163);
+          port.box(x,8.4,z-1.2,9,.28,2.65,0x354755);
+          for(const s of [-1,1])port.box(x+4*s,.02,z-5,.18,.02,9,0xf4bb43);
+          port.box(x,11,z-.13,8.6,1.8,.24,0xaac6cc);
+        }
         colliders.push({ minX: wh.x - wh.w / 2, maxX: wh.x + wh.w / 2, minZ: wh.z - wh.d / 2, maxZ: wh.z + wh.d / 2, maxY: wh.h });
       });
 
@@ -433,19 +490,30 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
           }
         }
       }
-      buildColliderGrid(colliders, colliderGrid);
+      port.build();
+      const containerDetails=new THREE.Group();
+      docksWorldGroup.add(containerDetails);
+      detailPort(containerDetails,colliders.filter(b=>!b.structure));
+      const yardObjects=docksWorldGroup.children.filter(o=>o!==water);
 
       // --- ADJACENT 1000km DRAG RACING STRIP (East Gate x >= 400, z in [-18, +18]) ---
       const dragStripGroup = new THREE.Group();
       docksWorldGroup.add(dragStripGroup);
       const dragAsphaltMat = new THREE.MeshStandardMaterial({ color: 0x151921, roughness: 0.75, metalness: 0.1 });
-      const dragRoad = new THREE.Mesh(new THREE.PlaneGeometry(1600, 38), dragAsphaltMat);
+      const dragRoad = new THREE.Mesh(new THREE.PlaneGeometry(1590, 38), dragAsphaltMat);
       dragRoad.rotation.x = -Math.PI / 2;
-      dragRoad.position.set(1190, 0.01, 0);
+      dragRoad.position.set(1195, 0, 0);
       dragRoad.receiveShadow = true;
       dragStripGroup.add(dragRoad);
-      detailPort(docksWorldGroup,colliders);
-      detailStrip(dragStripGroup,400,0,18,.036,1000);
+      const base=new THREE.Mesh(new THREE.BoxGeometry(1590,3,38),dockWallMat);
+      base.position.set(1195,-1.505,0);
+      dragStripGroup.add(base);
+      const approach=new THREE.Mesh(new THREE.PlaneGeometry(38,.35),new THREE.MeshBasicMaterial({color:0xdae1e4}));
+      approach.rotation.x=-Math.PI/2;
+      approach.rotation.z=Math.PI/2;
+      approach.position.set(400,.025,0);
+      dragStripGroup.add(approach);
+      detailStrip(dragStripGroup,430,0,18,.036,1550);
 
       // Drag lane lines & Guardrails
       const lineMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.7 });
@@ -459,6 +527,7 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
         const rail = new THREE.Mesh(new THREE.BoxGeometry(1600, 1.1, 0.4), railMat);
         rail.position.set(1190, 0.55, rz);
         dragStripGroup.add(rail);
+        obstacle(1190,rz,1600,.4,1.1);
       });
 
       // Christmas Tree Starting Gantry at x = 430
@@ -472,21 +541,45 @@ reportBootProgress(14, 'WebGL2 / HDRパイプライン構築完了', postFxReady
       const startLine = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 36), lineMat);
       startLine.rotation.x = -Math.PI / 2;
       startLine.position.set(430, 0.03, 0);
-      dragStripGroup.add(gantryLeft, gantryRight, gantryTop, startLine);
+      const startGate=new THREE.Group();
+      startGate.add(gantryLeft, gantryRight, gantryTop, startLine);
+      dragStripGroup.add(startGate);
+      for(const side of [-1,1]) obstacle(430,side*18,1.2,1.2,8);
+      buildColliderGrid(colliders, colliderGrid);
+      export const dragLoopColliders=colliders.filter(box=>box.maxX>=435);
+      const tail=new THREE.Group();
+      for(const part of [dragRoad,centerDash,base,...dragStripGroup.children.filter(m=>m.material===railMat)]){
+        const model=part.clone();
+        model.position.x-=part===base || part===dragRoad ? 1590 : 1600;
+        tail.add(model);
+      }
+      // Continue the previous kilometre in the rear view, including its final board.
+      detailStrip(tail,-570,0,18,.036,1000);
+      tail.visible=false;
+      dragStripGroup.add(tail);
+      let looping=false;
+      export function syncDragLoop(km){
+        if(looping===!!km)return;
+        looping=!!km;
+        tail.visible=looping;
+        startGate.visible=!looping;
+        approach.visible=!looping;
+        for(const o of yardObjects)o.visible=!looping;
+      }
 
       // Distance Markers along Drag Strip (every 100m on the 1km repeating loop)
       const markerPostMat = new THREE.MeshBasicMaterial({ color: 0xf97316 });
-      for (let mx = 530; mx <= 1830; mx += 100) {
+      for (let mx = -470; mx <= 1930; mx += 100) {
         const postL = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.2, 0.6), markerPostMat);
         postL.position.set(mx, 1.6, -19.5);
         const postR = new THREE.Mesh(new THREE.BoxGeometry(0.6, 3.2, 0.6), markerPostMat);
         postR.position.set(mx, 1.6, 19.5);
-        dragStripGroup.add(postL, postR);
+        (mx<=430?tail:dragStripGroup).add(postL, postR);
       }
 
       // ============================================================
       // 2B. DEDICATED DRIFT CIRCUIT (EBISU-STYLE: SWEEPERS, S-CURVES & HAIRPINS)
       // ============================================================
-      // Non-intersecting closed Catmull-Rom control points (clockwise, ~1.45km lap)
+      // Non-intersecting closed Catmull-Rom control points (clockwise, ~1.42km lap)
 
 export { resizePostFX, hemiLight, sunLight, SHADOW_RES, d, _sunUp, _sunRight, _sunOrthoUp, _sunFwd, ARENA_HALF, colliders, COLLIDER_CELL, colliderGrid, buildColliderGrid };

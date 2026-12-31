@@ -1,3 +1,4 @@
+import { fittings } from './structures.js';
 import { detailRoute } from "./details.js";
 import "./expressway.js";
 import { isMobileLike, scene, timeOfDay, freezeStaticGroup, rendererState } from "../graphics/renderer.js";
@@ -152,8 +153,8 @@ const shutoWorldGroup = new THREE.Group();
           const pushQuad = (P, I, qRef, ax, az, ay, bx, bz, by, w, yOff) => {
             const dx = bx - ax, dz = bz - az, L = Math.hypot(dx, dz) || 1;
             const nx = -dz / L * w * 0.5, nz = dx / L * w * 0.5;
-            const y = (ay + by) * 0.5 + yOff;
-            P.push(ax - nx, y, az - nz, ax + nx, y, az + nz, bx + nx, y, bz + nz, bx - nx, y, bz - nz);
+            const y0=ay+yOff,y1=by+yOff;
+            P.push(ax-nx,y0,az-nz,ax+nx,y0,az+nz,bx+nx,y1,bz+nz,bx-nx,y1,bz-nz);
             I.push(qRef, qRef + 1, qRef + 2, qRef, qRef + 2, qRef + 3);
             return qRef + 4;
           };
@@ -164,9 +165,9 @@ const shutoWorldGroup = new THREE.Group();
               if (!a || !b) continue;
               const ax = a.x - a.nx * 5.25, az = a.z - a.nz * 5.25;
               const bx = b.x - b.nx * 5.25, bz = b.z - b.nz * 5.25;
-              mq = pushQuad(maskPos, maskIdx, mq, ax, az, a.y, bx, bz, b.y, 0.48, 0.025);
+              mq = pushQuad(maskPos, maskIdx, mq, ax, az, a.y-a.e*5.25, bx, bz, b.y-b.e*5.25, 0.48, 0.025);
               if (((k - i0) % 4) < 2) {
-                dq = pushQuad(dashPos, dashIdx, dq, ax, az, a.y, bx, bz, b.y, 0.22, 0.044);
+                dq = pushQuad(dashPos, dashIdx, dq, ax, az, a.y-a.e*5.25, bx, bz, b.y-b.e*5.25, 0.22, 0.044);
               }
             }
           });
@@ -245,7 +246,7 @@ const shutoWorldGroup = new THREE.Group();
           [164, 210, 252].forEach(k => {
             addArrow(paNd[k],  17.5, 3.6, 0);
             addArrow(paNd[k],   0.5, 3.2, 0);
-            addArrow(paNd[k], -17.5, 3.4, 0);
+            addArrow(paNd[k===210?202:k], -17.5, 3.4, 0);
           });
           [172, 210].forEach(ck => {
             const pp = paNd[ck]; if (!pp) return;
@@ -431,11 +432,28 @@ const shutoWorldGroup = new THREE.Group();
 
             // Sidewalk tile apron cleanly bridging PA left wall (-21.0) to Shop front (-25.0)
             const curbMat = new THREE.MeshLambertMaterial({ color: 0x626a76 });
-            const curb = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.24, 72), curbMat);
-            curb.position.set(pS.x + pS.nx * -23.0, sBaseY + 0.12, pS.z + pS.nz * -23.0);
-            curb.rotation.y = sYaw;
-            curb.receiveShadow = true;
-            envGroup.add(curb);
+            const walk=new THREE.Group();
+            walk.position.set(pS.x,pS.y,pS.z);
+            walk.rotation.y=sYaw;
+            envGroup.add(walk);
+            const parts=fittings(walk);
+            for(const side of [-1,1]){
+              parts.box(23,.12,side*19,4.2,.24,34,0x858689);
+              parts.box(24.85,1.59,side*.92,.16,2.7,1.8,0x264558);
+              parts.box(24.7,1.68,side*.2,.12,.64,.06,0xdddddd);
+            }
+            parts.box(24.78,3.02,0,.26,.16,4.15,0xfff1b1);
+            for(let i=0;i<12;i++){
+              const h=.02*(i+1);
+              parts.box(21.01+i*.35,h/2,0,.36,h,4,0xb2afa7);
+            }
+            parts.build();
+            // Walkway at the second crossing links back to the shop.
+            const path=paNd[172];
+            const approach=new THREE.Mesh(new THREE.BoxGeometry(4.2,.12,48),curbMat);
+            approach.position.set(path.x-path.nx*23+path.tx*19,path.y+.06,path.z-path.nz*23+path.tz*19);
+            approach.rotation.y=Math.atan2(path.tx,path.tz);
+            envGroup.add(approach);
 
             // Entrance canopy projecting from Shop front (-25.0) over sidewalk (-22.6)
             const canopyMat = new THREE.MeshStandardMaterial({ color: 0x353b44, roughness: 0.62, metalness: 0.32 });
@@ -448,6 +466,7 @@ const shutoWorldGroup = new THREE.Group();
             const colGeo = new THREE.CylinderGeometry(0.16, 0.16, 4.3, 8);
             const colMat = shutoRoadObj.mats.steel;
             for (let offZ = -26; offZ <= 26; offZ += 13) {
+              if(!offZ) continue;
               const col = new THREE.Mesh(colGeo, colMat);
               col.position.set(pS.x + pS.nx * -21.8 + pS.tx * offZ, sBaseY + 2.15, pS.z + pS.nz * -21.8 + pS.tz * offZ);
               envGroup.add(col);

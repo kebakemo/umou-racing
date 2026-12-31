@@ -1,3 +1,4 @@
+import { fittings } from './structures.js';
 import "../ai/traffic.js";
 
 (function(g){
@@ -628,6 +629,8 @@ function build(THREE,map,opt){
   map._wallHash=wallHash;
   map._wallCell=WALL_CELL;
   expandCorridors(map);const nodes={};map.segments.forEach(s=>nodes[s.id]=prep(s));
+  for(const p of nodes.main)p.tun=Number(p.dist>=map.tunnel.s0 && p.dist<=map.tunnel.s1);
+  const hardware=fittings(G);
   // Dynamic Road-to-Road Wall Clearance: fast spatial-hashed check suppressing any wall vertex inside another road deck
   const segListIds=Object.keys(nodes);
   const DECK_CELL=32, deckHash=new Map(), dKey=(ci,cj)=>ci*100003+cj;
@@ -1057,7 +1060,10 @@ function build(THREE,map,opt){
   };
 
   map.segments.forEach(seg=>{
-    const nd=nodes[seg.id],n=nd.length,pos=[],uv=[],idx=[],isMain=seg.id==='main',use2L=(seg.id.indexOf('c1_link')===0||seg.id.indexOf('oval_r_')===0),isNewHwy=(seg.id.indexOf('east_')===0||seg.id.indexOf('yokohane_')===0||use2L),isHwy=(isMain||seg.id==='wangan'||isNewHwy);
+    const nd=nodes[seg.id],n=nd.length,pos=[],uv=[],idx=[],isMain=seg.id==='main'||seg.id==='main_in',use2L=(seg.id.indexOf('c1_link')===0||seg.id.indexOf('oval_r_')===0),isNewHwy=(seg.id.indexOf('east_')===0||seg.id.indexOf('yokohane_')===0||use2L),isHwy=(isMain||seg.id.startsWith('wangan')||isNewHwy);
+    const end=nd[n-1],length=end.dist+Math.hypot(end.x-nd[0].x,end.z-nd[0].z);
+    const pitch=isHwy?12:6;
+    const repeats=seg.closed?Math.round(length/pitch):0;
     const cnt=seg.closed?n+1:n;
     const taperLim=seg.id==='pa'?62:92;
     for(let k=0;k<cnt;k++){
@@ -1083,12 +1089,11 @@ function build(THREE,map,opt){
         const yOff=tuckDy!==0?tuckDy*tuckF:0;
         pos.push(p.x+p.nx*lat,Y(p,lat)+yOff,p.z+p.nz*lat);
         // Preserve constant lane width on narrow wangan taper ramps instead of squishing 3 lanes into 2m
-        const uCoord=isMain?f:((seg.id==='wangan'||isNewHwy)?(use2L?(p.w>=8.2?f:(0.5+(lat/8.5))):(p.w>=11.4?f:(0.5+(lat/12.0)))):lat/6);
-        uv.push(uCoord,isHwy?p.dist/12:p.dist/6);
+        const uCoord=isMain?f:(isHwy?(use2L?(p.w>=8.2?f:(0.5+(lat/8.5))):(p.w>=11.4?f:(0.5+(lat/12.0)))):lat/6);
+        uv.push(uCoord,seg.closed?(k===n?repeats:p.dist*repeats/length):p.dist/pitch);
       }
     }
     for(let k=0;k<cnt-1;k++)for(let c=0;c<COLS-1;c++){const a=k*COLS+c,b=a+1,d=a+COLS,e=d+1;idx.push(a,b,d,b,e,d);}
-    if(seg.closed){const L=nd[n-1].dist+Math.hypot(nd[0].x-nd[n-1].x,nd[0].z-nd[n-1].z);for(let c=0;c<COLS;c++)uv[(n*COLS+c)*2+1]=L/12;}
     mkChunked(pos,idx,uv,isMain?mats.road:(use2L?mats.road2L:(isHwy?mats.branchRoad:mats.branchPa)),seg.id+'-road');
 
     // Paved merge-apron quads bridging 0.05m..2.8m gaps at PA/JCT openings without narrowing the exit
@@ -1156,6 +1161,15 @@ function build(THREE,map,opt){
         const _iNxRaw=-sd*(a.nx+b.nx),_iNzRaw=-sd*(a.nz+b.nz),_iLen=Math.hypot(_iNxRaw,_iNzRaw)||1;
         addWallSeg(x0,y0,z0,x1,y1,z1,_iNxRaw/_iLen,_iNzRaw/_iLen,0.0,seg.id,'parapet');
 
+        // Keep vehicle separation at the pedestrian crossings with spaced bollards.
+        if(seg.id==='pa' && sd<0 && (k===171||k===172||k===209||k===210)){
+          for(const f of [0,.5]){
+            const x=x0+(x1-x0)*f,z=z0+(z1-z0)*f;
+            hardware.box(x,y0+.4,z,.13,.8,.13,0x374759);
+            hardware.box(x,y0+.72,z,.145,.1,.145,0xffb722);
+          }
+          continue;
+        }
         // 1) Clean Light-Gray Concrete Parapet (inner face + top cap + outer face, +1.05m)
         bPos.push(x0,y0+botOff,z0,x0,y0+1.05,z0,x1,y1+botOff,z1,x1,y1+1.05,z1);
         bUv.push(k*0.25,0,k*0.25,1,(k+1)*0.25,0,(k+1)*0.25,1);
@@ -1385,7 +1399,8 @@ function build(THREE,map,opt){
       const q=qObj.v;arrI.push(q,q+1,q+2,q,q+2,q+3);qObj.v=q+4;
     };
     const wqRef={v:0},cqRef={v:0};
-    for(let k=Math.floor(T.s0/2);k<Math.floor(T.s1/2);k++){
+    for(let k=0;k<nd.length-1;k++){
+      if(!nd[k].tun||!nd[k+1].tun)continue;
       const a=nd[k],b=nd[k+1];if(!a||!b)continue;
       const hwA=a.w*0.5+0.65,hwB=b.w*0.5+0.65;
       const al=[a.x-a.nx*hwA,a.y,a.z-a.nz*hwA],alT=[al[0],a.y+hRoof,al[2]];
@@ -1700,7 +1715,14 @@ function build(THREE,map,opt){
   const extraSigns=[];
   const qAddSign=(segId,kIdx,color,l1,l2,w=9.8,h=3.2)=>{
     const arr=nodes[segId]; if(!arr||!arr.length)return;
-    const k=Math.max(0,Math.min(arr.length-1,kIdx));
+    let k=Math.max(0,Math.min(arr.length-1,kIdx));
+    if(l2.includes('TUNNEL')){
+      const entrance=arr.findIndex((p,i)=>i>0&&p.tun&&!arr[i-1].tun);
+      if(entrance<1)return;
+      k=entrance-1;
+      while(k>0 && arr[entrance].dist-arr[k].dist<250)k--;
+      l2=l2.replace(/\d+m/,Math.round(arr[entrance].dist-arr[k].dist)+'m');
+    }
     const a=arr[k];
     extraSigns.push({seg:segId,s:k*2,x:a.x,y:a.y,z:a.z,w,h,clear:5.6,color,lines:[l1,l2]});
   };
@@ -1747,11 +1769,24 @@ function build(THREE,map,opt){
     const back=new THREE.Mesh(new THREE.BoxGeometry(sw+0.12,sh+0.12,0.14),signBackMat);
     back.position.set(a.x+a.tx*0.09,a.y+clr+sh/2,a.z+a.tz*0.09);back.rotation.y=yawS;G.add(back);
     if(!inTun){
-      [-1,1].forEach(sd=>{const p=new THREE.Mesh(new THREE.BoxGeometry(0.45,clr+sh,0.45),mats.steel);p.position.set(a.x+a.nx*sd*(a.w/2+1.1),a.y+(clr+sh)/2,a.z+a.nz*sd*(a.w/2+1.1));G.add(p);});
-      const bar=new THREE.Mesh(new THREE.BoxGeometry(0.36,0.36,a.w+2.2),mats.steel);bar.position.set(a.x,a.y+clr+sh,a.z);bar.rotation.y=Math.atan2(a.nx,a.nz);G.add(bar);
+      // Span adjacent lanes too. Never plant an upright in the neighbouring carriageway.
+      const supports=[-1,1].map(side=>{
+        let x=side*(a.w/2+1.1);
+        while(Math.abs(x)<48 && isPointInOtherDeck(a.x+a.nx*x,a.y,a.z+a.nz*x,s.seg||'main',.65))x+=side*.5;
+        return x;
+      });
+      for(const x of supports){
+        if(Math.abs(x)>=48)continue;
+        const p=new THREE.Mesh(new THREE.BoxGeometry(.45,clr+sh+.45,.45),mats.steel);
+        p.position.set(a.x+a.nx*x,a.y+(clr+sh-.45)/2,a.z+a.nz*x);
+        G.add(p);
+      }
+      const mid=(supports[0]+supports[1])/2;
+      hardware.box(a.x+a.nx*mid,a.y+clr+sh,a.z+a.nz*mid,.4,.46,supports[1]-supports[0]+.45,0x576274,Math.atan2(a.nx,a.nz));
     }
   });
 
+  hardware.build();
   // PA facilities (weathered concrete/metal panels + rain streaks, vents & window band)
   const paFacadeTex=cv(512,256,(c,w,h)=>{
     c.fillStyle='#8c95a0';c.fillRect(0,0,w,h);
@@ -1925,23 +1960,7 @@ function build(THREE,map,opt){
     return {seg:best.seg,i:best.i,lat:best.lat,w:p.w,half,y:Y(p,best.lat),yc:p.y,bank:Math.atan(p.e),slope:(q.y-p.y)/2,kap:p.kap,inTunnel:!!p.tun,tx:p.tx,tz:p.tz,nx:p.nx,nz:p.nz,wallOn,wallL:!!p.wallL,wallR:!!p.wallR,dist:p.dist,
       clampLat:wallOn?half+1.5:Infinity,onRoad:Math.abs(best.lat)<=half};
   }
-  // β13.8 Phase 1 post-pass: suppress opposing cross-segment overlaps (<1.05m) & link contiguous wallChains (prev/next ghost vertices)
-  for(let _i=0;_i<wallSegs.length;_i++){
-    const _a=wallSegs[_i];if(_a.kind!=='parapet'||_a.dead)continue;
-    const _mx=(_a.ax+_a.bx)*0.5,_mz=(_a.az+_a.bz)*0.5,_my=(_a.ay+_a.by)*0.5;
-    const _bk=wallHash.get(wKey(Math.floor(_mx/WALL_CELL),Math.floor(_mz/WALL_CELL)));if(!_bk)continue;
-    for(let _bi=0;_bi<_bk.length;_bi++){
-      const _j=_bk[_bi];if(_j===_i)continue;
-      const _b=wallSegs[_j];if(_b.dead||_b.kind!=='parapet'||_b.segId===_a.segId)continue;
-      const _bmx=(_b.ax+_b.bx)*0.5,_bmz=(_b.az+_b.bz)*0.5,_bmy=(_b.ay+_b.by)*0.5;
-      if(Math.abs(_my-_bmy)>=1.5)continue;
-      if(Math.hypot(_mx-_bmx,_mz-_bmz)<1.05&&(_a.inx*_b.inx+_a.inz*_b.inz)<-0.3){
-        if(_a.segId!=='main'&&_b.segId==='main'){_a.dead=true;break;}
-        if(_b.segId!=='main'&&_a.segId==='main'){_b.dead=true;continue;}
-        if(_i<_j){_b.dead=true;}
-      }
-    }
-  }
+  // Keep opposing faces: each parapet only protects traffic on its own side.
   const _survSegs=[];const _newHash=new Map();
   let _lastP=-1;
   for(let _i=0;_i<wallSegs.length;_i++){

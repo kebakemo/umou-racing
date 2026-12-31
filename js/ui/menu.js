@@ -84,7 +84,7 @@ var menuActive = true;
         courses: {
           docks:   { id: 'docks',   num: '01', name: 'Docks Container Yard',    jp: '埠頭コンテナヤード',         spec: '800 x 800 m',   warp: () => { switchToDocks(); resetCar(); } },
           drag:    { id: 'drag',    num: '02', name: 'Harbor Drag Strip',       jp: '港湾ドラッグコース',         spec: '1,000 m',  warp: () => { switchToDocks(); warpToDragStart(); } },
-          circuit: { id: 'circuit', num: '03', name: 'Ebisu-Style Drift Park',  jp: '専用ドリフトコース',         spec: '1.45 km',       warp: () => { warpToDriftCircuit(); } },
+          circuit: { id: 'circuit', num: '03', name: 'Ebisu-Style Drift Park',  jp: '専用ドリフトコース',         spec: '1.42 km',       warp: () => { warpToDriftCircuit(); } },
           nring:   { id: 'nring',   num: '05', name: 'Nyürünyürüring North Loop',jp: 'ニュルニュルブリンク北コース', spec: '20.75 km',      warp: () => { warpToNring(); } },
           shuto:   { id: 'shuto',   num: '06', name: 'UMOU EXPRESSWAY',          jp: '羽毛高速 (湾岸JCT・ウモウPA)', spec: '20.18 km',      warp: () => { warpToShuto(); } },
           corkscrew: { id: 'corkscrew', num: '07', name: 'WIP Original Circuit',   jp: '制作中サーキット (仮)',       spec: '5.16 km / 吊橋・カルッセル・いろは・山頂稜線', warp: () => { warpToWipCircuit(); } },

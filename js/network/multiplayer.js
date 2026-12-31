@@ -34,7 +34,7 @@ const MP_MAX_PLAYERS = 16;
       ];
       const MP_COURSE_LIST = [
         { id: 'docks',   label: '埠頭コンテナヤード (800x800m)' },
-        { id: 'circuit', label: '専用ドリフトコース (1.45km)' },
+        { id: 'circuit', label: '専用ドリフトコース (1.42km)' },
         { id: 'nring',   label: 'ニュルニュル北コース (20.75km)' },
         { id: 'shuto',   label: '羽毛高速 (湾岸JCT・ウモウPA / 20.18km)' },
         { id: 'corkscrew', label: '制作中サーキット (5.16km)' },
@@ -2056,7 +2056,7 @@ const MP_MAX_PLAYERS = 16;
               mpToast(`ゴール！ タイム ${(mpState.myFinMs / 1000).toFixed(2)}s`);
             }
           } else if (mpState.course === 'drag') {
-            const totalDragDist = (state.dragLoopKm || 0) * 1000 + Math.max(0, state.x - 424);
+            const totalDragDist = (state.dragLoopKm || 0) * 1000 + Math.max(0, state.x - 430);
             mpState.myProg = totalDragDist;
             if (totalDragDist >= 1000) {
               mpState.myFin = true;

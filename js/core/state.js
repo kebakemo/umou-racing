@@ -100,6 +100,9 @@ const state = {
         nringSavedOverrides.active = false;
       }
       function resetDynamicState() {
+        state.driftPhase=0;
+        state.customFinishAt=null;
+        state.customCp=0;
         state.gear = 1;
         state.isReverseGear = false;
         state.reverseHoldTime = 0;

@@ -1,3 +1,5 @@
+import { hasKerb } from './profile.js';
+import { seats } from './structures.js';
 import { detailRoute } from "./details.js";
 import "./wip.js";
 import { corkscrewWorldGroup } from "../graphics/renderer.js";
@@ -135,7 +137,7 @@ function buildCorkscrewWorld() {
             lv += 4;
           }
 
-          if (Math.abs(n0.kap) > 0.0028 || (n0.s >= 2160 && n0.s <= 2310)) {
+          if (hasKerb(n0)) {
             const isRed = Math.floor(i / 2) % 2 === 0;
             const cr = isRed ? 0.88 : 0.96, cg = isRed ? 0.15 : 0.96, cb = isRed ? 0.15 : 0.96;
             for (const sgn of [-1, 1]) {
@@ -155,12 +157,12 @@ function buildCorkscrewWorld() {
           }
 
           for (const sgn of [-1, 1]) {
-            const gi0 = sgn * (hw0 + 0.85), go0 = sgn * (hw0 + 5.2);
-            const gi1 = sgn * (hw1 + 0.85), go1 = sgn * (hw1 + 5.2);
+            const gi0 = sgn * hw0, go0 = sgn * (hw0 + 5.2);
+            const gi1 = sgn * hw1, go1 = sgn * (hw1 + 5.2);
             gravPos.push(
-              n0.x + n0.nx * gi0, n0.y + gi0 * n0.bank - 0.03, n0.z + n0.nz * gi0,
+              n0.x + n0.nx * gi0, n0.y + gi0 * n0.bank + 0.01, n0.z + n0.nz * gi0,
               n0.x + n0.nx * go0, n0.y + go0 * n0.bank - 0.06, n0.z + n0.nz * go0,
-              n1.x + n1.nx * gi1, n1.y + gi1 * n1.bank - 0.03, n1.z + n1.nz * gi1,
+              n1.x + n1.nx * gi1, n1.y + gi1 * n1.bank + 0.01, n1.z + n1.nz * gi1,
               n1.x + n1.nx * go1, n1.y + go1 * n1.bank - 0.06, n1.z + n1.nz * go1
             );
             if (sgn > 0) gravIdx.push(gv, gv + 1, gv + 2, gv + 1, gv + 3, gv + 2);
@@ -237,9 +239,10 @@ function buildCorkscrewWorld() {
 
         // Main Grandstand along Pit Straight outside
         const gsNd = corkscrewNodes[Math.min(N - 1, 20)];
-        const gs = new THREE.Mesh(new THREE.BoxGeometry(10, 6.5, 58), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.7 }));
-        gs.position.set(gsNd.x - gsNd.nx * 24, gsNd.y + 3.2, gsNd.z - gsNd.nz * 24);
-        gs.rotation.y = Math.atan2(gsNd.tx, gsNd.tz);
+        const gs = new THREE.Group();
+        gs.position.set(gsNd.x-gsNd.nx*21,gsNd.y,gsNd.z-gsNd.nz*21);
+        gs.rotation.y=Math.atan2(gsNd.tx,gsNd.tz)+Math.PI;
+        seats(gs,56);
         corkscrewWorldGroup.add(gs);
 
         // Brake Marker Boards before Andretti (s=380,430,480) & Corkscrew (s=2000,2050,2100)

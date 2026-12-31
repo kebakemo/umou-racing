@@ -105,5 +105,55 @@ with sync_playwright() as driver:
             }
         }
     }""")
+    # Both directions, chunk turnover, all seven starts and tunnel clearance.
+    print(page.evaluate("""async()=>{
+        const {road,spots}=await import('./js/tracks/r10/road.js');
+        const {updateR10,routeGroup}=await import('./js/tracks/r10/world.js');
+        const {camera,scene}=M.renderer,s=M.state.state;
+        for(const spot of spots){
+            await M.manager.warpToR10(spot.id);
+            if(M.renderer.activeWorld!=='r10'||!routeGroup.visible)throw Error('Route 10 load');
+            const x=s.x,z=s.z;
+            M.input.keys.up=true;
+            for(let j=0;j<240;j++)M.player.stepPhysics(1/240);
+            if(!(Math.hypot(s.x-x,s.z-z)>.1&&road.dir===spot.dir))throw Error(spot.id+' acceleration');
+            Object.assign(M.vehicle.renderPose,s);
+            M.vehicle.syncCarVisuals(M.vehicle.renderPose);
+            for(const mode of ['chase','bumper','hood','orbit','drone']){
+                M.input.setCameraMode(mode);
+                M.camera.updateCamera(1/60);
+                if(!camera.position.toArray().every(Number.isFinite))throw Error('R10 camera '+mode);
+            }
+            updateR10(camera,scene,500);
+            routeGroup.traverseVisible(m=>{
+                if(m.geometry && !m.geometry.attributes.position.array.every(Number.isFinite))throw Error('R10 geometry');
+                if(m.isInstancedMesh&&!m.instanceMatrix.array.every(Number.isFinite))throw Error('R10 transform');
+            });
+        }
+        M.input.keys.up=false;
+        let samples=0;
+        for(const dir of [1,-1]){
+            for(let i=dir>0?4:road.nodes.length-5;i>=4&&i<road.nodes.length-4;i+=dir*4){
+                const n=road.nodes[i],d=-dir*(n.hw-n.verge-1.55);
+                const x=n.x+n.nx*d,z=n.z+n.nz*d;
+                Object.assign(s,{x,z,y:n.y,yaw:Math.atan2(dir*n.tx,dir*n.tz),vx:0,vz:0,
+                                 yawRate:0,prevRoadYValid:false,physY:n.y,vy:0,airborne:false});
+                M.player.stepPhysics(1/240);
+                if(!(Math.hypot(s.x-x,s.z-z)<.15&&Math.abs(s.y-n.y)<.1&&Math.abs(i-road.index)<=1))
+                    throw Error('Route 10 road contact '+i+' '+JSON.stringify([x,z,s.x,s.z,s.y,n.y,road.index]));
+                if(n.tunnel && i%8===4){
+                    Object.assign(M.vehicle.renderPose,s);
+                    M.input.setCameraMode('orbit');
+                    Object.assign(M.input.freeCam,{pitch:1.1,dist:10,yaw:s.yaw});
+                    M.camera.updateCamera(1/60);
+                    if(!s.cameraRail?.isTunnel||!(camera.position.y-n.y<=5.15))throw Error('Torigoe roof '+i);
+                }
+                samples++;
+            }
+        }
+        M.manager.warpToTouge();
+        if(routeGroup.visible)throw Error('Route stayed visible');
+        return 'Route 10: '+spots.length+' spawns, '+samples+' road contact checks';
+    }"""))
     browser.close()
     assert not errors, errors

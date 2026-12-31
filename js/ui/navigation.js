@@ -1,3 +1,4 @@
+import { road } from '../tracks/r10/road.js';
 import "../graphics/vehicle.js";
 import { CAR_ENGINE_SPECS, computeTheoreticalGearMaxSpeeds, CAR_PARAMS } from "../physics/tire.js";
 import { powerMode, scene, activeWorld, rendererState } from "../graphics/renderer.js";
@@ -57,14 +58,15 @@ function updateCourseNavi() {
 
         let nextTurnText = '--';
         if ((activeWorld === 'nring' && nringNodes.length > 0) ||
+            (activeWorld === 'r10' && road.nodes.length > 0) ||
             (activeWorld === 'touge' && tougeNodes.length > 0) ||
             (activeWorld === 'corkscrew' && corkscrewNodes.length > 0) ||
             (activeWorld === 'circuit' && circuitNodes.length > 0) ||
             (activeWorld === 'shuto' && shutoNodes.length > 0) ||
             (activeWorld === 'custom' && customNodes.length > 0)) {
-          let nodes = activeWorld === 'nring' ? nringNodes : activeWorld === 'touge' ? tougeNodes : activeWorld === 'corkscrew' ? corkscrewNodes : activeWorld === 'bayline' ? baylineNodes : activeWorld === 'shuto' ? shutoNodes : activeWorld === 'custom' ? customNodes : circuitNodes;
-          let isLoop = activeWorld === 'custom' ? customClosed : (activeWorld !== 'touge' && activeWorld !== 'corkscrew');
-          let curIdx = activeWorld === 'nring' ? nringClosestIdx : activeWorld === 'touge' ? tougeClosestIdx : activeWorld === 'corkscrew' ? corkscrewClosestIdx : activeWorld === 'bayline' ? baylineClosestIdx : activeWorld === 'shuto' ? shutoClosestIdx : activeWorld === 'custom' ? customClosestIdx : circuitClosestIdx;
+          let nodes = activeWorld === 'r10' ? road.nodes : activeWorld === 'nring' ? nringNodes : activeWorld === 'touge' ? tougeNodes : activeWorld === 'corkscrew' ? corkscrewNodes : activeWorld === 'bayline' ? baylineNodes : activeWorld === 'shuto' ? shutoNodes : activeWorld === 'custom' ? customNodes : circuitNodes;
+          let isLoop = activeWorld === 'r10' ? false : activeWorld === 'custom' ? customClosed : (activeWorld !== 'touge' && activeWorld !== 'corkscrew');
+          let curIdx = activeWorld === 'r10' ? road.index : activeWorld === 'nring' ? nringClosestIdx : activeWorld === 'touge' ? tougeClosestIdx : activeWorld === 'corkscrew' ? corkscrewClosestIdx : activeWorld === 'bayline' ? baylineClosestIdx : activeWorld === 'shuto' ? shutoClosestIdx : activeWorld === 'custom' ? customClosestIdx : circuitClosestIdx;
 
           if (activeWorld === 'shuto' && typeof shutoRoadObj !== 'undefined' && shutoRoadObj && shutoRoadObj.nodes) {
             if (shutoQueryHint && shutoQueryHint.seg && shutoRoadObj.nodes[shutoQueryHint.seg] && shutoRoadObj.nodes[shutoQueryHint.seg].length > 0) {
@@ -160,7 +162,7 @@ function updateCourseNavi() {
 
           const pts = [];
           for (let off = -Math.floor(span * 0.45); off <= span; off += step) {
-            let idx = curIdx + off;
+            let idx = curIdx + off * (activeWorld === 'r10' ? road.dir : 1);
             if (isLoop) idx = ((idx % N) + N) % N;
             else if (idx < 0 || idx >= N) continue;
             const nd = nodes[idx];
@@ -193,15 +195,15 @@ function updateCourseNavi() {
             let accDist = 0;
             let prevNd = nodes[curIdx];
             for (let off = 1; off <= 120; off++) {
-              let idx = curIdx + off;
+              let idx = curIdx + off * (activeWorld === 'r10' ? road.dir : 1);
               if (isLoop) idx = ((idx % N) + N) % N;
-              else if (idx >= N) break;
+              else if (idx < 0 || idx >= N) break;
               const nd = nodes[idx];
               accDist += Math.hypot(nd.x - prevNd.x, nd.z - prevNd.z);
               prevNd = nd;
               if (accDist > 260) break;
               if (accDist >= 4) {
-                const k = nd.kap || 0;
+                const k = (nd.kap || 0) * (activeWorld === 'r10' ? -road.dir : 1);
                 if (Math.abs(k) > maxKap) {
                   maxKap = Math.abs(k);
                   maxKapSign = Math.sign(k);

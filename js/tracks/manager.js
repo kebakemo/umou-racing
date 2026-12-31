@@ -21,9 +21,12 @@ import { telemetry } from "../graphics/vehicle.js";
 import { spawnNringAiBattle } from "../ui/navigation.js";
 import { exitNringSpecialModes, startNringRace, startNringWatch } from "../modes/race.js";
 import { spatialWarpPending, hudState } from "../ui/hud.js";
-import { menuActive, menuState } from "../ui/menu.js";
+import { routeGroup, loadR10 } from "./r10/world.js";
+import { menuActive, menuState, syncHudVisibilityForMenu } from "../ui/menu.js";
 
 function syncWorldVisibilityAndPanels(targetWorld) {
+        routeGroup.visible = !menuActive && targetWorld === 'r10';
+        document.getElementById('r10-panel')?.classList.toggle('hidden', !routeGroup.visible);
         if (typeof menuActive !== 'undefined' && menuActive) {
           if (typeof showcaseWorldGroup !== 'undefined') showcaseWorldGroup.visible = true;
           docksWorldGroup.visible = false;
@@ -112,6 +115,38 @@ function syncWorldVisibilityAndPanels(targetWorld) {
         state.wheelLatForce = [0, 0, 0, 0]; state.wheelLonForce = [0, 0, 0, 0];
         state.nurbStartTime = performance.now();
         state.nurbLastIdx = 0;
+      }
+
+      export async function warpToR10(id='kajiki',onStep) {
+        let pose;
+        try {
+          pose = await loadR10(scene,id,onStep);
+        } catch (err) {
+          console.error(err);
+          menuState.menuActive = true;
+          syncHudVisibilityForMenu();
+          alert('国道10号を読み込めませんでした。接続を確認してもう一度お試しください。');
+          return;
+        }
+        hudState.spatialWarpPending = true;
+        restoreNringOverrides();
+        resetDynamicState();
+        clearTireEffects();
+        hideNring();
+        rendererState.activeWorld = 'r10';
+        liveSetup.physicsMode = 'existing';
+        syncWorldVisibilityAndPanels('r10');
+        const n0 = pose;
+        state.x = n0.x; state.z = n0.z; state.y = n0.y;
+        state.vx = 0; state.vz = 0;
+        state.yaw = pose.yaw;
+        state.yawRate = 0;
+        state.heave = 0; state.heaveVel = 0; state.heaveFzDelta = 0; state.prevRoadYValid = false; state.smoothRoadVyInit = false;
+        state.airborne = false; state.vy = 0; state.physY = state.y; state.contactScale = 1.0;
+        state.steerAngle = 0;
+        state.wheelOmega = [0, 0, 0, 0];
+        state.wheelLatForce = [0, 0, 0, 0]; state.wheelLonForce = [0, 0, 0, 0];
+        state.nurbStartTime = performance.now();
       }
 
       function warpToTouge() {

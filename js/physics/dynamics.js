@@ -1,3 +1,4 @@
+import { road, driveR10 } from '../tracks/r10/road.js';
 import { along, crosses, driftFinish, endStop, hasKerb } from '../tracks/profile.js';
 import { applyPlane, followRoad, verticalSpeed } from "./road.js";
 import "../tracks/custom.js";
@@ -1636,7 +1637,9 @@ function stepPhysicsCore(ctx, dt) {
         st.gradeX = st.gradeZ = 0;
         st.normalY = 1;
         // Touge Mountain Pass Track Bounds, Slope Gravity, Gutter Hook
-        if ((wld.activeWorld === 'touge' && wld.tougeNodes && wld.tougeNodes.length > 0) ||
+        if (wld.activeWorld === 'r10' && road.nodes.length) {
+          driveR10(st,resolveTrackGuardrail,followRoad,dt);
+        } else if ((wld.activeWorld === 'touge' && wld.tougeNodes && wld.tougeNodes.length > 0) ||
                    (wld.activeWorld === 'corkscrew' && wld.corkscrewNodes && wld.corkscrewNodes.length > 0) ||
                    (wld.activeWorld === 'wip_circuit' && wld.wipCircuitNodes && wld.wipCircuitNodes.length > 0)) {
           const isWIP = wld.activeWorld === 'wip_circuit';

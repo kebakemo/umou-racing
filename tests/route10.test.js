@@ -1,0 +1,92 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import '../vendor/three.min.js';
+import {compile,locate,startPose,spots,driveR10,road} from '../js/tracks/r10/road.js';
+import {annotate,pavement} from '../js/tracks/r10/pavement.js';
+import {indexScenery,scenery} from '../js/tracks/r10/scenery.js';
+
+const data=JSON.parse(readFileSync(new URL('../js/tracks/r10/kagoshima.json',import.meta.url)));
+const ns=compile(data);
+annotate(data,ns);indexScenery(data,ns);
+test('R10 anchors, distance, direction, 370 m Torigoe tunnel',()=>{
+  let last=-1;
+  for(const key of ['加治木駅前','東岩原','森南','宮島北','白銀橋北口','池島','脇元','竜ヶ水','仙巌園前','鶴丸城跡前','照国神社前']){
+    const i=data.names[key];
+    assert.ok(i>last,key);
+    last=i;
+  }
+  assert.equal(last,ns.length-1);
+  assert.ok(Math.abs(ns[last].dist-23780)<50);
+  assert.ok(Math.abs(ns.filter(n=>n.tunnel).length*2-370)<5);
+  for(const spot of spots){
+    const q=startPose(data,ns,spot.id),p=ns[q.index],r=locate(ns,0,q.x,q.z);
+    assert.equal(r.k,q.index);
+    assert.ok((r.mid-r.lat)*q.dir>r.island+1.3 && Math.abs(r.lat)<p.hw-1.3);
+    assert.ok((Math.sin(q.yaw)*p.tx+Math.cos(q.yaw)*p.tz)*spot.dir>.99);
+  }
+});
+
+test('R10 lane continuity, marker widths and contact across both carriageways',()=>{
+  for(const [i,n] of ns.entries()){
+    assert.ok(n.hw*Math.abs(n.kap)<.95 && Math.abs(n.slope)<.08,'curve '+i);
+    if(i){
+      const p=ns[i-1];
+      assert.ok(n.dist>p.dist && Math.abs(n.hw-p.hw)<.27 && Math.abs(n.island-p.island)<.25,'taper '+i);
+    }
+    for(const side of [-1,1]){
+      const width=(n.hw-side*n.mid-n.island-n.verge)/(side<0?n.f:n.b);
+      assert.ok(width>=2.979,'lane '+i);
+      const d=side*(n.hw-n.verge-width*.5);
+      const q=locate(ns,i,n.x+n.nx*d,n.z+n.nz*d);
+      assert.ok(Math.abs(d-q.lat)<.03 && Math.abs(n.y-q.y)<.015,'projection '+i);
+    }
+  }
+});
+
+const tiles=new Map(data.terrain.map(row=>[row[0]*1024+row[1],row]));
+function ground(x,z){
+  const u=Math.floor(x/256),v=Math.floor(z/256),row=tiles.get(u*1024+v);
+  const i=Math.floor(x/16),j=Math.floor(z/16),a=x/16-i,b=z/16-j;
+  const k=2+17*(j-16*v)+i-16*u;
+  return (a+b<1 ? row[k]*(1-a-b)+row[k+1]*a+row[k+17]*b :
+    row[k+18]*(a+b-1)+row[k+1]*(1-b)+row[k+17]*(1-a))/10;
+}
+test('R10 DEM triangles stay below the deck including the tunnel portals',()=>{
+  for(const [i,n] of ns.entries()){
+    for(let j=-10;j<=10;j++){
+      const d=n.hw*j/10;
+      assert.ok(ground(n.x+n.nx*d,n.z+n.nz*d)<n.y-.1,'terrain '+i);
+    }
+  }
+});
+
+test('R10 generated bridge piers, poles, tunnel and signs leave the road clear',()=>{
+  const chunk=new THREE.Group();
+  chunk.userData.lights=[];
+  const sink={quad(){}};
+  const B=Object.fromEntries(['road','solid','wall','paint','leaves','lamp','terrain'].map(k=>[k,sink]));
+  const ctx={ns,chunk,B,ground,board(){},parts:{box(){},beam(){}},res:{lights:[new THREE.MeshBasicMaterial()]}};
+  for(let i=0;i<ns.length-1;i++){
+    const p=ns[i];
+    const box=(x,y,d,w,h)=>{
+      if(y-h/2>3.5||y+h/2<.05)return;
+      assert.ok(Math.abs(x)-w/2>=p.hw-.1||Math.abs(x-p.mid)+w/2<=p.island+.01,'obstacle '+i+' '+x);
+    };
+    pavement(ctx,i,box);scenery(ctx,i,box);
+  }
+  assert.equal(chunk.userData.lights.length,2*data.signals.length);
+});
+
+test('R10 endpoints stop outward travel and permit a return',()=>{
+  road.nodes=ns;
+  for(const dir of [-1,1]){
+    road.index=dir>0?ns.length-1:0;
+    const p=ns[road.index],s={x:p.x,z:p.z,yaw:0,vx:dir*22*p.tx,vz:dir*22*p.tz};
+    const step=()=>driveR10(s,()=>{},()=>{},1/240);
+    step();
+    assert.ok(Math.hypot(s.vx,s.vz)<.01&&Math.hypot(s.x-p.x,s.z-p.z)>2.59);
+    s.vx=-dir*p.tx;s.vz=-dir*p.tz;
+    step();assert.ok(Math.hypot(s.vx,s.vz)>.99);
+  }
+});

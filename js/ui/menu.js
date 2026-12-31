@@ -21,7 +21,10 @@ import { baylineWorldGroup } from "../tracks/bayline.js";
 import { SHUTO_MAP } from "../tracks/expressway.js";
 import { shutoWorldGroup, shutoRoadObj, shutoQueryHint, shutoTrafficCars, shutoState } from "../tracks/shuto.js";
 import { lastShutoSpawnId, warpToShutoAsync, warpToShuto, switchToDocks, spawnState } from "../tracks/spawn.js";
-import { warpToDriftCircuit, runWithLoadingScreen, warpToNring } from "../tracks/manager.js";
+import { spots as r10Spots } from '../tracks/r10/road.js';
+import { outline } from '../tracks/r10/outline.js';
+import { routeGroup } from '../tracks/r10/world.js';
+import { warpToR10, warpToDriftCircuit, runWithLoadingScreen, warpToNring } from "../tracks/manager.js";
 import { customWorldGroup, customNodes, openCourseBuilder, clearDragTreeTimers, resetCar, selectTireEl, liveSettings, userManualTire, setupCacheVersion, customState } from "../tracks/custom.js";
 import { nringRaceClass, navigationState } from "./navigation.js";
 import { SHUTO_RACE_ROUTES, startShutoRace, raceTotalLaps, startNringRace, startNringWatch, raceState } from "../modes/race.js";
@@ -53,7 +56,7 @@ var menuActive = true;
             num: '01',
             label: 'DRIVE',
             jp: 'ドライブ',
-            allowedCourses: ['shuto', 'nring', 'docks', 'custom'],
+            allowedCourses: ['r10', 'shuto', 'nring', 'docks', 'custom'],
             defaultCourse: 'shuto'
           },
           {
@@ -86,6 +89,7 @@ var menuActive = true;
           drag:    { id: 'drag',    num: '02', name: 'Harbor Drag Strip',       jp: '港湾ドラッグコース',         spec: '1,000 m',  warp: () => { switchToDocks(); warpToDragStart(); } },
           circuit: { id: 'circuit', num: '03', name: 'Ebisu-Style Drift Park',  jp: '専用ドリフトコース',         spec: '1.42 km',       warp: () => { warpToDriftCircuit(); } },
           nring:   { id: 'nring',   num: '05', name: 'Nyürünyürüring North Loop',jp: 'ニュルニュルブリンク北コース', spec: '20.75 km',      warp: () => { warpToNring(); } },
+          r10:     { id: 'r10',     num: '08', name: 'KAGOSHIMA ROUTE 10',       jp: '国道10号（加治木〜鹿児島）', spec: '23.8 km', warp: warpToR10 },
           shuto:   { id: 'shuto',   num: '06', name: 'UMOU EXPRESSWAY',          jp: '羽毛高速 (湾岸JCT・ウモウPA)', spec: '20.18 km',      warp: () => { warpToShuto(); } },
           corkscrew: { id: 'corkscrew', num: '07', name: 'WIP Original Circuit',   jp: '制作中サーキット (仮)',       spec: '5.16 km / 吊橋・カルッセル・いろは・山頂稜線', warp: () => { warpToWipCircuit(); } },
           custom:  { id: 'custom',  num: '06', name: 'Custom Track Studio',     jp: 'コース自作モード',         spec: 'Spline / Bank / Elev', warp: () => { openCourseBuilder(); } }
@@ -190,6 +194,7 @@ var menuActive = true;
           if (typeof customWorldGroup !== 'undefined') customWorldGroup.visible = false;
           if (typeof baylineWorldGroup !== 'undefined') baylineWorldGroup.visible = false;
           if (typeof shutoWorldGroup !== 'undefined') shutoWorldGroup.visible = false;
+          routeGroup.visible = false;
           skyDomeMesh.visible = false;
           valleyMistMesh.visible = false;
           scene.background.setHex(0x0b0e13);
@@ -205,6 +210,7 @@ var menuActive = true;
           if (typeof applyCamColorGrade === 'function') applyCamColorGrade();
         } else {
           showcaseWorldGroup.visible = false;
+          routeGroup.visible = activeWorld === 'r10';
           skyDomeMesh.visible = true;
           valleyMistMesh.visible = (powerMode !== 'ultra' && (activeWorld === 'touge' || activeWorld === 'nring'));
           if (typeof setTimeOfDay === 'function') setTimeOfDay(timeOfDay);
@@ -785,7 +791,8 @@ var menuActive = true;
 
       function buildCourseMapSvg(cid) {
         let pts = [];
-        if (cid === 'nring' && typeof NRING_DATA !== 'undefined' && NRING_DATA.x) {
+        if (cid === 'r10') pts = outline;
+        else if (cid === 'nring' && typeof NRING_DATA !== 'undefined' && NRING_DATA.x) {
           let ax = 0, az = 0;
           const step = Math.max(1, Math.floor(NRING_DATA.x.length / 130));
           for (let i = 0; i < NRING_DATA.x.length; i++) {
@@ -939,7 +946,7 @@ var menuActive = true;
         const sc = Math.min(vw / Math.max(1, w), vh / Math.max(1, h));
         const ox = pad + (vw - w * sc) * 0.5;
         const oy = pad + (vh - h * sc) * 0.5;
-        const dStr = pts.map(([x, z], i) => `${i === 0 ? 'M' : 'L'}${(ox + (x - minX) * sc).toFixed(1)},${(oy + (z - minZ) * sc).toFixed(1)}`).join(' ') + ((cid === 'touge' || cid === 'corkscrew') ? '' : ' Z');
+        const dStr = pts.map(([x, z], i) => `${i === 0 ? 'M' : 'L'}${(ox + (x - minX) * sc).toFixed(1)},${(oy + (z - minZ) * sc).toFixed(1)}`).join(' ') + ((cid === 'r10' || cid === 'touge' || cid === 'corkscrew') ? '' : ' Z');
         const sx = ox + (pts[0][0] - minX) * sc, sy = oy + (pts[0][1] - minZ) * sc;
         return `<svg viewBox="0 0 140 80" class="w-full h-20 rounded-lg bg-slate-900/90 border border-white/10">
           <path d="${dStr}" fill="none" stroke="#f97316" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
@@ -1137,7 +1144,7 @@ var menuActive = true;
         }
 
         const courses = preDriveStage.mode === 'drive'
-          ? ['shuto', 'corkscrew', 'nring', 'docks', 'custom']
+          ? ['r10', 'shuto', 'corkscrew', 'nring', 'docks', 'custom']
           : (preDriveStage.mode === 'timeattack'
             ? ['shuto', 'corkscrew', 'nring', 'docks', 'circuit', 'custom']
             : ['shuto', 'corkscrew', 'nring', 'docks', 'circuit', 'drag', 'custom']);
@@ -1169,8 +1176,8 @@ var menuActive = true;
           cb.addEventListener('click', () => {
             initAudio();
             const cid = cb.getAttribute('data-pd-course');
-            if (cid === 'shuto' && preDriveStage.mode !== 'timeattack') {
-              preDriveStage.pendingLaunch = { kind: 'course', cid, spawnId: lastShutoSpawnId || 'pa1' };
+            if ((cid === 'shuto' || cid === 'r10') && preDriveStage.mode !== 'timeattack') {
+              preDriveStage.pendingLaunch = { kind: 'course', cid, spawnId: cid === 'r10' ? 'kajiki' : lastShutoSpawnId || 'pa1' };
               preDriveStage.step = 'shuto_spawn';
             } else {
               preDriveStage.pendingLaunch = { kind: 'course', cid };
@@ -1254,7 +1261,7 @@ var menuActive = true;
               course.name.toUpperCase(),
               `${course.jp} (${course.spec}) 地形・道路データを生成中...`,
               '交通流・シェーダーを最適化中...',
-              async (onStep) => { if (cid === 'shuto') await warpToShutoAsync(spId, onStep); else course.warp(); syncHudVisibilityForMenu(); }
+              async (onStep) => { if (cid === 'shuto') await warpToShutoAsync(spId, onStep); else if (cid === 'r10') await course.warp(spId,onStep); else course.warp(); syncHudVisibilityForMenu(); }
             );
           }
         }
@@ -1263,7 +1270,10 @@ var menuActive = true;
       function renderPreDriveShutoSpawnStep() {
         const box = document.getElementById('pd-shuto-spawn-container');
         if (!box) return;
-        const spots = [
+        const kagoshima = preDriveStage.pendingLaunch?.cid === 'r10';
+        const spots = kagoshima ? r10Spots.map(s => ({
+          ...s,title:s.place,tag:s.dir > 0 ? '鹿児島方面' : '加治木方面'
+        })) : [
           { id: 'pa1',       title: 'ウモウ PA (第1パーキング)',     sub: 'PA駐車場内から本線(外回り)へ合流してスタート', tag: '標準 / PA1' },
           { id: 'main_in',   title: '本線 内回り (反対車線)',        sub: '2層高架・対向12kmの本線内回りからスタート',   tag: '反対車線 / INBOUND' },
           { id: 'wangan_in', title: '湾岸線 西行き (反対車線)',      sub: '8.5km 湾岸線・反対車線ストレートからスタート', tag: '反対車線 / WEST' },
@@ -1274,8 +1284,9 @@ var menuActive = true;
         ];
         box.innerHTML = `
           <div class="border-b border-white/15 pb-2">
-            <div class="text-base font-black italic tracking-wide text-slate-100">羽毛高速 スタート地点を選択</div>
+            <div class="text-base font-black italic tracking-wide text-slate-100">${kagoshima ? '国道10号' : '羽毛高速'} スタート地点を選択</div>
             <div class="text-[11px] text-slate-400">どこから走り始めるか選んでください</div>
+            ${kagoshima ? '<div class="text-[11px] text-slate-400">本線のみ走行可 ・ 車線幅と信号周期は推定<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> ／ 国土地理院 標高タイルを加工</div>' : ''}
           </div>
           <div class="grid grid-cols-1 gap-2">
             ${spots.map(sp => `
@@ -1293,7 +1304,7 @@ var menuActive = true;
           btn.addEventListener('click', () => {
             initAudio();
             const spId = btn.getAttribute('data-shuto-spawn') || 'pa1';
-            spawnState.lastShutoSpawnId = spId;
+            if (!kagoshima) spawnState.lastShutoSpawnId = spId;
             if (!preDriveStage.pendingLaunch) preDriveStage.pendingLaunch = { kind: 'course', cid: 'shuto' };
             preDriveStage.pendingLaunch.spawnId = spId;
             preDriveStage.step = 'time';
@@ -1474,7 +1485,7 @@ var menuActive = true;
             return;
           }
         } else if (preDriveStage.step === 'time') {
-          preDriveStage.step = (preDriveStage.pendingLaunch && preDriveStage.pendingLaunch.cid === 'shuto') ? 'shuto_spawn' : 'course';
+          preDriveStage.step = (['shuto','r10'].includes(preDriveStage.pendingLaunch?.cid)) ? 'shuto_spawn' : 'course';
           renderPreDriveStage();
           return;
         } else if (preDriveStage.step === 'shuto_spawn') {

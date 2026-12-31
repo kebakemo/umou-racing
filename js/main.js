@@ -32,6 +32,7 @@ import { updateCamera, updateSmoke, verifyOpen, perfStats, verifyUI, countSceneO
 import { FIXED_DT, MAX_STEPS_PER_FRAME, physicsAcc, lastTime, shadowFrameParity, recordTelemetryLogFrame, lastPowerRenderMs, ultraNaviCounter, telemetryState } from "./core/telemetry.js";
 import { stepMultiplayer, _simpleFpsEl, _sFpsFrames, _sFpsT0, multiplayerState } from "./network/multiplayer.js";
 
+import { routeGroup, updateR10 } from './tracks/r10/world.js';
 function animate(now) {
         requestAnimationFrame(animate);
         if (powerMode !== 'normal') {
@@ -178,6 +179,8 @@ function animate(now) {
         }
         skyUniforms.uTime.value = now * 0.001;
         skyDomeMesh.position.copy(camera.position);
+        if (activeWorld === 'r10') updateR10(camera,scene,now);
+        else routeGroup.visible = false;
         if (powerMode !== 'ultra') {
           valleyMistMesh.position.set(camera.position.x, renderPose.y - 6.0, camera.position.z);
         }
@@ -532,7 +535,7 @@ function animate(now) {
         try { new ResizeObserver(() => handleResize()).observe(document.documentElement); } catch (e) {}
       }
 
-      function finishInitialLoad() {
+      async function finishInitialLoad() {
         handleResize();
         try {
           const qp = new URLSearchParams(window.location.search || '');
@@ -542,10 +545,11 @@ function animate(now) {
           if (qp.get('play') === '1') {
             const cid = qp.get('course') || 'docks';
             const course = MENU_REGISTRY.courses[cid] || MENU_REGISTRY.courses.docks;
-            menuState.activeGameMode = cid === 'nring' ? 'timeattack' : 'drift';
+            menuState.activeGameMode = cid === 'nring' ? 'timeattack' : cid === 'r10' ? 'drive' : 'drift';
             menuState.selectedMenuCourse = cid;
             menuState.menuActive = false;
-            course.warp();
+            if (cid === 'r10') await course.warp(qp.get('spawn') || 'kajiki');
+            else course.warp();
             syncHudVisibilityForMenu();
           }
         } catch (e) {}

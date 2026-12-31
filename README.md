@@ -1,8 +1,14 @@
-# UMOU Racing · Open Beta v0.1.1
+# UMOU Racing · Open Beta v0.1.2
 
 [ブラウザでプレイ](https://kebakemo.github.io/umou-racing/) · [ドリフトコースですぐ走る](https://kebakemo.github.io/umou-racing/?play=1&course=circuit)
 
 WebGL 対応ブラウザで開きます。矢印キーや画面の操作パネルで走行できます。カメラは画面上の視点ボタンで切り替えます。オンライン対戦は PeerJS の接続サービスと参加者のネットワークに依存します。
+
+## 国道10号　鹿児島
+
+[姶良・森南から走る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=aira) · [加治木から全線を走る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=kajiki) · [7つの出発地点、再現範囲と出典](docs/route10.md)
+
+加治木駅前〜照国神社前の本線約23.8 kmを両方向に走行できます。「DRIVE」から選べます。車線幅・路面標示や信号周期は推定を含みます。地図データは [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL 1.0）、地形は国土地理院の標高タイルを加工しています。
 
 ## 開発
 
@@ -24,7 +30,7 @@ WebGL 対応ブラウザで開きます。矢印キーや画面の操作パネ�
 ## 確認手順
 
 - `npm test` で計時、路面、障害物、カメラの回帰テストを実行します。Node.js 22 以降を推奨します。
-- Python の Playwright と Chromium を用意し、サーバー起動後に `python3 tests/browser.py http://localhost:8000/` を実行します。描画ループを停止して内蔵29項目と7ワールドの加速、視点切替、描画データを確認します。高速の分岐壁とトンネル、ドラッグの折り返しも検証します。WIP は対象外です。
+- Python の Playwright と Chromium を用意し、サーバー起動後に `python3 tests/browser.py http://localhost:8000/` を実行します。描画ループを停止して内蔵29項目と8ワールドの加速、視点切替、描画データを確認します。高速の分岐壁とトンネル、ドラッグの折り返しも検証します。WIP は対象外です。
 - 描画と操作は実ブラウザでも確認してください。内蔵テスト5の定常円旋回はベース版から警告が残っています。RWDで一定アクセルと舵角を与えたときの旋回半径とヨーレート変動が目標範囲を外れます。
 
 ニュルニュルの中心線データ © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL）。ライブラリの許諾文は vendor/ を参照してください。

@@ -19,7 +19,8 @@ import { warpToBayline } from "../ai/traffic.js";
 import { shutoWorldGroup } from "./shuto.js";
 import { warpToShuto } from "./spawn.js";
 import { warpToGridmap } from "./gridmap.js";
-import { syncWorldVisibilityAndPanels, warpToDriftCircuit, warpToTouge, warpToCorkscrew, warpToNring } from "./manager.js";
+import { road } from "./r10/road.js";
+import { syncWorldVisibilityAndPanels, warpToR10, warpToDriftCircuit, warpToTouge, warpToCorkscrew, warpToNring } from "./manager.js";
 import { spatialWarpPending, hudState } from "../ui/hud.js";
 import { menuActive, menuState } from "../ui/menu.js";
 import { renderTuningDrawer } from "../ui/settings.js";
@@ -695,6 +696,7 @@ const customWorldGroup = new THREE.Group();
           mpState.pendingHostWarpFlag = true;
         }
         if (activeWorld === 'circuit') { warpToDriftCircuit(); return; }
+        if (activeWorld === 'r10') { return warpToR10(road.spawn); }
         if (activeWorld === 'touge') { warpToTouge(); return; }
         if (activeWorld === 'corkscrew') { warpToCorkscrew(); return; }
         if (activeWorld === 'wip_circuit') { warpToWipCircuit(); return; }

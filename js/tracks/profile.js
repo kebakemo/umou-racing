@@ -47,3 +47,15 @@ export function endStop(state,p,limit=RUNOUT-2.4) {
   state.vx-=loss*p.tx;
   state.vz-=loss*p.tz;
 }
+
+// Clip each painted dash to one road segment. A lap ends with a complete gap.
+export function dashSpans(start,end,length) {
+  const visible=[];
+  const pitch=length/Math.max(1,Math.round(length/9));
+  if(!(end>start && pitch>0))return visible;
+  for(let k=Math.floor(start/pitch);k*pitch<end;k++){
+    const from=Math.max(start,k*pitch),to=Math.min(end,(k+2/3)*pitch);
+    if(to-from>1e-6)visible.push([(from-start)/(end-start),(to-start)/(end-start)]);
+  }
+  return visible;
+}

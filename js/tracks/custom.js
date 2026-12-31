@@ -1,5 +1,5 @@
 import { fittings, point, runout, strip } from './structures.js';
-import { closedLength } from './profile.js';
+import { closedLength, dashSpans } from './profile.js';
 import "./manager.js";
 import { liveSetup, resetLiveSetupForCar, CAR_ENGINE_SPECS, computeTheoreticalGearMaxSpeeds, CAR_PARAMS } from "../physics/tire.js";
 import { scene, docksWorldGroup, circuitWorldGroup, tougeWorldGroup, corkscrewWorldGroup, activeWorld, rendererState } from "../graphics/renderer.js";
@@ -247,15 +247,21 @@ const customWorldGroup = new THREE.Group();
           railPos.push(nd.x - nd.nx * railW, nd.y - bR + 0.72, nd.z - nd.nz * railW);
           railPos.push(nd.x + nd.nx * railW, nd.y + bR, nd.z + nd.nz * railW);
           railPos.push(nd.x + nd.nx * railW, nd.y + bR + 0.72, nd.z + nd.nz * railW);
-          // Centerline dash
-          linePos.push(nd.x - nd.nx * 0.14, nd.y + 0.025, nd.z - nd.nz * 0.14);
-          linePos.push(nd.x + nd.nx * 0.14, nd.y + 0.025, nd.z + nd.nz * 0.14);
         }
         for (let j = 0; j < segCount; j++) {
           const a = j, b = customClosed ? ((j + 1) % N) : (j + 1);
           const ra = a * 2, rb = b * 2;
           roadIdx.push(ra, rb, ra + 1, ra + 1, rb, rb + 1);
-          if (Math.floor(j * Math.max(1,Math.round(segCount/3))*3/segCount) % 3 !== 2) lineIdx.push(ra, rb, ra + 1, ra + 1, rb, rb + 1);
+          const p=customNodes[a],q=customNodes[b];
+          for(const span of dashSpans(p.dist,b===0?customTotalLen:q.dist,customTotalLen)){
+            const offset=linePos.length/3;
+            for(const t of span)for(const x of [-.14,.14]){
+              const h=.025+.85*x*((1-t)*Math.sin(p.bank)+t*Math.sin(q.bank));
+              linePos.push(p.x+(q.x-p.x)*t+x*(p.nx+(q.nx-p.nx)*t),
+                p.y+(q.y-p.y)*t+h,p.z+(q.z-p.z)*t+x*(p.nz+(q.nz-p.nz)*t));
+            }
+            lineIdx.push(offset,offset+2,offset+1,offset+1,offset+2,offset+3);
+          }
           const wa = a * 4, wb = b * 4;
           railIdx.push(wa, wb, wa + 1, wa + 1, wb, wb + 1);
           railIdx.push(wa + 2, wa + 3, wb + 2, wa + 3, wb + 3, wb + 2);

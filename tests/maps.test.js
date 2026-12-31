@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { closedLength, crosses, driftFinish, endStop, hasKerb, lateralHeight, orientedBox, RUNOUT } from '../js/tracks/profile.js';
+import { closedLength, dashSpans, crosses, driftFinish, endStop, hasKerb, lateralHeight, orientedBox, RUNOUT } from '../js/tracks/profile.js';
 import { boxHit } from '../js/graphics/clearance.js';
 
 const line={x:0,z:0,tx:0,tz:1,nx:-1,nz:0,w:12};
@@ -58,4 +58,20 @@ test('斜めの障害物をカメラが横切らず、上方は遮らない',()=
   assert.equal(sweep(5),1);
   assert.equal(sweep(1),1);
   assert.ok(b.maxX>2.82 && b.minZ< -2.82);
+});
+
+test('OvalとTechの周回境界でも破線は約6 m、間隔は約3 m',()=>{
+  for(const [n,length] of [[490,1470.13],[607,1821.80],[711,1862.97]]){
+    const runs=[];
+    for(let i=0;i<n;i++){
+      for(const [a,b] of dashSpans(length*i/n,length*(i+1)/n,length)){
+        const x=(i+a)*length/n,y=(i+b)*length/n;
+        if(runs.length && Math.abs(runs.at(-1)[1]-x)<1e-6)runs.at(-1)[1]=y;
+        else runs.push([x,y]);
+      }
+    }
+    assert.equal(runs.length,Math.round(length/9));
+    assert.ok(runs.every(([x,y])=>Math.abs(y-x-6)<.02));
+    assert.ok(Math.abs(length-runs.at(-1)[1]-3)<.02);
+  }
 });

@@ -106,7 +106,7 @@ with sync_playwright() as driver:
             }
         }
     }""")
-    # Both directions, chunk turnover, all eight starts and tunnel clearance.
+    # Both directions, chunk turnover, all starts and tunnel clearance.
     print(page.evaluate("""async()=>{
         const {road,spots}=await import('./js/tracks/r10/road.js');
         const {updateR10,routeGroup}=await import('./js/tracks/r10/world.js');
@@ -126,7 +126,7 @@ with sync_playwright() as driver:
                 if(!camera.position.toArray().every(Number.isFinite))throw Error('R10 camera '+mode);
             }
             updateR10(camera,scene,500);
-            if(spot.id==='aira'){
+            if(spot.id==='aira'||spot.id==='school-return'){
                 const r=M.renderer.renderer;
                 M.input.setCameraMode('chase');
                 M.camera.updateCamera(1/60);

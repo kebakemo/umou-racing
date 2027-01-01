@@ -156,6 +156,21 @@ function updateCourseNavi() {
             }
           }
 
+          if(activeWorld==='r10'&&road.nodes.school){
+            const {index,rows}=road.nodes.school;
+            if(Math.abs(index-curIdx)<160){
+              const side=road.branch!==undefined;
+              const extra=side?road.nodes.slice(index-142,index+142):[road.nodes[index],...rows];
+              ctx.save();ctx.lineJoin='round';ctx.beginPath();
+              extra.forEach((n,k)=>{
+                const [u,v]=toNavi(n.x,n.z);
+                if(k)ctx.lineTo(u,v);else ctx.moveTo(u,v);
+              });
+              ctx.lineWidth=Math.max(6,scale*(side?18:7));ctx.strokeStyle='#64748b';ctx.stroke();
+              ctx.restore();
+              if(side){nodes=rows;curIdx=road.branch}
+            }
+          }
           const N = nodes.length;
           const step = activeWorld === 'nring' ? 2 : 1;
           const span = activeWorld === 'nring' ? 190 : activeWorld === 'touge' ? 90 : 140;

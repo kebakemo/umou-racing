@@ -131,12 +131,15 @@ export function resources(data){
       rect('#faf9ee','#203e74');g.font='bold 72px sans-serif';
       g.fillText(side<0?'←  P   駐車場':'駐車場   P  →',256,52,465);
     });
+    for(const [k,txt] of [['schoolZone','通 学 路'],['schoolEnd','走行区間ここまで']])put(k,()=>{
+      rect('#124875','#fffdf0');g.font='bold 62px sans-serif';g.fillText(txt,256,50,456);
+    });
     put('access',()=>{
       rect('#134d83','#f5f4e9');g.font='bold 66px sans-serif';g.fillText('入 口   ＩＮ',256,52,465);
     });
     for(const [i,,label] of data.shops)put('shop'+label,()=>{
       const colors=['#b62d1a','#074683','#087155','#dd5522','#233244'];
-      const brand={'すき家':'#c3241a','モスバーガー':'#136143','Eneos':'#ec4415','ほっともっと':'#c82919','メガネのヨネザワ':'#184a96'};
+      const brand={'すき家':'#c3241a','Honda Cars 鹿児島北 姶良店':'#bb202b','ダイハツ':'#ba211a','薩摩蒸氣屋':'#735339','セブン-イレブン':'#137959','モスバーガー':'#136143','Eneos':'#ec4415','ほっともっと':'#c82919','メガネのヨネザワ':'#184a96'};
       rect(brand[label]||colors[i%5],'#fffbf0');g.font='bold 63px sans-serif';g.fillText(label==='Eneos'?'ENEOS':label,256,52,465);
     });
   },2048,4096);

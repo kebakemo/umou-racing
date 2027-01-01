@@ -124,6 +124,7 @@ function branch(ctx,site,side,junction){
   for(let i=0;i<cuts.length-1;i++){
     const u=cuts[i],w=cuts[i+1],[a,b]=limits(u),[c,d]=limits(w);
     const h=u=>u>17?-.065*(u-17):0;
+    if(site.school&&side>0&&u>=endOfArm)break;
     let l=a,r=c;
     for(const knot of knots){
       const L=Math.min(b,Math.max(a,knot)),R=Math.min(d,Math.max(c,knot));
@@ -168,6 +169,7 @@ function branch(ctx,site,side,junction){
   const box=(u,h,d,w,height,depth,col)=>ctx.parts.box(...point(mast,u,h,d),w,height,depth,col,Math.atan2(mast.tx,mast.tz));
   junction(mast,box,B,1,ctx.res,ctx.board,ctx.chunk,site.index);
   // Visible limit for the short drivable approach. Cross streets are not through routes.
+  if(site.school&&side>0)return;
   const [lo,hi]=limits(endOfArm);
   for(let j=0;j<6;j++){
     const s=mix(lo,hi,(j+.5)/6);

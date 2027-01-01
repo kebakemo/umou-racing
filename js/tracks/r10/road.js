@@ -1,3 +1,4 @@
+import {compileSchool,schoolPoint,deck} from './schoolRoad.js';
 import {calibrate,sag,bankAt,resolveMouth} from './aira.js';
 // Route 10. Metres in a local east/south frame. Positive offset is to the
 // driver's right in the Kajiki -> Terukuni direction. Both directions share a surface.
@@ -5,6 +6,8 @@ export const spots=[
   ['kajiki','加治木駅前','網掛橋・帖佐方面',0,1],
   ['aira','森南','宮島北・白銀橋・重富方面',-45,1],
   ['miyajima','宮島北','森南・帖佐・加治木方面',42,-1],
+  ['school','姶良小入口','国道10号・鹿児島方面　右折で姶良小方面',-46,1],
+  ['school-return','姶良小入口','学校南側の公道から国道10号へ',0,-1],
   ['ikeshima','池島','白銀橋・帖佐・加治木方面',41,-1],
   ['wakimoto','脇元','重富・竜ヶ水・磯方面',-46,1],
   ['ryugamizu','竜ヶ水','海岸線・仙巌園方面',-56,1],
@@ -73,18 +76,25 @@ export function compile(data){
   for(const n of nodes){
     n.w=n.left+n.right;n.hw=n.w/2;n.mid=(n.left-n.right)/2;
   }
-  calibrate(data,nodes);
+  calibrate(data,nodes);compileSchool(nodes,data);
   return nodes;
 }
 export function startPose(data,nodes,id){
   const spot=spots.find(s=>s.id===id)||spots[0];
   const {dir,delta,place}=spot;
+  if(id==='school-return'){
+    const branch=nodes.school.rows.length-33,n=nodes.school.rows[branch];
+    const [x,y,z]=deck(n,1.63);
+    return {index:nodes.school.index,branch,dir,x,y,z,yaw:Math.atan2(-n.tx,-n.tz)};
+  }
   const index=clamp(data.names[place]+delta,7,nodes.length-8),p=nodes[index];
   const count=dir>0?p.f:p.b;
   const lateral=-dir*(p.hw-p.verge-(p.lane??((p.hw+dir*p.mid-p.island-p.verge)/count))/2);
   return {index,dir,x:p.x+lateral*p.nx,z:p.z+lateral*p.nz,y:p.y+sag(lateral,p.fall||0),yaw:Math.atan2(dir*p.tx,dir*p.tz)};
 }
 export function locate(nodes,idx,x,z){
+  const side=schoolPoint(nodes,idx,x,z);
+  if(side)return side;
   let best=Infinity,k=idx;
   function check(i){
     const p=nodes[i],d=(p.x-x)**2+(p.z-z)**2;
@@ -108,13 +118,20 @@ export function locate(nodes,idx,x,z){
 export function driveR10(st,resolve,follow,dt){
   const ns=road.nodes,q=locate(ns,road.index,st.x,st.z);
   const {k,cx,cz,nx,nz,y,slope,hw,mid,island,lat}=q;
-  road.index=k;
+  road.index=k;road.branch=q.branch;
   const n=ns[k];
   const dot=Math.sin(st.yaw)*nz-Math.cos(st.yaw)*nx;
   if(Math.abs(dot)>.48)road.dir=Math.sign(dot);
   let lo=-hw,hi=hw;
   const s=n.site?q.dist-n.site.origin:0;
-  const mouth=n.site&&Math.abs(s)<26&&Math.abs(lat)>hw-3;
+  const mouth=q.branch===undefined&&n.site&&Math.abs(s)<(n.site.school?35:26)&&Math.abs(lat)>hw-3;
+  if(q.branch!==undefined){
+    const end=ns.school.rows.at(-1);
+    const past=(st.x-end.x)*end.tx+(st.z-end.z)*end.tz+2.65;
+    const loss=Math.max(0,st.vx*end.tx+st.vz*end.tz-Math.sqrt(Math.max(0,-past*17)));
+    st.x-=Math.max(0,past)*end.tx;st.z-=Math.max(0,past)*end.tz;
+    st.vx-=loss*end.tx;st.vz-=loss*end.tz;
+  }
   if(island>0){
     if(lat<mid)hi=mid-island;else lo=mid+island;
   }

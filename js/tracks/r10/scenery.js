@@ -1,3 +1,5 @@
+import {setback} from './schoolRoad.js';
+import {schoolMesh} from './schoolMesh.js';
 import {frontage,station} from './frontage.js';
 import {building,tagShops} from './architecture.js';
 import {point as at,seed} from './materials.js';
@@ -11,6 +13,7 @@ function footprint(ctx,i,coords,levels,house){
     const x=coords[k],z=coords[k+1],h=ground(x,z);
     const d=(x-p.x)*p.nx+(z-p.z)*p.nz;
     if(Math.abs(d)<p.hw+1.6)return;
+    if(!levels&&ns.school&&d>19&&Math.abs(i-ns.school.index)<148&&ns.school.rows.some(r=>Math.hypot(x-r.x,z-r.z)<6))return;
     y=Math.max(h,y);base=Math.min(h,base);ring.push([x,h,z]);
   }
   const h=levels*3.3+.45,roof=y+h;
@@ -41,8 +44,11 @@ function footprint(ctx,i,coords,levels,house){
 
 export function indexScenery(data,ns){
   const start=data.names['森南'],end=data.names['宮島北'];
-  ns.forEach((n,i)=>{n.district=i>=start-100&&i<=end+100});
-  for(const [i,levels,...coords] of data.build)(ns[i].buildings??=[]).push({levels,coords});
+  ns.forEach((n,i)=>{n.district=(i>=start-100&&i<=end+100)||Math.abs(i-data.names['姶良小入口'])<106});
+  for(const [i,levels,...poly] of data.build){
+    const coords=ns.school&&Math.abs(i-ns.school.index)<148?setback(ns.school.rows,poly,7.45):poly;
+    (ns[i].buildings??=[]).push({levels,coords});
+  }
   for(const [i,...coords] of data.parking)(ns[i].lots??=[]).push(coords);
   for(const [i,off,label] of data.shops)(ns[i].shops??=[]).push({off,label});
   tagShops(ns);
@@ -72,6 +78,7 @@ function railway(ctx,a,b){
 export function scenery(ctx,i,box){
   const {ns,B,board,ground,parts}=ctx,p=ns[i],q=ns[i+1];
   if(p.site?.index===i)frontage(ctx,p.site);
+  if(i===ns.school?.index)schoolMesh(ctx);
   if(p.site&&p.site===q.site){
     // The DEM is lowered under the road. Extend level forecourts over
     // the excavated margin, then taper back to the original terrain.
@@ -201,7 +208,7 @@ export function scenery(ctx,i,box){
     if(p.site){
       const fuel=label==='Eneos';
       const d=fuel?-6:label==='すき家'?-2:j*7.8,top=fuel?7.3:j?5.12:6.4;
-      const x=side*(fuel?13.46:label==='すき家'?13.65:15.65+j*2.36);
+      const x=side*(fuel?13.46:label==='すき家'?13.65:p.site.school?12.9:15.65+j*2.36);
       box(x,top*.5,d,.25,top+.65,.25,0x666869);
       box(x,top,d,4.36,1.68,.32,0x686e70);
       box(x,top-1.26,d,3.8,.76,.24,0xebe8e3);

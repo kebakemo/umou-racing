@@ -4,6 +4,11 @@ import {section} from './airaMesh.js';
 // Parking layout and non-interactive vehicles are illustrative. All offsets
 // are outside both the walking path and the short drivable side streets.
 export const sites={
+  '姶良小入口':{
+    rows:[[-19,-34,6],[16.1,-43,8],[-23,13,5],[19,55,5],[16,80,7]],
+    hedges:[[-13,-27,9],[13,-31,12],[13,55,9],[13,97,11]],
+    trees:[[-14,-24],[14,-17],[-14,19],[14,60],[14,98]]
+  },
   '森南':{
     rows:[[-17,-46,4],[17,-62,5],[16,26,4],[-17.6,22,3],[-21,47,6],[15,53,4]],
     hedges:[[-13,-42,7],[13,-62,9],[-13,31,6],[13,39,11],[-13,53,14]],
@@ -24,7 +29,7 @@ function plot(ctx,site,s,x){
   return {pt,box,p};
 }
 
-function parked(ctx,plot,key){
+export function parked(ctx,plot,key){
   const {box,pt}=plot,{B}=ctx;
   const paint=[0xf1f2ed,0xc2c6cc,0x3e4855,0xe8eaed,0x733a3c,0x355377,0xeeeeea,0xbfc5c7][Math.floor(seed(key)*8)];
   const tall=seed(key+207)<.35,h=tall?1.72:1.44,glass=0x677882;
@@ -63,7 +68,7 @@ function parked(ctx,plot,key){
   box(face*1.97,.39,0,.04,.23,.84,0x282e32);
   for(const u of [-1,1])box(u*1.997,.445,0,.032,.15,.32,tall?0xe8be51:0xe9e8df);
 }
-function plant(ctx,pt,x,y,z,r,key){
+export function plant(ctx,pt,x,y,z,r,key){
   const tone=[0xbed3a0,0xe0df9e,0xbaced1,0xe5efc1][key%4];
   for(const a of [key,key+1.57]){
     const u=r*Math.sin(a),v=r*Math.cos(a);

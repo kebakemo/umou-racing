@@ -62,5 +62,6 @@
   "fine28273-13335": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28273/13335.txt",
   "fine28273-13336": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28273/13336.txt",
   "fine28274-13335": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28274/13335.txt",
-  "fine28274-13336": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28274/13336.txt"
+  "fine28274-13336": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28274/13336.txt",
+  "school-ways": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A40%5D%3B%28way%5Bhighway%5D%2831.7216%2C130.6177%2C31.7248%2C130.6227%29%3Bway%5Bbuilding%5D%2831.7219%2C130.6179%2C31.7244%2C130.6206%29%3Bway%5Bleisure%5D%2831.7219%2C130.6179%2C31.7244%2C130.6206%29%3Bway%5Bwaterway%5D%2831.7219%2C130.6179%2C31.7244%2C130.6227%29%3Bway%5Bbarrier%5D%2831.7219%2C130.6179%2C31.7244%2C130.6206%29%3Bway%28608364798%29%3B%29%3Bout%20geom%3B"
 }

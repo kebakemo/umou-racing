@@ -28,14 +28,15 @@ for order in (range(1,len(s)),range(len(s)-2,-1,-1)):
 elev=gs(elev,5)
 # Use the carriageway median of DEM5A samples in central Aira.
 # Fade out before the coarser DEM takes over. Do not bake buildings into the deck.
-focus=(s>3950)&(s<4920)
-heights=np.stack([ht(c[focus]+d*norm[focus],15) for d in [-5,0,5]])
-heights[heights<=0]=np.nan
-fine=np.nanmedian(heights,axis=0)
-if not np.all(np.isfinite(fine)):raise ValueError("Check DEM5A coverage for Aira")
-fine=gs(median_filter(fine,11),10)
-blend=np.clip(np.minimum(s[focus]-3950,4920-s[focus])/155,0,1)
-elev[focus]+=(fine-elev[focus])*blend**2*(3-2*blend)
+for lo,hi in [(3950,4920),(5120,5740)]:
+    focus=(s>lo)&(s<hi)
+    heights=np.stack([ht(c[focus]+d*norm[focus],15) for d in [-5,0,5]])
+    heights[heights<=0]=np.nan
+    fine=np.nanmedian(heights,axis=0)
+    if not np.all(np.isfinite(fine)):raise ValueError("Check DEM5A coverage for Aira")
+    fine=gs(median_filter(fine,11),10)
+    blend=np.clip(np.minimum(s[focus]-lo,hi-s[focus])/155,0,1)
+    elev[focus]+=(fine-elev[focus])*blend**2*(3-2*blend)
 # Coordinates for all other geometry are relative to the same sampled section.
 def near(p):
     d,j=tree.query(p)
@@ -161,8 +162,64 @@ for aa,bb in [(548,613),(2993,3173),(6095,6167),(6748,6765),(21657,21689)]:
 # so no coarse DEM triangle crosses either portal.
 inside=(s[ix]>20548)&(s[ix]<20932)
 local[inside & (distances<24)]=level[inside & (distances<24)]
+# Public approach from R10 to the street south of Aira Elementary.
+# Do not route through the school grounds. Sample heights on the street.
+area={w['id']:w for w in elements('school-ways')}
+def shape(w):return np.array([xy(p) for p in w['geometry']])
+approach=shape(area[124040417])[::-1]
+chain=np.r_[0,np.cumsum(np.linalg.norm(np.diff(approach,axis=0),axis=1))]
+drive=gs(interp(chain,approach,np.arange(0,337,1)),3,axis=0,mode='nearest')
+streetY=gs(median_filter(ht(drive,15),11),10)
+if not np.isfinite(streetY).all():raise ValueError('Check DEM5A school street tiles')
+streetTree=cKDTree(drive)
+offset,ix2=streetTree.query(points)
+inside=offset<27
+local[inside]=np.minimum(local[inside],streetY[ix2[inside]]-.72)
+# Keep all 16 m grid triangles under the school yard. Grow the outline
+# by a cell diagonal so triangles with no interior vertex are also covered.
+outline=shape(area[608364798])
+field=(points[:,0]>outline[:,0].min()-23)&(points[:,0]<outline[:,0].max()+23)
+field&=(points[:,1]>outline[:,1].min()-23)&(points[:,1]<outline[:,1].max()+23)
+ids=np.flatnonzero(field)
+delta=points[ids]
+cover=np.zeros(len(ids),dtype=bool)
+margin=cover.copy()
+for a,b in zip(outline,outline[1:]):
+    v=b-a
+    if v[1]:
+        cover^=((delta[:,1]>a[1])!=(delta[:,1]>b[1]))&(delta[:,0]<a[0]+(delta[:,1]-a[1])*v[0]/v[1])
+    t=np.clip((delta-a)@v/max(.001,v@v),0,1)
+    margin|=np.linalg.norm(delta-a-t[:,None]*v,axis=1)<23
+ids=ids[cover|margin]
+local[ids]=np.minimum(local[ids],10.3)
+school=dict(level=10.53,road=np.column_stack([drive,streetY]).round(3).tolist(),
+            boundary=outline[:-1].round(2).tolist(),campus=[],houses=[],streets=[])
+for w in area.values():
+    if w['tags'].get('highway') in ('residential','unclassified','tertiary') and w['id']!=124040417:
+        # Clip scenic streets before the drivable pavement and its shoulders.
+        line=shape(w)
+        chain=np.r_[0,np.cumsum(np.linalg.norm(np.diff(line,axis=0),axis=1))]
+        line=interp(chain,line,np.linspace(0,chain[-1],int(chain[-1]/3)+2))
+        valid=(streetTree.query(line)[0]>10)&(tree.query(line)[0]>50)&(np.linalg.norm(line-[875,-6420],axis=1)<305)
+        for indices in np.split(np.arange(len(line)),np.flatnonzero(np.diff(valid))+1):
+            if len(indices)>1 and valid[indices[0]]:
+                school['streets'].append(line[indices].round(2).tolist())
+    if 'building' not in w['tags']:continue
+    poly=shape(w)[:-1]
+    if len(poly)<3:continue
+    if w['tags']['building']=='school':
+        school['campus'].append([w['id'],poly.round(2).tolist()])
+    elif abs(near(poly.mean(axis=0))[1])>130:
+        school['houses'].append(poly.round(2).tolist())
+for w in elements('aira-bldg'):
+    if w['id'] in area:continue
+    poly=shape(w)[:-1]
+    if len(poly)<3:continue
+    centre=poly.mean(axis=0)
+    if np.linalg.norm(centre-[875,-6420])<265 and abs(near(centre)[1])>130:
+        school['houses'].append(poly.round(2).tolist())
 terrain=[[int(x),int(z),*row]for (x,z),row in zip(keys,(local*10).round().astype(int).reshape(-1,289).tolist())]
-out=dict(route=np.round(np.column_stack([c,elev,gs(dr,4)]),2).tolist(),lanes=lanes,names=names,
+out=dict(school=school,route=np.round(np.column_stack([c,elev,gs(dr,4)]),2).tolist(),lanes=lanes,names=names,
     signals=sig,cross=cross,arms=arms,bridges=bridges,build=build,shops=shops,rail=rail,poles=poles,parking=parking,
     terrain=terrain,attribution='© OpenStreetMap contributors, ODbL 1.0 / 国土地理院 標高タイルを加工')
 # Distant relief, including Sakurajima, sampled on a 125 m grid.

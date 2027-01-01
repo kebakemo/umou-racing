@@ -96,7 +96,7 @@ export function building(ctx,n,ring,house,tint,key){
   const sign=Math.sign(edges.reduce((s,e)=>s+e.x*e.v-e.z*e.u,0))||1;
   const tile=shop?0xfdf7ef:tint;
   const dark=[0x4c5154,0x374551,0x6c6259,0x545b60][Math.floor(seed(id+3)*4)];
-  const accent=label==='すき家'?0xc52a20:label==='モスバーガー'?0x28714d:0x1f537a;
+  const accent=label?.includes('Honda')||label==='ダイハツ'?0xb62224:label==='薩摩蒸氣屋'?0x7d5138:label==='セブン-イレブン'?0x187446:label==='すき家'?0xc52a20:label==='モスバーガー'?0x28714d:0x1f537a;
   const hip=home&&main.len>5&&main.len<21;
   const mesh=B.elevation;
   const eave=ring.map(([x,,z])=>[x,roof,z]);
@@ -125,6 +125,10 @@ export function building(ctx,n,ring,house,tint,key){
     if(shop){
       block(len/2,span-.73,.25,len+.21,.94,.64,accent);
       block(len/2,span-1.12,.58,len,.075,.08,0xffca67);
+      if(label==='セブン-イレブン'){
+        block(len/2,span-.43,.58,len,.19,.08,0xf17b27);
+        block(len/2,span-.69,.58,len,.09,.08,0xd6412e);
+      }
       if(front&&len>5){
         const [a,,b]=v(len/2,0,3);
         ctx.res.field?.pool(a,b,17,true);

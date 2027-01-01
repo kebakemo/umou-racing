@@ -1,10 +1,11 @@
-// A metre per texel is sufficient for diffuse spill. Project the lamp and
-// storefront locations into one small field, shared by both junctions and
+// Two metres per texel is sufficient for diffuse spill. Project the lamp and
+// storefront locations into one small field, shared by the junctions and
 // all camera views. No point-light loop or offscreen pass is needed.
 export function streetLightField(center,materials){
-  const side=1024,canvas=document.createElement('canvas');
-  canvas.width=canvas.height=side;
+  const side=2048,canvas=document.createElement('canvas');
+  canvas.width=canvas.height=side/2;
   const ctx=canvas.getContext('2d'),seen=new Set();
+  ctx.scale(.5,.5);
   const map=new THREE.CanvasTexture(canvas);
   map.flipY=false;map.generateMipmaps=false;map.minFilter=THREE.LinearFilter;
   const offset=new THREE.Vector2(center.x-side/2,center.z-side/2);
@@ -33,7 +34,7 @@ export function streetLightField(center,materials){
       shader.fragmentShader='varying vec3 plotPosition;uniform float streetLevel;uniform sampler2D lightField;uniform vec2 fieldOrigin;\n'+
         shader.fragmentShader.replace('#include <tonemapping_fragment>',`
           if(streetLevel>.001){
-            vec3 light=texture2D(lightField,(plotPosition.xz-fieldOrigin)/1024.).rgb;
+            vec3 light=texture2D(lightField,(plotPosition.xz-fieldOrigin)/2048.).rgb;
             gl_FragColor.rgb+=streetLevel*diffuseColor.rgb*light*${instanced?'.39':'.68'};
             ${windows?`
               vec2 moduleUV=vec2(vUv.x,1.-vUv.y)*4.;

@@ -10,7 +10,10 @@ export const junctions=[
    arms:[[-18.4,19.8,11.1,14.3,.28,10.3],[-20.4,17.6,12.9,15.5,-.36,9.2]]},
   {name:'宮島北',start:-108,end:106,shift:-.12,half:9.48,walk:3.1,
    cross:[-15.85,15.75],skew:[-.023,.022],stop:[-19.65,19.9],taper:[-83,76],
-   red:[],arms:[[-13.4,14.1,7.7,8.9,.058,8.1],[-13.3,13.8,6.3,8.7,-.095,7.5]]}
+   red:[],arms:[[-13.4,14.1,7.7,8.9,.058,8.1],[-13.3,13.8,6.3,8.7,-.095,7.5]]},
+  {name:'姶良小入口',start:-110,end:176,shift:0,half:9.55,walk:2.52,school:true,
+   cross:[-15.8,28.65],skew:[-.014,.018],stop:[-19.7,32.65],taper:[-87,93],
+   red:[],arms:[[-12.6,9.2,6.8,6.6,-.49,4.1],[4.7,23.6,4.4,5.7,.552,5.7]]}
 ];
 const clip=x=>Math.max(0,Math.min(1,x));
 const ease=x=>clip(x)**2*(3-2*clip(x));
@@ -48,7 +51,7 @@ export function resolveMouth(site,q,resolve){
     const d=dist+40;
     resolve(q.cx+q.nx*q.lat-x*d,q.cz+q.nz*q.lat-z*d,x,z,d,40,0,false,true);
   };
-  if(u>endOfArm-3)wall(1,0,u-endOfArm);
+  if(u>endOfArm-3&&!(site.school&&side>0))wall(1,0,u-endOfArm);
   for(const arc of site.corners[side<0?0:1]){
     let best=9,nearest;
     for(const e of arc){

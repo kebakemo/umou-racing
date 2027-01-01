@@ -19,7 +19,7 @@ async function prepare(scene){
   annotate(map,ns);indexScenery(map,ns);
   res=resources(map);
   sky=await loadFinishes(routeGroup,res.materials);
-  const mid=Math.round((map.names['森南']+map.names['宮島北'])/2);
+  const mid=Math.round((map.names['森南']+map.names['姶良小入口'])/2);
   res.field=streetLightField(ns[mid],res.materials);
   land=relief(routeGroup,map,res.materials.terrain);
   road.nodes=ns;road.places=Object.entries(map.names).sort((a,b)=>a[1]-b[1]);
@@ -81,7 +81,7 @@ export async function loadR10(scene,id,onStep){
   }
   onStep?.({pct:65,detail:'車線・交差点・沿道を生成中',step:'2/2'});
   const pose=startPose(data,road.nodes,id);
-  road.index=pose.index;road.dir=pose.dir;road.spawn=spots.some(s=>s.id===id)?id:'kajiki';
+  road.index=pose.index;road.branch=pose.branch;road.dir=pose.dir;road.spawn=spots.some(s=>s.id===id)?id:'kajiki';
   stream();
   return pose;
 }
@@ -93,6 +93,14 @@ function navigation(){
   const m=Math.round(Math.abs(nodes[i].dist-n.dist)/5)*5;
   const main=document.getElementById('r10-route'),sub=document.getElementById('r10-next');
   const a='国道10号　'+dest+' 方面',b=distance<9?'区間終点 ・ 折り返し':next+'　'+(m<1000?m+' m':(m/1000).toFixed(1)+' km');
+  if(road.branch!==undefined){
+    const path=nodes.school.rows,d=path[road.branch].dist;
+    const fromRoad=dir>0?'姶良小学校方面':'国道10号方面';
+    const info=(dir>0?'走行区間の終点':'姶良小入口')+'　'+5*Math.round((dir>0?path.at(-1).dist-d:d)/5)+' m';
+    if(main&&main.textContent!==fromRoad)main.textContent=fromRoad;
+    if(sub&&sub.textContent!==info)sub.textContent=info;
+    return;
+  }
   if(main&&main.textContent!==a)main.textContent=a;
   if(sub&&sub.textContent!==b)sub.textContent=b;
 }

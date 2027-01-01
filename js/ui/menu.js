@@ -1272,7 +1272,7 @@ var menuActive = true;
         if (!box) return;
         const kagoshima = preDriveStage.pendingLaunch?.cid === 'r10';
         const spots = kagoshima ? r10Spots.map(s => ({
-          ...s,title:s.place,tag:s.dir > 0 ? '鹿児島方面' : '加治木方面'
+          ...s,title:s.id==='school-return'?'姶良小学校南側':s.place,tag:s.id==='school-return'?'国道10号方面':s.dir > 0 ? '鹿児島方面' : '加治木方面'
         })) : [
           { id: 'pa1',       title: 'ウモウ PA (第1パーキング)',     sub: 'PA駐車場内から本線(外回り)へ合流してスタート', tag: '標準 / PA1' },
           { id: 'main_in',   title: '本線 内回り (反対車線)',        sub: '2層高架・対向12kmの本線内回りからスタート',   tag: '反対車線 / INBOUND' },

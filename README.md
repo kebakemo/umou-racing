@@ -1,4 +1,4 @@
-# UMOU Racing · Open Beta v0.1.2
+# UMOU Racing · Open Beta v0.1.3
 
 [ブラウザでプレイ](https://kebakemo.github.io/umou-racing/) · [ドリフトコースですぐ走る](https://kebakemo.github.io/umou-racing/?play=1&course=circuit)
 
@@ -6,9 +6,9 @@ WebGL 対応ブラウザで開きます。矢印キーや画面の操作パネ�
 
 ## 国道10号　鹿児島
 
-[姶良・森南から走る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=aira) · [加治木から全線を走る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=kajiki) · [7つの出発地点、再現範囲と出典](docs/route10.md)
+[姶良・森南から走る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=aira) · [宮島北から森南へ戻る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=miyajima) · [加治木から全線を走る](https://kebakemo.github.io/umou-racing/?play=1&course=r10&spawn=kajiki) · [8つの出発地点、再現範囲と出典](docs/route10.md)
 
-加治木駅前〜照国神社前の本線約23.8 kmを両方向に走行できます。「DRIVE」から選べます。車線幅・路面標示や信号周期は推定を含みます。地図データは [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL 1.0）、地形は国土地理院の標高タイルを加工しています。
+加治木駅前〜照国神社前の本線約23.8 kmを両方向に走行できます。「DRIVE」から選べます。森南と宮島北では国土地理院のオルソ画像を参照し、交差点の形状と路面標示を個別に調整しました。車線幅・路面標示や信号周期は推定を含みます。地図データは [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright)（ODbL 1.0）、地形は国土地理院の標高タイルを加工しています。
 
 ## 開発
 

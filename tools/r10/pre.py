@@ -23,7 +23,7 @@ def ht(p,z=14):
  Y=(1-np.arcsinh(np.tan(np.radians(lat)))/np.pi)/2*(1<<z)
  out=np.full(len(p),np.nan)
  for x,y in set(zip(X.astype(int),Y.astype(int))):
-  fn=pathlib.Path(f'hi{x}-{y}' if z==14 else f'd{x}{y}')
+  fn=pathlib.Path(f'fine{x}-{y}' if z==15 else f'hi{x}-{y}' if z==14 else f'd{x}{y}')
   if not fn.exists():continue
   grid=np.loadtxt(io.StringIO(fn.read_text().replace('e','-10')),delimiter=',')
   m=(X>=x)&(X<x+1)&(Y>=y)&(Y<y+1)

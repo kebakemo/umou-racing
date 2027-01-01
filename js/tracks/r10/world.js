@@ -75,11 +75,16 @@ function navigation(){
   if(main&&main.textContent!==a)main.textContent=a;
   if(sub&&sub.textContent!==b)sub.textContent=b;
 }
+// Two seconds of all-red clearance in both transitions.
+export function signalColour(t,crossTraffic){
+  if(crossTraffic)return t<41?2:t<62?0:t<65?1:2;
+  return t<36?0:t<39?1:2;
+}
 export function updateR10(camera,scene,now){
   if(!data||!routeGroup.visible)return;
   stream();land.update(camera,scene);navigation();
   for(const g of chunks.values())for(const m of g.userData.lights){
     const t=(now/1000+m.userData.signalPhase)%67;
-    m.material=res.lights[t<36?0:t<39?1:2];
+    m.material=res.lights[signalColour(t,m.userData.crossTraffic)];
   }
 }

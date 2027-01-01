@@ -105,7 +105,7 @@ with sync_playwright() as driver:
             }
         }
     }""")
-    # Both directions, chunk turnover, all seven starts and tunnel clearance.
+    # Both directions, chunk turnover, all eight starts and tunnel clearance.
     print(page.evaluate("""async()=>{
         const {road,spots}=await import('./js/tracks/r10/road.js');
         const {updateR10,routeGroup}=await import('./js/tracks/r10/world.js');
@@ -139,7 +139,7 @@ with sync_playwright() as driver:
                 Object.assign(s,{x,z,y:n.y,yaw:Math.atan2(dir*n.tx,dir*n.tz),vx:0,vz:0,
                                  yawRate:0,prevRoadYValid:false,physY:n.y,vy:0,airborne:false});
                 M.player.stepPhysics(1/240);
-                if(!(Math.hypot(s.x-x,s.z-z)<.15&&Math.abs(s.y-n.y)<.1&&Math.abs(i-road.index)<=1))
+                if(!(Math.hypot(s.x-x,s.z-z)<.15&&Math.abs(s.y-(n.y-(n.fall||0)*(Math.hypot(d,.65)-.65)))<.03&&Math.abs(i-road.index)<=1))
                     throw Error('Route 10 road contact '+i+' '+JSON.stringify([x,z,s.x,s.z,s.y,n.y,road.index]));
                 if(n.tunnel && i%8===4){
                     Object.assign(M.vehicle.renderPose,s);
@@ -151,9 +151,11 @@ with sync_playwright() as driver:
                 samples++;
             }
         }
+        const {testAira}=await import('./tests/aira.js');
+        const runs=await testAira();
         M.manager.warpToTouge();
         if(routeGroup.visible)throw Error('Route stayed visible');
-        return 'Route 10: '+spots.length+' spawns, '+samples+' road contact checks';
+        return 'Route 10: '+spots.length+' spawns, '+samples+' road contact checks, continuous runs '+JSON.stringify(runs);
     }"""))
     browser.close()
     assert not errors, errors

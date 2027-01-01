@@ -1,8 +1,10 @@
+import {calibrate,sag,bankAt,resolveMouth} from './aira.js';
 // Route 10. Metres in a local east/south frame. Positive offset is to the
 // driver's right in the Kajiki -> Terukuni direction. Both directions share a surface.
 export const spots=[
   ['kajiki','加治木駅前','網掛橋・帖佐方面',0,1],
   ['aira','森南','宮島北・白銀橋・重富方面',-45,1],
+  ['miyajima','宮島北','森南・帖佐・加治木方面',42,-1],
   ['ikeshima','池島','白銀橋・帖佐・加治木方面',41,-1],
   ['wakimoto','脇元','重富・竜ヶ水・磯方面',-46,1],
   ['ryugamizu','竜ヶ水','海岸線・仙巌園方面',-56,1],
@@ -71,6 +73,7 @@ export function compile(data){
   for(const n of nodes){
     n.w=n.left+n.right;n.hw=n.w/2;n.mid=(n.left-n.right)/2;
   }
+  calibrate(data,nodes);
   return nodes;
 }
 export function startPose(data,nodes,id){
@@ -78,8 +81,8 @@ export function startPose(data,nodes,id){
   const {dir,delta,place}=spot;
   const index=clamp(data.names[place]+delta,7,nodes.length-8),p=nodes[index];
   const count=dir>0?p.f:p.b;
-  const lateral=-dir*(p.hw-p.verge-(p.hw+dir*p.mid-p.island-p.verge)/(count*2));
-  return {index,dir,x:p.x+lateral*p.nx,z:p.z+lateral*p.nz,y:p.y,yaw:Math.atan2(dir*p.tx,dir*p.tz)};
+  const lateral=-dir*(p.hw-p.verge-(p.lane??((p.hw+dir*p.mid-p.island-p.verge)/count))/2);
+  return {index,dir,x:p.x+lateral*p.nx,z:p.z+lateral*p.nz,y:p.y+sag(lateral,p.fall||0),yaw:Math.atan2(dir*p.tx,dir*p.tz)};
 }
 export function locate(nodes,idx,x,z){
   let best=Infinity,k=idx;
@@ -92,11 +95,14 @@ export function locate(nodes,idx,x,z){
   const n=nodes[k];
   const j=clamp((x-n.x)*n.tx+(z-n.z)*n.tz<0?k-1:k,0,nodes.length-2);
   const a=nodes[j],b=nodes[j+1],dx=b.x-a.x,dz=b.z-a.z,l=b.dist-a.dist;
-  const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(l*l),0,1);
+  const t=clamp(((x-a.x)*dx+(z-a.z)*dz)/(dx*dx+dz*dz),0,1);
   const cx=mix(a.x,b.x,t),cz=mix(a.z,b.z,t);
   let nx=mix(a.nx,b.nx,t),nz=mix(a.nz,b.nz,t);
   const len=Math.hypot(nx,nz);nx/=len;nz/=len;
-  return {k,cx,cz,nx,nz,y:mix(a.y,b.y,t),slope:(b.y-a.y)/l,lat:(x-cx)*nx+(z-cz)*nz,
+  const lat=(x-cx)*nx+(z-cz)*nz,fall=mix(a.fall||0,b.fall||0,t);
+  const y=mix(a.y,b.y,t)+sag(lat,fall);
+  const slope=(b.y-a.y+sag(lat,(b.fall||0)-(a.fall||0)))/l;
+  return {k,cx,cz,nx,nz,y,slope,lat,bank:bankAt(lat,fall),
     hw:mix(a.hw,b.hw,t),mid:mix(a.mid,b.mid,t),island:mix(a.island,b.island,t),dist:a.dist+t*l};
 }
 export function driveR10(st,resolve,follow,dt){
@@ -107,14 +113,21 @@ export function driveR10(st,resolve,follow,dt){
   const dot=Math.sin(st.yaw)*nz-Math.cos(st.yaw)*nx;
   if(Math.abs(dot)>.48)road.dir=Math.sign(dot);
   let lo=-hw,hi=hw;
+  const s=n.site?q.dist-n.site.origin:0;
+  const mouth=n.site&&Math.abs(s)<26&&Math.abs(lat)>hw-3;
   if(island>0){
     if(lat<mid)hi=mid-island;else lo=mid+island;
   }
   const center=(lo+hi)*.5;
-  resolve(cx+center*nx,cz+center*nz,nx,nz,lat-center,(hi-lo)*.5,0);
+  if(mouth){
+    // Seed the camera rail even when neither corner touches the car.
+    resolve(cx,cz,nx,nz,lat,hw+20,0,false,false);
+    resolveMouth(n.site,q,resolve);
+  }else resolve(cx+center*nx,cz+center*nz,nx,nz,lat-center,(hi-lo)*.5,0);
   if(st.cameraRail){
     // Low medians don't occlude the view.
-    Object.assign(st.cameraRail,{cx,cz,halfW:hw,isTunnel:!!(n.tunnel||ns[k-2]?.tunnel||ns[k+2]?.tunnel),y,roof:5.15});
+    Object.assign(st.cameraRail,{cx,cz,nx,nz,wallL:true,wallR:true,
+      halfW:mouth?Math.max(hw,Math.abs(lat)+1.25):hw,isTunnel:!!(n.tunnel||ns[k-2]?.tunnel||ns[k+2]?.tunnel),y,roof:5.15});
   }
   for(const sign of [-1,1]){
     const e=sign>0?ns.at(-1):ns[0];
@@ -125,5 +138,5 @@ export function driveR10(st,resolve,follow,dt){
     st.vx-=loss*sign*e.tx;st.vz-=loss*sign*e.tz;
   }
   st.y=y;
-  follow(st,nz,-nx,nx,nz,slope,0,dt,18);
+  follow(st,nz,-nx,nx,nz,slope,q.bank,dt,18);
 }

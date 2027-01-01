@@ -26,6 +26,16 @@ elev=gs(median_filter(elev,23),14)
 for order in (range(1,len(s)),range(len(s)-2,-1,-1)):
     for i in order:elev[i]=min(elev[i],elev[i-order.step]+.072*abs(ds[i]-ds[i-order.step]))
 elev=gs(elev,5)
+# Use the carriageway median of DEM5A samples in central Aira.
+# Fade out before the coarser DEM takes over. Do not bake buildings into the deck.
+focus=(s>3950)&(s<4920)
+heights=np.stack([ht(c[focus]+d*norm[focus],15) for d in [-5,0,5]])
+heights[heights<=0]=np.nan
+fine=np.nanmedian(heights,axis=0)
+if not np.all(np.isfinite(fine)):raise ValueError("Check DEM5A coverage for Aira")
+fine=gs(median_filter(fine,11),10)
+blend=np.clip(np.minimum(s[focus]-3950,4920-s[focus])/155,0,1)
+elev[focus]+=(fine-elev[focus])*blend**2*(3-2*blend)
 # Coordinates for all other geometry are relative to the same sampled section.
 def near(p):
     d,j=tree.query(p)

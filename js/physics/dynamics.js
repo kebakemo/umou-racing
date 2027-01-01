@@ -1,4 +1,4 @@
-import { road, driveR10 } from '../tracks/r10/road.js';
+import { road, driveR10, locate as locateR10 } from '../tracks/r10/road.js';
 import { along, crosses, driftFinish, endStop, hasKerb } from '../tracks/profile.js';
 import { applyPlane, followRoad, verticalSpeed } from "./road.js";
 import "../tracks/custom.js";
@@ -2755,6 +2755,14 @@ function stepPhysicsCore(ctx, dt) {
               st.wheelSurfaceMu[i] = 1.0;
               st.wheelGroundOffset[i] = 0;
             }
+          }
+        } else if (wld.activeWorld === 'r10' && road.nodes[road.index]?.site) {
+          for (let i=0;i<4;i++) {
+            const w=wOff[i],dx=w.x*cosY+w.z*sinY,dz=-w.x*sinY+w.z*cosY;
+            const q=locateR10(road.nodes,road.index,st.x+dx,st.z+dz);
+            st.wheelGroundOffset[i]=q.y-st.y-dx*st.gradeX-dz*st.gradeZ;
+            st.wheelSurfaceMu[i]=1;
+            st.wheelOnKerb[i]=st.wheelOnGrass[i]=false;
           }
         } else if (wld.activeWorld === 'gridmap' && typeof getGridmapGround === 'function') {
           const gCenterY = st.y;

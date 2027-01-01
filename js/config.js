@@ -1,6 +1,6 @@
 
       'use strict';
-      const GAME_VERSION = 'Open Beta v0.1.2';
+      const GAME_VERSION = 'Open Beta v0.1.3';
       const UmouSettings = (() => {
         const KEY = 'umou_settings_v1';
         const DEFAULTS = {

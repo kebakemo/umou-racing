@@ -69,19 +69,21 @@ export function scenery(ctx,i,box){
     const x=side*p.hw,y=side*q.hw;
     const ext=p.bridge?1.03:p.coast?1.03:2.44;
     const X=x+side*ext,Y=y+side*ext;
-    B.solid.quad(at(p,x,-.05),at(q,y,-.05),at(q,Y,-.05),at(p,X,-.05),0x6b6a61);
-    if(!p.open[side===1?1:0])B.solid.quad(at(p,X,.134),at(q,Y,.134),at(q,Y,p.bridge?-.9:-2),at(p,X,p.bridge?-.9:-2),0x78766d);
-    if(p.bridge){
-      if(i%13===0)box(x*.62,-p.y*.5-1.1,0,1.2,p.y+1,1.55,0x888981);
-      continue;
-    }
-    if(p.open[side===1?1:0])continue;
-    if(!p.coast){
-      // Driveway aprons and paved frontages.
-      const a=at(p,X,.07),b=at(q,Y,.07),u=at(p,X+side*7),v=at(q,Y+side*7);
-      u[1]=ground(u[0],u[2])+.16;v[1]=ground(v[0],v[2])+.16;
-      B.solid.quad(a,b,v,u,0x777877);
-    }
+    if(!p.site||p.site!==q.site){
+      B.solid.quad(at(p,x,-.05),at(q,y,-.05),at(q,Y,-.05),at(p,X,-.05),0x6b6a61);
+      if(!p.open[side===1?1:0])B.solid.quad(at(p,X,.134),at(q,Y,.134),at(q,Y,p.bridge?-.9:-2),at(p,X,p.bridge?-.9:-2),0x78766d);
+      if(p.bridge){
+        if(i%13===0)box(x*.62,-p.y*.5-1.1,0,1.2,p.y+1,1.55,0x888981);
+        continue;
+      }
+      if(p.open[side===1?1:0])continue;
+      if(!p.coast){
+        // Driveway aprons and paved frontages.
+        const a=at(p,X,.07),b=at(q,Y,.07),u=at(p,X+side*7),v=at(q,Y+side*7);
+        u[1]=ground(u[0],u[2])+.16;v[1]=ground(v[0],v[2])+.16;
+        B.solid.quad(a,b,v,u,0x777877);
+      }
+    }else if(Math.abs(p.s)<30||p.open[side===1?1:0])continue;
     // Cantilevered blue direction signs, clear of the swept traffic envelope.
     const dir=-side,near=ns[i+dir*52];
     if(i%356===33&&p.gap>18){
@@ -97,7 +99,7 @@ export function scenery(ctx,i,box){
       board(p,x0+dir*3,6.4,-dir*.09,5,1.1,dir,near.signal==='東岩原'?(dir>0?'turn右':'turn左'):'to'+dest);
     }
     if(p.lamp||(i%24===0&&!p.coast)){
-      const pole=side*(p.hw+.68);
+      const pole=side*(p.hw+(p.site ? .36 : .68));
       box(pole,4.1,0,.14,8.2,.14,0x717a7c);
       box(pole+dir*.92,8.14,0,1.94,.105,.11,0x7b848e);
       box(pole+dir*2,8.1,0,1,.18,.39,0x596063);
@@ -109,9 +111,9 @@ export function scenery(ctx,i,box){
       for(const h of [8.6,10.65]){
         box(offset,h,0,1.84,.115,.14,0x393d40);
         let j=i+17;
-        while(ns[j]?.gap<=13)j+=17;
+        while(ns[j]&&(ns[j].gap<=13||(ns[j].site&&Math.abs(ns[j].s)<30)||ns[j].open[1]))j+=17;
         const next=ns[j];
-        if(!next||next.tunnel||next.bridge||next.coast||j-i>36)continue;
+        if(!next||next.tunnel||next.bridge||next.coast||j-i>52)continue;
         for(const lateral of [-.77,.77]){
           const a=new THREE.Vector3(...at(p,offset+lateral,h+.09));
           const b=new THREE.Vector3(...at(next,next.hw+1.95+lateral,h+.09));
@@ -143,6 +145,7 @@ export function scenery(ctx,i,box){
       board(p,x,2.4,0,1.8,.4,-side,p.bridgeName);
     }
   }
+  if(p.site&&Math.abs(p.s)<22)return;
   for(const {off,label} of p.shops||[]){
     const side=Math.sign(off)||1,x=side*Math.max(p.hw+3.7,Math.min(Math.abs(off),p.hw+9));
     box(x,3.15,0,.24,7.3,.24,0x666869);

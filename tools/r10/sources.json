@@ -58,5 +58,9 @@
   "d35371669": "https://cyberjapandata.gsi.go.jp/xyz/dem/12/3537/1669.txt",
   "d35371670": "https://cyberjapandata.gsi.go.jp/xyz/dem/12/3537/1670.txt",
   "osm": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A25%5D%3B%28way%5B%22highway%22%5D%5B%22ref%22%3D%2210%22%5D%2831.58%2C130.54%2C31.77%2C130.7%29%3B%3E%3B%29%3Bout%20body%3B",
-  "coast": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A30%5D%3B%28way%5B%22natural%22%3D%22coastline%22%5D%2831.54%2C130.54%2C31.76%2C130.73%29%3Bway%5B%22railway%22%3D%22rail%22%5D%2831.58%2C130.54%2C31.76%2C130.71%29%3B%29%3Bout%20geom%3B"
+  "coast": "https://overpass-api.de/api/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A30%5D%3B%28way%5B%22natural%22%3D%22coastline%22%5D%2831.54%2C130.54%2C31.76%2C130.73%29%3Bway%5B%22railway%22%3D%22rail%22%5D%2831.58%2C130.54%2C31.76%2C130.71%29%3B%29%3Bout%20geom%3B",
+  "fine28273-13335": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28273/13335.txt",
+  "fine28273-13336": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28273/13336.txt",
+  "fine28274-13335": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28274/13335.txt",
+  "fine28274-13336": "https://cyberjapandata.gsi.go.jp/xyz/dem5a/15/28274/13336.txt"
 }

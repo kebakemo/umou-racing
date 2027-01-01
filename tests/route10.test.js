@@ -39,7 +39,7 @@ test('R10 lane continuity, marker widths and contact across both carriageways',(
       assert.ok(width>=2.979,'lane '+i);
       const d=side*(n.hw-n.verge-width*.5);
       const q=locate(ns,i,n.x+n.nx*d,n.z+n.nz*d);
-      assert.ok(Math.abs(d-q.lat)<.03 && Math.abs(n.y-q.y)<.015,'projection '+i);
+      assert.ok(Math.abs(d-q.lat)<.03 && Math.abs(n.y-(n.fall||0)*(Math.hypot(d,.65)-.65)-q.y)<.015,'projection '+i);
     }
   }
 });
@@ -75,7 +75,8 @@ test('R10 generated bridge piers, poles, tunnel and signs leave the road clear',
     };
     pavement(ctx,i,box);scenery(ctx,i,box);
   }
-  assert.equal(chunk.userData.lights.length,2*data.signals.length);
+  assert.equal(chunk.userData.lights.filter(m=>!m.userData.crossTraffic).length,2*data.signals.length);
+  assert.equal(chunk.userData.lights.filter(m=>m.userData.crossTraffic).length,4);
 });
 
 test('R10 endpoints stop outward travel and permit a return',()=>{
@@ -89,4 +90,57 @@ test('R10 endpoints stop outward travel and permit a return',()=>{
     s.vx=-dir*p.tx;s.vz=-dir*p.tz;
     step();assert.ok(Math.hypot(s.vx,s.vz)>.99);
   }
+});
+
+import {branchLimits,endOfArm,junctions,resolveMouth} from '../js/tracks/r10/aira.js';
+import {section,surface} from '../js/tracks/r10/airaMesh.js';
+import {signalColour} from '../js/tracks/r10/world.js';
+
+test('Aira road mesh and tyre contact agree across both junctions',()=>{
+  for(const spec of junctions){
+    const center=ns[data.names[spec.name]],site=center.site;
+    assert.ok(center.island===0&&center.lane<=3.32);
+    for(let s=-60;s<=60;s+=.25){
+      const n=section(ns,site,s);
+      for(const d of [-n.hw,-4,-.6,0,.6,4,n.hw]){
+        const [x,y,z]=surface(n,d),q=locate(ns,site.index+Math.round(s/2),x,z);
+        assert.ok(Math.abs(q.lat-d)<.02&&Math.abs(q.y-y)<.003,'surface '+s);
+        assert.ok(ground(x,z)<y-.08,'terrain '+s);
+      }
+    }
+    for(const side of [-1,1]){
+      const atStop=section(ns,site,site.stop[side<0?0:1]);
+      assert.ok(atStop.pocket>=2.95&&atStop.lane>=2.98);
+      assert.ok(Math.abs(atStop.s)-Math.abs(site.cross[side<0?0:1])>2.5);
+    }
+  }
+});
+
+test('Aira branch mouths clear the lane and stop at visible bollards',()=>{
+  for(const spec of junctions)for(const side of [-1,1]){
+    const site=ns[data.names[spec.name]].site,arm=site.arms[side<0?0:1];
+    function test(u,s){
+      const hits=[];
+      const q={cx:0,cz:0,nx:1,nz:0,dist:site.origin+s,lat:side*(site.half+u),hw:site.half};
+      resolveMouth(site,q,(_x,_z,nx,nz,lat,limit)=>hits.push([nx,nz,lat-limit]));
+      return hits;
+    }
+    for(let u=-1;u<13;u+=.25){
+      const [a,b]=branchLimits(arm,u);
+      assert.ok(test(u,(a+b)/2).every(([,,d])=>d<=-2.49),'open mouth '+u);
+    }
+    const [a,b]=branchLimits(arm,endOfArm);
+    assert.ok(test(endOfArm,(a+b)/2).some(([nx,,d])=>nx===side&&d>=-.001));
+    for(const s of branchLimits(arm,7))assert.ok(test(7,s).some(([,,d])=>Math.abs(d)<.01));
+  }
+});
+
+test('Aira opposing movements have two all-red clearance intervals',()=>{
+  let both=0;
+  for(let i=0;i<670;i++){
+    const a=signalColour(i/10,false),b=signalColour(i/10,true);
+    assert.ok(a===2||b===2);
+    if(a===2&&b===2)both++;
+  }
+  assert.equal(both,40);
 });

@@ -1,3 +1,5 @@
+import {airaPavement} from './airaMesh.js';
+import {sag} from './aira.js';
 import {batch,point as at,seed} from './materials.js';
 const white=0xf6f5e9,yellow=0xe39222,metal=0x90999c;
 const clamp=(a,lo,hi)=>Math.max(lo,Math.min(hi,a));
@@ -32,7 +34,7 @@ export function annotate(data,ns){
   }
 }
 function turn(B,p,x,dir,kind){
-  const v=(u,d)=>at(p,x+dir*u,.036,dir*d);
+  const v=(u,d)=>at(p,x+dir*u,.036+sag(x+dir*u,p.fall||0),dir*d);
   const poly=(a,b,c,d)=>B.paint.quad(v(...a),v(...b),v(...c),v(...d),white);
   poly([-.09,-1.95],[.09,-1.95],[.09,.20],[-.09,.20]);
   if(kind.includes('through')||kind.includes('merge')||kind==='none'){
@@ -45,7 +47,7 @@ function turn(B,p,x,dir,kind){
   }
 }
 function junction(n,box,B,dir,res,board,chunk,i){
-  const side=-dir,edge=side*(n.hw+.55),arm=Math.min(4,n.hw*.62);
+  const side=-dir,edge=side*(n.hw+(n.site ? .35 : .55)),arm=Math.min(4,n.hw*.62);
   const x=edge+dir*arm,head=5.26;
   box(edge,3.14,0,.19,6.28,.19,0x414951);
   box(edge+dir*arm/2,head+.35,0,arm+.2,.13,.14,0x4c5356);
@@ -56,6 +58,7 @@ function junction(n,box,B,dir,res,board,chunk,i){
   L.quad(a(-.72,-.24),a(.72,-.24),a(.72,.24),a(-.72,.24));
   const face=L.finish();
   face.userData.signalPhase=i%67;
+  if(n.crossTraffic)face.userData.crossTraffic=true;
   chunk.userData.lights.push(face);
   if(n.signal){
     box(x,head+.89,0,3.18,.69,.1,0x5b666b);
@@ -99,6 +102,7 @@ function tunnel(B,p,q,box,i,board,ns){
 export function pavement(ctx,i,box){
   const {ns,B,res,board,chunk}=ctx;
   const p=ns[i],q=ns[i+1];
+  if(p.site&&p.site===q.site)return airaPavement(ctx,i,box,junction,turn);
   const band=(a,b,c,d,h,col,mesh=B.solid)=>mesh.quad(at(p,a,h),at(p,b,h),at(q,d,h),at(q,c,h),col);
   const wall=(x,y,l,h,col)=>B.solid.quad(at(p,x,l),at(p,x,h),at(q,y,h),at(q,y,l),col);
   const paint=(x,y,width,color=white,h=.019)=>band(x-width/2,x+width/2,y-width/2,y+width/2,h,color,B.paint);

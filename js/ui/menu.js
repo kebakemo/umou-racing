@@ -1286,7 +1286,7 @@ var menuActive = true;
           <div class="border-b border-white/15 pb-2">
             <div class="text-base font-black italic tracking-wide text-slate-100">${kagoshima ? '国道10号' : '羽毛高速'} スタート地点を選択</div>
             <div class="text-[11px] text-slate-400">どこから走り始めるか選んでください</div>
-            ${kagoshima ? '<div class="text-[11px] text-slate-400">本線のみ走行可 ・ 車線幅と信号周期は推定<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> ／ 国土地理院 標高タイルを加工</div>' : ''}
+            ${kagoshima ? '<div class="text-[11px] text-slate-400">森南・宮島北の側道は入口まで走行可 ・ 車線幅と信号周期は推定<br><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors (ODbL)</a> ／ 国土地理院 標高タイルを加工</div>' : ''}
           </div>
           <div class="grid grid-cols-1 gap-2">
             ${spots.map(sp => `

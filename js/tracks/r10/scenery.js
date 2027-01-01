@@ -1,8 +1,10 @@
+import {frontage,station} from './frontage.js';
+import {building,tagShops} from './architecture.js';
 import {point as at,seed} from './materials.js';
 
 // Simplified extrusions on surveyed footprints. Leave the pavement clear even
 // where the estimated lane widths disagree with mapped building setbacks.
-function footprint(ctx,i,coords,levels){
+function footprint(ctx,i,coords,levels,house){
   const {ns,B,ground}=ctx,p=ns[i],ring=[];
   let y=-Infinity,base=Infinity;
   for(let k=0;k<coords.length;k+=2){
@@ -13,6 +15,11 @@ function footprint(ctx,i,coords,levels){
   }
   const h=levels*3.3+.45,roof=y+h;
   const tint=[0xebe5dc,0xc7c7be,0xffffff,0xe3d3bd,0xa9b0b9,0xb69e90][i%6];
+  if(p.district&&levels&&B.elevation){
+    if(house.label==='Eneos')station(ctx,p);
+    else building(ctx,p,ring,house,tint,i);
+    return;
+  }
   const top=ring.map(([x,b,z])=>[x,levels?roof:b+.14,z]);
   const faces=THREE.ShapeUtils.triangulateShape(ring.map(([x,,z])=>new THREE.Vector2(x,z)),[]);
   for(const [a,b,c] of faces)B.solid.quad(top[a],top[b],top[c],top[a],levels?0x676e70:0x6c7174);
@@ -33,9 +40,12 @@ function footprint(ctx,i,coords,levels){
 }
 
 export function indexScenery(data,ns){
+  const start=data.names['森南'],end=data.names['宮島北'];
+  ns.forEach((n,i)=>{n.district=i>=start-100&&i<=end+100});
   for(const [i,levels,...coords] of data.build)(ns[i].buildings??=[]).push({levels,coords});
   for(const [i,...coords] of data.parking)(ns[i].lots??=[]).push(coords);
   for(const [i,off,label] of data.shops)(ns[i].shops??=[]).push({off,label});
+  tagShops(ns);
   for(const [name,i] of Object.entries(data.bridges))ns[i].bridgeName=name;
   for(const i of data.poles)ns[i].lamp=true;
   for(const line of data.rail){
@@ -61,7 +71,26 @@ function railway(ctx,a,b){
 
 export function scenery(ctx,i,box){
   const {ns,B,board,ground,parts}=ctx,p=ns[i],q=ns[i+1];
-  for(const house of p.buildings||[])footprint(ctx,i,house.coords,house.levels);
+  if(p.site?.index===i)frontage(ctx,p.site);
+  if(p.site&&p.site===q.site){
+    // The DEM is lowered under the road. Extend level forecourts over
+    // the excavated margin, then taper back to the original terrain.
+    for(const side of [-1,1]){
+      const boundary=(n,d)=>{
+        const a=at(n,side*d),groundY=ground(a[0],a[2])+.09;
+        const blend=Math.min(1,Math.max(0,Math.min(n.s-n.site.start,n.site.end-n.s)/19));
+        a[1]=groundY+blend*((n.y-.17)-groundY);
+        return a;
+      };
+      const a=boundary(p,p.hw+p.walk),b=boundary(q,q.hw+q.walk);
+      const c=boundary(p,39),d=boundary(q,39);
+      B.solid.quad(a,b,d,c,0x878683);
+      const u=at(p,side*55),v=at(q,side*55);
+      u[1]=ground(u[0],u[2])-.15;v[1]=ground(v[0],v[2])-.15;
+      B.solid.quad(c,d,v,u,0x76756b);
+    }
+  }
+  for(const house of p.buildings||[])footprint(ctx,i,house.coords,house.levels,house);
   for(const lot of p.lots||[])footprint(ctx,i,lot,0);
   for(const [a,b] of p.rails||[])railway(ctx,a,b);
   if(p.tunnel)return;
@@ -100,6 +129,10 @@ export function scenery(ctx,i,box){
     }
     if(p.lamp||(i%24===0&&!p.coast)){
       const pole=side*(p.hw+(p.site ? .36 : .68));
+      if(p.district){
+        const [x,,z]=at(p,pole+dir*2);
+        ctx.res.field?.pool(x,z,19);
+      }
       box(pole,4.1,0,.14,8.2,.14,0x717a7c);
       box(pole+dir*.92,8.14,0,1.94,.105,.11,0x7b848e);
       box(pole+dir*2,8.1,0,1,.18,.39,0x596063);
@@ -108,6 +141,15 @@ export function scenery(ctx,i,box){
     if(!p.coast&&side===1&&i%17===0&&p.gap>13){
       const offset=p.hw+1.95;
       box(offset,5.6,0,.23,11.5,.23,0x626567);
+      if(p.district){
+        box(offset,1.1,0,.263,1.91,.263,0x41464a);
+        for(let j=0;j<4;j++)box(offset,.43+j*.42,0,.27,.17,.27,0xe0aa43);
+        for(const h of [6.2,7.25,8.4,9.4,10.55])box(offset,h,0,.29,.09,.29,0x535756);
+        if(i%2){
+          box(offset+.35,8.03,0,.52,.92,.61,0x828783);
+          box(offset+.35,8.54,0,.6,.115,.67,0x5b6364);
+        }
+      }
       for(const h of [8.6,10.65]){
         box(offset,h,0,1.84,.115,.14,0x393d40);
         let j=i+17;
@@ -118,7 +160,16 @@ export function scenery(ctx,i,box){
           const a=new THREE.Vector3(...at(p,offset+lateral,h+.09));
           const b=new THREE.Vector3(...at(next,next.hw+1.95+lateral,h+.09));
           const m=a.clone().lerp(b,.5);m.y-=.52;
-          parts.beam(a,m,.038,.038,0x121618);parts.beam(m,b,.038,.038,0x121618);
+          if(p.district){
+            let last=a;
+            for(let j=1;j<=6;j++){
+              const t=j/6,end=a.clone().lerp(b,t);
+              end.y-=2.53*t*(1-t);
+              parts.beam(last,end,.031,.031,0x242628);last=end;
+            }
+          }else{
+            parts.beam(a,m,.038,.038,0x121618);parts.beam(m,b,.038,.038,0x121618);
+          }
         }
       }
     }
@@ -145,9 +196,24 @@ export function scenery(ctx,i,box){
       board(p,x,2.4,0,1.8,.4,-side,p.bridgeName);
     }
   }
-  if(p.site&&Math.abs(p.s)<22)return;
-  for(const {off,label} of p.shops||[]){
-    const side=Math.sign(off)||1,x=side*Math.max(p.hw+3.7,Math.min(Math.abs(off),p.hw+9));
+  for(const [j,{off,label}] of (p.shops||[]).entries()){
+    const side=Math.sign(off)||1;
+    if(p.site){
+      const fuel=label==='Eneos';
+      const d=fuel?-6:label==='すき家'?-2:j*7.8,top=fuel?7.3:j?5.12:6.4;
+      const x=side*(fuel?13.46:label==='すき家'?13.65:15.65+j*2.36);
+      box(x,top*.5,d,.25,top+.65,.25,0x666869);
+      box(x,top,d,4.36,1.68,.32,0x686e70);
+      box(x,top-1.26,d,3.8,.76,.24,0xebe8e3);
+      box(x,top-1.92,d,2.6,.53,.19,0x1c4d81);
+      for(const dir of [1,-1]){
+        board(p,x,top,d-dir*.17,4.32,1.64,dir,'shop'+label);
+        board(p,x,top-1.26,d-dir*.13,3.75,.73,dir,'parking'+(side*dir));
+        board(p,x,top-1.92,d-dir*.105,2.55,.5,dir,'access');
+      }
+      continue;
+    }
+    const x=side*Math.max(p.hw+3.7,Math.min(Math.abs(off),p.hw+9));
     box(x,3.15,0,.24,7.3,.24,0x666869);
     box(x,6.5,0,5.1,1.39,.36,0x646466);
     for(const dir of [1,-1])board(p,x,6.5,-dir*.19,5.08,1.36,dir,'shop'+label);

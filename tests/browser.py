@@ -6,6 +6,7 @@ with sync_playwright() as driver:
     browser = driver.chromium.launch(executable_path=shutil.which('chromium'),args=['--enable-unsafe-swiftshader'])
     page = browser.new_page(locale='ja-JP')
     errors = []
+    page.on('console', lambda m: errors.append(m.text[:500]) if 'shader error' in m.text or 'INVALID_OPERATION' in m.text else None)
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.on('response', lambda r: errors.append(r.url) if r.status >= 400 and r.url.startswith(sys.argv[1]) else None)
     # Single-step the simulation for deterministic checks without continuous rendering.
@@ -125,6 +126,20 @@ with sync_playwright() as driver:
                 if(!camera.position.toArray().every(Number.isFinite))throw Error('R10 camera '+mode);
             }
             updateR10(camera,scene,500);
+            if(spot.id==='aira'){
+                const r=M.renderer.renderer;
+                M.input.setCameraMode('chase');
+                M.camera.updateCamera(1/60);
+                const sky=routeGroup.children.find(m=>m.material?.uniforms?.sky);
+                for(const mode of ['dusk','night','day']){
+                    M.input.setTimeOfDay(mode);
+                    updateR10(camera,scene,500,mode);
+                    if(!sky||sky.visible!==(mode==='day'))throw Error('R10 sky '+mode);
+                }
+                r.clear();
+                r.render(scene,camera);
+                if(r.getContext().getError()!==0)throw Error('R10 WebGL render');
+            }
             routeGroup.traverseVisible(m=>{
                 if(m.geometry && !m.geometry.attributes.position.array.every(Number.isFinite))throw Error('R10 geometry');
                 if(m.isInstancedMesh&&!m.instanceMatrix.array.every(Number.isFinite))throw Error('R10 transform');

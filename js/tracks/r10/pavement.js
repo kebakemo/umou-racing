@@ -49,6 +49,15 @@ function turn(B,p,x,dir,kind){
 function junction(n,box,B,dir,res,board,chunk,i){
   const side=-dir,edge=side*(n.hw+(n.site ? .35 : .55)),arm=Math.min(4,n.hw*.62);
   const x=edge+dir*arm,head=5.26;
+  if(n.site&&!n.crossTraffic){
+    const [a,,b]=at(n,x);
+    res.field?.pool(a,b,25);
+    box(edge,6.99,0,.128,1.56,.128,0x4c5356);
+    box(edge+dir,7.73,0,2.12,.105,.12,0x565f66);
+    box(edge+dir*2,7.67,0,.96,.15,.46,0x555b61);
+    const led=(u,d)=>at(n,edge+dir*2+u,7.588,d);
+    B.lamp.quad(led(-.43,-.18),led(.43,-.18),led(.43,.18),led(-.43,.18),0xfff5da);
+  }
   box(edge,3.14,0,.19,6.28,.19,0x414951);
   box(edge+dir*arm/2,head+.35,0,arm+.2,.13,.14,0x4c5356);
   box(x,head,0,1.52,.59,.28,0x2d3536);
@@ -108,7 +117,7 @@ export function pavement(ctx,i,box){
   const paint=(x,y,width,color=white,h=.019)=>band(x-width/2,x+width/2,y-width/2,y+width/2,h,color,B.paint);
   const roadTint=p.tunnel?0x888888:(p.bridge?0xe1e1e2:0xffffff);
   B.road.quad(at(p,-p.hw),at(p,p.hw),at(q,q.hw),at(q,-q.hw),roadTint,
-    -p.hw/4.2,p.dist/10,p.hw/4.2,q.dist/10);
+    -p.hw/3.3,0,p.hw/3.3,0);
   if(p.tunnel)tunnel(B,p,q,box,i,board,ns);
   if(p.bridge!==q.bridge || p.bridge&&i%16===0)box(0,.008,0,p.w,.014,.115,0x33353a);
   const cross=p.zebra;
@@ -183,7 +192,7 @@ export function pavement(ctx,i,box){
   if(i===0||i===ns.length-2){
     const end=i===0?p:q,dir=i===0?-1:1;
     const finish=(x,d)=>at(end,x,-.02,dir*d);
-    B.road.quad(finish(-end.hw,0),finish(end.hw,0),finish(end.hw,33),finish(-end.hw,33),0xe6e6e6,0,0,end.w/4.2,3.3);
+    B.road.quad(finish(-end.hw,0),finish(end.hw,0),finish(end.hw,33),finish(-end.hw,33),0xe6e6e6,0,0,end.w/3.3,0);
     // The terminal signal doubles as the end marker. Keep the surface
     // beyond it continuous for the chase camera when turning around.
   }
@@ -195,7 +204,7 @@ export function pavement(ctx,i,box){
     };
     const w=width*.5;
     for(let d=-2;d<31;d+=6){
-      B.road.quad(corner(-w,d),corner(w,d),corner(w,d+6),corner(-w,d+6),0xececec,0,d/10,width*.25,(d+6)/10);
+      B.road.quad(corner(-w,d),corner(w,d),corner(w,d+6),corner(-w,d+6),0xececec,0,0,width/3.3,0);
       for(const side of [-1,1]){
         const u=side*w,a=corner(u,d),b=corner(u,d+6);
         B.solid.quad(a,b,[b[0],b[1]-1.6,b[2]],[a[0],a[1]-1.6,a[2]],0x807d73);

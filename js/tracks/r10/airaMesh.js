@@ -21,10 +21,11 @@ const drop=(a,h)=>[a[0],a[1]-h,a[2]];
 function strip(mesh,p,q,a,b,c,d,h,tint){
   mesh.quad(surface(p,a,h),surface(p,b,h),surface(q,d,h),surface(q,c,h),tint);
 }
-function asphalt(B,p,q,l,r,L,R,red=false){
-  // Use a continuous UV origin. The coloured layer is part of the deck itself.
+function asphalt(B,p,q,l,r,L,R,red=false,band){
+  // U runs across a lane for tyre wear. V tags the untravelled shoulder.
   const a=surface(p,l),b=surface(p,r),c=surface(q,R),d=surface(q,L);
-  B.road.quad(a,b,c,d,red?0xff9790:0xffffff,l/4.2,p.dist/10,r/4.2,q.dist/10);
+  const shoulder=band===3;
+  B.road.quad(a,b,c,d,red?0xe99b93:0xffffff,shoulder?.5:0,shoulder?1:0,shoulder?.5:1,shoulder?1:0);
 }
 function pavementEdge(B,p,q,side,ctx){
   const sideIndex=side<0?0:1,{cross,arms}=p.site;
@@ -38,7 +39,8 @@ function pavementEdge(B,p,q,side,ctx){
   B.solid.quad(a,b,edge(q,.20,rh),edge(p,.20,lh),kerb);
   B.solid.quad(edge(p,.20,lh-.008),edge(q,.20,rh-.008),d,c,Math.floor(s/3)%2?0xa19e94:0x9e9a91);
   const u=edge(p,p.walk+6,0),v=edge(q,q.walk+6,0);
-  u[1]=ctx.ground(u[0],u[2])+.12;v[1]=ctx.ground(v[0],v[2])+.12;
+  const level=(n,a)=>mix(ctx.ground(a[0],a[2])+.12,n.y-.165,clamp(Math.min(n.s-n.site.start,n.site.end-n.s)/19));
+  u[1]=level(p,u);v[1]=level(q,v);
   B.solid.quad(c,d,v,u,0x797976);
   strip(B.solid,p,q,x,x-side*.29,y,y-side*.29,.004,0x6e7070);
   // Tactile strip, with a warning pad on each ramp.
@@ -69,7 +71,7 @@ function run(ctx,p,q){
     const bands=n=>[0,n.hw-n.verge-2*n.lane,n.hw-n.verge-n.lane,n.hw-n.verge,n.hw];
     const first=bands(p),last=bands(q);
     for(let j=0;j<4;j++){
-      asphalt(B,p,q,side*first[j],side*first[j+1],side*last[j],side*last[j+1],red&&j>0&&j<=red[2]);
+      asphalt(B,p,q,side*first[j],side*first[j+1],side*last[j],side*last[j+1],red&&j>0&&j<=red[2],j);
     }
     pavementEdge(B,p,q,side,ctx);
     const [start,end]=site.arms[idx];
@@ -127,7 +129,7 @@ function branch(ctx,site,side,junction){
       const L=Math.min(b,Math.max(a,knot)),R=Math.min(d,Math.max(c,knot));
       if(l===L&&r===R)continue;
       B.road.quad(v(u,l,h(u)),v(u,L,h(u)),v(w,R,h(w)),v(w,r,h(w)),
-        0xeeeeee,Math.min(l,r)/5,u/9,Math.max(L,R)/5,w/9);
+        0xeeeeee,Math.min(l,r)/3.3,0,Math.max(L,R)/3.3,0);
       l=L;r=R;
     }
     if(u>cross+2.5){
@@ -147,7 +149,7 @@ function branch(ctx,site,side,junction){
       B.solid.quad(p,q,offset(w,t,.19),offset(u,s,.19),kerb);
       B.solid.quad(offset(u,s,.19),offset(w,t,.19),C,A,0xa29e95);
       const U=offset(u,s,5.5),V=offset(w,t,5.5);
-      U[1]=ctx.ground(U[0],U[2])+.11;V[1]=ctx.ground(V[0],V[2])+.11;
+      U[1]=section(ns,site,s).y-.16;V[1]=section(ns,site,t).y-.16;
       B.solid.quad(A,C,V,U,0x8e8d81);
     }
   }

@@ -65,7 +65,7 @@ test('R10 generated bridge piers, poles, tunnel and signs leave the road clear',
   const chunk=new THREE.Group();
   chunk.userData.lights=[];
   const sink={quad(){}};
-  const B=Object.fromEntries(['road','solid','wall','paint','leaves','lamp','terrain'].map(k=>[k,sink]));
+  const B=Object.fromEntries(['road','solid','wall','elevation','paint','leaves','lamp','terrain'].map(k=>[k,sink]));
   const ctx={ns,chunk,B,ground,board(){},parts:{box(){},beam(){}},res:{lights:[new THREE.MeshBasicMaterial()]}};
   for(let i=0;i<ns.length-1;i++){
     const p=ns[i];
@@ -143,4 +143,36 @@ test('Aira opposing movements have two all-red clearance intervals',()=>{
     if(a===2&&b===2)both++;
   }
   assert.equal(both,40);
+});
+
+import {sites} from '../js/tracks/r10/frontage.js';
+test('Aira parking bays clear the road, branch mouths and nearby buildings',()=>{
+  const labels=ns.flatMap(n=>(n.buildings||[]).map(b=>b.label).filter(Boolean));
+  assert.equal(new Set(labels).size,8);
+  // Test overlapping discs covering each parked body against footprint edges.
+  function overlaps(coords,x,z,radius){
+    let inside=false;
+    for(let k=0,j=coords.length-2;k<coords.length;j=k,k+=2){
+      const a=coords[k],b=coords[k+1],u=coords[j]-a,v=coords[j+1]-b;
+      const t=Math.max(0,Math.min(1,((x-a)*u+(z-b)*v)/(u*u+v*v||1)));
+      if(Math.hypot(x-a-t*u,z-b-t*v)<radius)return true;
+      if((z<b)!==(z<b+v)&&x<a+(z-b)*u/v)inside=!inside;
+    }
+    return inside;
+  }
+  for(const [name,layout] of Object.entries(sites)){
+    const pivot=data.names[name],{site}=ns[pivot];
+    const buildings=ns.slice(pivot-48,pivot+49).flatMap(n=>n.buildings||[]);
+    for(const [x,start,count] of layout.rows)for(let j=0;j<count;j++){
+      const s=start+(j+.5)*2.57,n=section(ns,site,s);
+      assert.ok(Math.abs(x)>n.hw+n.walk+2);
+      for(const u of [-1,1]){
+        const d=x+u*1.1;
+        const [lo,hi]=branchLimits(site.arms[x<0?0:1],Math.abs(d)-n.hw);
+        assert.ok(s<lo-1.1||s>hi+1.1);
+        for(const {coords} of buildings)
+          assert.ok(!overlaps(coords,n.x+n.nx*d,n.z+n.nz*d,1.1),name+' '+s);
+      }
+    }
+  }
 });

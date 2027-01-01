@@ -37,9 +37,11 @@ export function relief(group,data,mat){
     vertexShader:`
       varying vec3 tint;
       varying float range;
+      varying vec3 ridge;
       void main(){
         vec4 p=modelViewMatrix*vec4(position,1.);
         range=length(p.xyz)/.013;
+        ridge=position;
         tint=color*(.8+.25*dot(normal,normalize(vec3(-.3,1.,.7))));
         gl_Position=projectionMatrix*p;
         gl_Position.z=gl_Position.w*(.99994+.000055*min(range/39000.,1.));
@@ -48,9 +50,23 @@ export function relief(group,data,mat){
       uniform vec3 haze;
       varying vec3 tint;
       varying float range;
+      varying vec3 ridge;
+      float rand(vec2 p){
+        vec3 v=fract(vec3(p.xyx)*.1031);
+        v+=dot(v,v.yzx+33.33);return fract((v.x+v.y)*v.z);
+      }
+      float forestNoise(vec2 p){
+        vec2 a=floor(p),q=fract(p);q=q*q*(3.-2.*q);
+        return mix(mix(rand(a),rand(a+vec2(1.,0.)),q.x),
+                   mix(rand(a+vec2(0.,1.)),rand(a+1.),q.x),q.y);
+      }
       void main(){
         if(range<720.)discard;
-        gl_FragColor=vec4(mix(tint*min(1.,haze.b*3.),haze,clamp(range/30000.+.19,.2,.84)),1.);
+        vec2 st=ridge.xz+ridge.y*vec2(.63,.34);
+        float forest=.62+.5*forestNoise(st*.005)+.34*forestNoise(st*.036)+.14*forestNoise(st*.097);
+        vec3 land=tint*min(1.,haze.b*3.)*mix(1.,forest,smoothstep(2.,28.,ridge.y));
+        vec3 mist=haze*vec3(.8,.93,1.);
+        gl_FragColor=vec4(mix(land,mist,clamp(1.-.94*exp(-range*.000074),.1,.84)),1.);
         #include <tonemapping_fragment>
         #include <encodings_fragment>
       }`

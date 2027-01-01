@@ -1,3 +1,5 @@
+import {streetLightField} from './lighting.js';
+import {loadFinishes} from './finish.js';
 import {road,compile,startPose,spots} from './road.js';
 import {batch,resources,panels,point} from './materials.js';
 import {pavement,annotate} from './pavement.js';
@@ -8,7 +10,7 @@ import {fittings} from '../structures.js';
 export const routeGroup=new THREE.Group();
 routeGroup.visible=false;
 const chunks=new Map(),size=128;
-let data,res,land,loading,lastKey;
+let sky,data,res,land,loading,lastKey;
 async function prepare(scene){
   const response=await fetch(new URL('./kagoshima.json',import.meta.url));
   if(!response.ok)throw Error('国道10号 '+response.status);
@@ -16,6 +18,9 @@ async function prepare(scene){
   const ns=compile(map);
   annotate(map,ns);indexScenery(map,ns);
   res=resources(map);
+  sky=await loadFinishes(routeGroup,res.materials);
+  const mid=Math.round((map.names['森南']+map.names['宮島北'])/2);
+  res.field=streetLightField(ns[mid],res.materials);
   land=relief(routeGroup,map,res.materials.terrain);
   road.nodes=ns;road.places=Object.entries(map.names).sort((a,b)=>a[1]-b[1]);
   scene.add(routeGroup);
@@ -32,7 +37,23 @@ function makeChunk(k){
     pavement(ctx,i,box);scenery(ctx,i,box);
   }
   for(const b of Object.values(B))b.finish();
-  parts.build();chunks.set(k,chunk);routeGroup.add(chunk);
+  parts.build();
+  // r128 disables frustum culling on instanced batches by default. Bound the
+  // actual fittings once so the rear view and the shadow camera can each
+  // reject entire sections without per-instance work on the render loop.
+  for(const mesh of chunk.children){
+    if(!mesh.isInstancedMesh)continue;
+    if(ns.slice(k*size,(k+1)*size).some(n=>n.district))res.field.fixtures(mesh.material);
+    const bounds=new THREE.Box3(),m=new THREE.Matrix4(),part=new THREE.Box3();
+    mesh.geometry.computeBoundingBox();
+    for(let j=0;j<mesh.count;j++){
+      mesh.getMatrixAt(j,m);
+      bounds.union(part.copy(mesh.geometry.boundingBox).applyMatrix4(m));
+    }
+    mesh.geometry.boundingSphere=bounds.getBoundingSphere(new THREE.Sphere());
+    mesh.frustumCulled=true;
+  }
+  chunks.set(k,chunk);routeGroup.add(chunk);
 }
 function stream(){
   const key=Math.floor(road.index/size);
@@ -80,8 +101,11 @@ export function signalColour(t,crossTraffic){
   if(crossTraffic)return t<41?2:t<62?0:t<65?1:2;
   return t<36?0:t<39?1:2;
 }
-export function updateR10(camera,scene,now){
+export function updateR10(camera,scene,now,timeOfDay='day'){
   if(!data||!routeGroup.visible)return;
+  if(sky){sky.position.copy(camera.position);sky.visible=timeOfDay==='day'}
+  res.field.level.value=timeOfDay==='night'?1:timeOfDay==='dusk'?.43:0;
+  res.materials.leaves.emissiveIntensity=timeOfDay==='day'?9:timeOfDay==='dusk'?3:.55;
   stream();land.update(camera,scene);navigation();
   for(const g of chunks.values())for(const m of g.userData.lights){
     const t=(now/1000+m.userData.signalPhase)%67;

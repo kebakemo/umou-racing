@@ -179,7 +179,7 @@ function animate(now) {
         }
         skyUniforms.uTime.value = now * 0.001;
         skyDomeMesh.position.copy(camera.position);
-        if (activeWorld === 'r10') updateR10(camera,scene,now);
+        if (activeWorld === 'r10') updateR10(camera,scene,now,timeOfDay);
         else routeGroup.visible = false;
         if (powerMode !== 'ultra') {
           valleyMistMesh.position.set(camera.position.x, renderPose.y - 6.0, camera.position.z);
